@@ -653,6 +653,11 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 #boxRemind.late .brDot{background:#FA5400;animation:brPulse 1.6s infinite}
 #boxRemind b{color:#FA5400;font-weight:700}
 @keyframes brPulse{50%{opacity:.35}}
+#btnSave{position:relative}
+#btnSave[hidden]{display:none}
+#btnSave .svDot{display:none;position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#FA5400;border:2px solid #fff}
+#btnSave.pending{border-color:#FA5400;color:#FA5400}
+#btnSave.pending .svDot{display:block;animation:brPulse 1.6s infinite}
 #appVer{position:fixed;right:max(8px,env(safe-area-inset-right,0px));bottom:max(4px,env(safe-area-inset-bottom,0px));z-index:400;font-size:11px;font-weight:600;color:#8a8a8c;background:rgba(255,255,255,.75);border-radius:999px;padding:2px 8px;pointer-events:none;font-variant-numeric:tabular-nums}
 body.mode-home #appVer,body.locked #appVer{background:rgba(0,0,0,.5);color:#9e9ea0}
 body.training #appVer{bottom:calc(44px + env(safe-area-inset-bottom,0px))}
@@ -676,6 +681,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
   <button class="btn" id="btnSwap" title="Échanger l'emplacement sélectionné avec un autre"><span class="ic">⇄</span>Échanger</button>
   <div class="grow"></div>
   <button class="status muted" id="status"><span>Chargement…</span></button>
+  <button class="btn" id="btnSave" title="Envoyer une sauvegarde du plan (Box / Fichiers)" hidden><span class="svDot"></span>💾<span class="lbl-hide"> Sauvegarder</span></button>
   <button class="btn" id="btnMenu" aria-haspopup="true">Données ▾</button>
   <button class="btn" id="btnUser" title="Mon compte">👤 <span id="userName"></span></button>
   <button class="btn" id="btnGear" title="Paramètres (admin)">⚙</button>
@@ -756,7 +762,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v1.7</div>
+<div id="appVer">v1.8</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1430,7 +1436,12 @@ async function paFinish(){
   if(!canEdit())return;
   if(!await confirmDlg('Terminer le plan d\'action ?',`<p>${n} portant${n>1?'s':''} à refill pour <b>${esc(fmtDay(d).toLowerCase())}</b>. Il sera disponible dans « Refill (matin) ».</p>`,'Terminer'))return;
   paCommitPlan(d,x=>{x.final={by:user||'(inconnu)',at:new Date().toISOString()}},`Plan d'action du ${d} terminé`);
-  setMode('home');toast(`Plan d'action terminé ✓`);
+  setMode('home');toast(`Plan d'action terminé ✓`);askSave('Plan d\'action terminé ✓');
+}
+// Fin d'une étape importante : proposer d'inscrire tout de suite le plan dans le fichier (Box / Fichiers).
+async function askSave(title){
+  if(training||meta.folderName||!hasPlan())return;
+  if(await dialog({title:title+' — sauvegarder ?',body:'<p>Enregistre maintenant le plan dans votre fichier <b>plan-rayon-app.json</b> (Box ou Fichiers). C\'est cette copie qui permet de tout recharger si l\'app est effacée.</p>',buttons:[{label:'Plus tard',value:false},{label:'💾 Sauvegarder',value:true,cls:'primary'}]}).then(r=>r.value===true))exportToBox();
 }
 function paSetNote(sid,v){if(!sid)return;paRackMut(sid,r=>{r.note=v.trim()},`Plan d'action ${sid} : message`)}
 // Remplir un portant (vide ou non) avec un article : met à jour le plan de masse puis prévoit le refill.
@@ -1509,7 +1520,7 @@ function paSetTotal(v){
   if(!canEdit())return;const d=paRefillDate;const n=String(v||'').trim();
   if(n!==''&&!/^\d+$/.test(n)){toast('Indiquez un nombre');return}
   paCommitPlanAt(d,x=>{x.refillTotal=n===''?null:{qty:+n,by:user||'(inconnu)',at:new Date().toISOString()}},`Refill ${d} : quantité totale ${n||'effacée'}`);
-  toast(n===''?'Quantité effacée':'Quantité totale validée');
+  toast(n===''?'Quantité effacée':'Quantité totale validée');if(n!=='')askSave('Refill validé ✓');
 }
 function paNextTodo(from){const el=paRefillSlots(paRefillDate);const i=from?el.findIndex(x=>x.id===from):-1;
   const nx=el.slice(i+1).concat(el.slice(0,i+1)).find(x=>!paRack(paRefillDate,x.id).done);return nx?nx.id:null}
@@ -2202,7 +2213,7 @@ function statusInfo(){
     if(!meta.fileName)return['muted',meta.dirty?'Enregistré sur cet appareil · pas encore envoyé dans Box':'Plan non relié à Box','openfile'];
     return meta.dirty?['warn','Modifications en attente · à envoyer dans Box','export']:['ok','Envoyé dans Box '+(meta.lastSaved?'à '+fmtT(meta.lastSaved):''),'export'];
   }
-  if(!box.dir)return['muted',meta.dirty?'Enregistré sur ce PC · Box non connecté':'Box non connecté','connect'];
+  if(!box.dir)return[meta.dirty?'warn':'muted',meta.dirty?'Enregistré sur l\'iPad · pas encore dans le fichier':(meta.lastSent?'Sauvegardé dans le fichier · '+relDay(meta.lastSent):'Enregistré sur l\'iPad'),'connect'];
   if(box.perm!=='granted')return['err',meta.dirty?'En attente · autorisation Box requise':'Autorisation Box requise','perm'];
   if(box.readOnly)return['info','Lecture seule · '+(box.holder?box.holder.utilisateur:'autre poste')+' modifie','take'];
   if(box.error)return['err','Échec d\'enregistrement Box · réessayer','retry'];
@@ -2210,11 +2221,17 @@ function statusInfo(){
   return['ok','Enregistré dans Box'+(meta.lastSaved?' à '+fmtT(meta.lastSaved):''),null];
 }
 function updateStatus(){const[k,t,act]=statusInfo();const b=$('#status');b.className='status '+k;b.firstElementChild.textContent=t;b.dataset.act=act||'';b.title=t;updateBanner();updateBoxRemind()}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#boxRemind'))exportToBox()});
-function updateBoxRemind(){const el=$('#boxRemind');if(!el)return;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#boxRemind,#btnSave'))exportToBox()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+function relDay(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?"aujourd'hui":d===1?'hier':'il y a '+d+' jours'}
+function updateSaveBtn(){const b=$('#btnSave');if(!b)return;b.hidden=training||!hasPlan()||!user;
+  const pend=!!(meta.dirty&&!meta.folderName)||!meta.lastSent;b.classList.toggle('pending',pend);
+  b.title=pend?'Des modifications ne sont pas encore sauvegardées : touchez pour envoyer le fichier':'Tout est sauvegardé · dernier envoi '+(meta.lastSent?relDay(meta.lastSent):'—')}
+function updateBoxRemind(){updateSaveBtn();const el=$('#boxRemind');if(!el)return;
   if(training||!hasPlan()||!user){el.hidden=true;return}
   const ls=meta.lastSent;let txt,late;
-  if(!ls){txt='Jamais envoyé dans Box depuis cet appareil';late=true}
+  if(meta.dirty&&!meta.folderName){txt='Modifications pas encore sauvegardées'+(ls?' · dernier envoi '+relDay(ls):'');late=true}
+  else if(!ls){txt='Jamais envoyé dans Box depuis cet appareil';late=true}
   else{const d=Math.floor((Date.now()-ls)/864e5);txt='Dernier envoi dans Box : '+(d<=0?"aujourd'hui":d===1?'hier':'il y a '+d+' jours');late=d>=7}
   el.hidden=false;el.className=late?'late':'';el.innerHTML='<span class="brDot"></span>'+txt+(late?'<b>Envoyer maintenant →</b>':'');}
 
