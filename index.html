@@ -756,7 +756,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v1.6</div>
+<div id="appVer">v1.7</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -801,6 +801,7 @@ function T(parent,x,y,str,attrs){const t=E('text',Object.assign({x,y,'text-ancho
 const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
 const nz=(v,d)=>(v===undefined||v===null)?d:v;
 const same=(a,b)=>JSON.stringify(nz(a,null))===JSON.stringify(nz(b,null));
+const newPid=()=>'P-'+uuid().slice(0,8);
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?r:(r&3|8)).toString(16)}));
 const esc=s=>String(nz(s,'')).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad2=n=>String(n).padStart(2,'0');
@@ -2641,9 +2642,10 @@ function setTraining(on){
   if(on===training)return;
   if(on){trainSnap={state:clone(state)};training=true;
     // Le plan de masse réel du magasin est conservé ; merch, plans d'action et bins repartent de zéro.
-    const fresh=newState();fresh.users=clone(state.users);fresh.layout=clone(state.layout);fresh.content=clone(state.content);fresh.settings=clone(state.settings);fresh.donneesFictives=state.donneesFictives;state=normalize(fresh);
+    // Tout le reste (catégories, statuts, comptes, paramètres) est identique au mode normal.
+    const fresh=clone(state);fresh.merchP={};fresh.merchPrio={};fresh.merchHist=[];fresh.bins={items:[]};fresh.plans={};state=normalize(fresh);applyVocab();
     for(const k in stacks){stacks[k].u.length=0;stacks[k].r.length=0}sel=null;toast('Mode formation : plan de masse du magasin, le reste repart de zéro')}
-  else{training=false;state=normalize(trainSnap.state);for(const k in stacks){stacks[k].u.length=0;stacks[k].r.length=0}trainSnap=null;sel=null;toast('Mode formation terminé : plan réel rechargé')}
+  else{training=false;state=normalize(trainSnap.state);for(const k in stacks){stacks[k].u.length=0;stacks[k].r.length=0}trainSnap=null;sel=null;applyVocab();toast('Mode formation terminé : plan réel rechargé')}
   document.body.classList.toggle('training',training);
   if(mode!=='home'&&mode!=='bins'){render();renderPanel()}refreshView();updateStatus();
 }
