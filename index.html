@@ -199,6 +199,12 @@ body.mode-bins #btnSwap,body.mode-pa-create #btnSwap,body.mode-pa-refill #btnSwa
 .bhead h1{margin:0;font-size:26px}
 .bhead .sub{color:var(--muted);font-size:13.5px}
 .items{display:flex;flex-direction:column;gap:6px}
+.bgrp{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.bgH{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:17px;text-transform:uppercase;letter-spacing:.02em}
+.bgH .dot{width:10px;height:10px;border-radius:50%}
+.bgH small{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+.bgC{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 0 4px;padding-left:8px;border-left:3px solid #FA5400}
+
 .item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;min-height:50px}
 .item .grip{flex:none;width:34px;height:40px;margin:-4px 0 -4px -6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#94a3b8;cursor:grab;touch-action:none;border-radius:8px}
 .item .grip:hover{background:var(--soft);color:#334155}
@@ -762,7 +768,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.1</div>
+<div id="appVer">v2.2</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1623,11 +1629,24 @@ $('#panel').addEventListener('pointerup',()=>idragEnd(false));
 $('#panel').addEventListener('pointercancel',()=>idragEnd(true));
 
 /* Écran Bins */
+// Tri des bins : genre, puis catégorie, puis silhouette (ordre des listes de l'app).
+function binKey(it){const pi=PUBLICS.findIndex(p=>p.v===it.pub),cs=catsOf(it),ss=it.sils||[];
+  const si=ss.length?Math.min(...ss.map(v=>{const i=SILS.findIndex(x=>x.v===v);return i<0?50:i})):99;
+  return[pi<0?9:pi,cs.length?catIdx(cs[0]):99,catKey(it),si,(ss.join('+')),(it.note||'').toLowerCase()]}
+function binSort(a,b){const x=binKey(a),y=binKey(b);for(let i=0;i<x.length;i++){if(x[i]<y[i])return-1;if(x[i]>y[i])return 1}return 0}
+const sortedBins=()=>state.bins.items.slice().sort(binSort);
+function binsGrouped(row){const out=[];let gp=null,gc=null;
+  for(const it of sortedBins()){const p=it.pub||'',c=catKey(it);
+    if(p!==gp){if(gp!==null)out.push('</div>');gp=p;gc=null;const P=PUB[p];const n=state.bins.items.filter(x=>(x.pub||'')===p).length;
+      out.push(`<div class="bgrp"><h2 class="bgH"><span class="dot" style="background:${P?P.c:'#9ca3af'}"></span>${P?esc(P.l):'Sans genre'}<small>${n}</small></h2>`)}
+    if(c!==gc){gc=c;out.push(`<div class="bgC">${c?esc(catLong(it)):'Sans catégorie'}</div>`)}
+    out.push(row(it))}
+  if(gp!==null)out.push('</div>');return out.join('')}
 function renderBins(){
   const b=state.bins,dis=canEdit(true)?'':'disabled';
   $('#binsIn').innerHTML=`<div class="bhead"><h1>Bins</h1><span class="sub">${b.updatedAt?`Mis à jour le ${fmtDT(b.updatedAt)} · ${esc(b.updatedBy||'')}`:''}</span><span class="grow"></span>
       <button class="btn primary" data-bact="add" ${dis}>+ Ajouter</button></div>
-    ${b.items.length?`<div class="items">${b.items.map(it=>itemRow('bin',it,{edit:true}).replace(/data-act="pitem-/g,'data-bact="')).join('')}</div>`
+    ${b.items.length?`<div class="items">${binsGrouped(it=>itemRow('bin',it,{edit:true}).replace(/data-act="pitem-/g,'data-bact="'))}</div>`
       :'<p class="empty">Aucun article en bin. Ajoutez ce que vous avez en stock.</p>'}`;
   updateHeader();
 }
@@ -1683,7 +1702,7 @@ function paCreatePanel(grab){
       <div class="inl"><h3>Prep (${p.prep.length})</h3><button class="btn" data-act="pitem-add" ${dis}>+ Ajouter</button></div>
       ${p.prep.length?`<div class="items">${p.prep.map(it=>itemRow('prep',it,{edit:!dis,drag:!dis,used:racksUsing('prep',it.id,d)})).join('')}</div>`:'<p class="empty">Rien de préparé pour l\'instant.</p>'}
       <div class="inl"><h3>Bins (${state.bins.items.length})</h3><button class="plink" data-act="gobins">Modifier les bins →</button></div>
-      ${state.bins.items.length?`<div class="items">${state.bins.items.map(it=>itemRow('bin',it,{drag:!dis,used:racksUsing('bin',it.id,d)})).join('')}</div>`:'<p class="empty">Aucun article en bin.</p>'}
+      ${state.bins.items.length?`<div class="items">${binsGrouped(it=>itemRow('bin',it,{drag:!dis,used:racksUsing('bin',it.id,d)}))}</div>`:'<p class="empty">Aucun article en bin.</p>'}
       <div class="mlabel" style="margin-top:16px">Message</div>
       <textarea class="msg" id="pMsg" placeholder="Pour l'équipe du lendemain : ex. changement de promo…" ${dis}>${esc(p.message||'')}</textarea>
       <div class="qrow" style="justify-content:flex-end"><span class="grow" style="align-self:center;font-size:12.5px;color:${p.message?'#166534':'var(--muted)'}">${p.message?'✓ Message validé':''}</span><button class="btn primary" data-act="pmsg-ok" ${dis}>Valider le message</button></div>
