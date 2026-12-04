@@ -768,7 +768,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.2</div>
+<div id="appVer">v2.3</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2664,8 +2664,9 @@ async function resetPlan(){
   if(commit('Plan de masse réinitialisé','reset-plan',changes))toast('Plan de masse réinitialisé · Annuler pour revenir en arrière');
 }
 async function showAdmin(){adminEdit=null;vocabDraft=clone(state.vocab||{cats:[],statuts:{}});vocabDraft.statuts=vocabDraft.statuts||{};
-  const body=()=>`<h3 style="margin:4px 0 6px">Comptes</h3>
-    ${state.users.map(u=>`<div class="urow"><span class="grow"><b>${esc(u.name)}</b>${session&&u.id===session.id?' <small style="color:var(--muted)">(vous)</small>':''}</span>
+  const body=()=>`<h3 style="margin:4px 0 6px">Équipe · qui peut utiliser l'app <small style="color:var(--muted);font-weight:600">(${state.users.length} compte${state.users.length>1?'s':''})</small></h3>
+    <p class="note" style="margin:0 0 8px">Chaque personne a son nom et son mot de passe pour se connecter. <b>Admin</b> : paramètres, stats, priorités merch, réinitialisation. <b>Équipe</b> : plan de masse, merch, plan d'action et bins. Les comptes sont enregistrés dans le fichier du rayon.</p>
+    ${state.users.slice().sort((a,b)=>(a.role==='admin'?0:1)-(b.role==='admin'?0:1)||a.name.localeCompare(b.name,'fr')).map(u=>`<div class="urow"><span class="grow"><b>${esc(u.name)}</b>${session&&u.id===session.id?' <small style="color:var(--muted)">(vous)</small>':''}</span>
       <select data-uid="${u.id}" data-k="role"><option value="equipe" ${u.role!=='admin'?'selected':''}>Équipe</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select>
       <button type="button" class="btn" data-uid="${u.id}" data-k="pw">Mot de passe</button>
       <button type="button" class="btn danger" data-uid="${u.id}" data-k="del" ${session&&u.id===session.id?'disabled':''}>✕</button></div>`).join('')}
@@ -2677,6 +2678,7 @@ async function showAdmin(){adminEdit=null;vocabDraft=clone(state.vocab||{cats:[]
     <div class="urow" style="background:#f8fafc;flex-wrap:wrap"><b style="width:100%">Ajouter une personne</b>
       <input type="text" id="admName" placeholder="Nom" style="flex:1;min-width:120px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px">
       <input type="password" id="admNewPw" placeholder="Mot de passe" style="flex:1;min-width:120px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px">
+      <select id="admRole" style="min-height:36px"><option value="equipe">Équipe</option><option value="admin">Admin</option></select>
       <button type="button" class="btn primary" data-k="add">Ajouter</button></div>
     <h3 style="margin:20px 0 6px">Catégories</h3>
     ${!(state.vocab&&state.vocab.set)?'<p class="note" style="margin:0 0 8px">Renommez les catégories et statuts du rayon ci-dessous, puis fermez : ils sont enregistrés dans le fichier Box, pas dans l\'application.</p>':''}
@@ -2705,7 +2707,7 @@ async function showAdmin(){adminEdit=null;vocabDraft=clone(state.vocab||{cats:[]
         else if(k==='add'){const n=d.querySelector('#admName').value.trim(),pw=d.querySelector('#admNewPw').value;
           if(!n){toast('Indiquez un nom');return}if(state.users.some(u=>normName(u.name)===normName(n))){toast('Ce nom existe déjà');return}
           if(pw.length<4){toast('Mot de passe : 4 caractères minimum');return}
-          saveUsers(us=>{us.push(newUser(n,pw,'equipe'))},'Compte ajouté : '+n);toast('Compte ajouté : '+n)}
+          const rl=(d.querySelector('#admRole')||{}).value==='admin'?'admin':'equipe';saveUsers(us=>{us.push(newUser(n,pw,rl))},'Compte ajouté : '+n+(rl==='admin'?' (admin)':''));toast('Compte ajouté : '+n)}
         else if(k==='pwok'){const pw=d.querySelector('#admPw').value;if(pw.length<4){toast('4 caractères minimum');return}const id2=adminEdit.id;
           saveUsers(us=>{const x=us.find(y=>y.id===id2);x.salt=uuid().replace(/-/g,'').slice(0,16);x.hash=hashPw(x.salt,pw)},'Mot de passe réinitialisé');adminEdit=null;toast('Mot de passe modifié')}
         else if(k==='delok'){const id2=adminEdit.id;const u=state.users.find(x=>x.id===id2);
