@@ -762,7 +762,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.0</div>
+<div id="appVer">v2.1</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -819,6 +819,14 @@ function tint(hex,a){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&25
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 const emptyA=()=>({pub:null,cat:null,sils:[],st:null,remise:null});
+// Catégories : une seule (texte) ou plusieurs (liste) par barre, ex. NSW + Performance.
+const catsOf=a=>!a||!a.cat?[]:Array.isArray(a.cat)?a.cat:[a.cat];
+const catIdx=c=>{const i=CATS.findIndex(x=>x.v===c);return i<0?99:i};
+const catVal=l=>{l=[...new Set(l)].sort((x,y)=>catIdx(x)-catIdx(y));return l.length?(l.length===1?l[0]:l):null};
+const catToggle=(cur,v)=>{const l=catsOf({cat:cur});return catVal(l.includes(v)?l.filter(x=>x!==v):l.concat(v))};
+const catShort=a=>catsOf(a).map(c=>(CAT[c]||{s:c}).s).join('/');
+const catLong=a=>catsOf(a).map(c=>(CAT[c]||{l:c}).l).join(' + ');
+const catKey=a=>catsOf(a).join('+');
 const isEmptyA=a=>!a||(!a.pub&&!a.cat&&!(a.sils&&a.sils.length)&&!a.st);
 const silsShort=a=>(a&&a.sils||[]).map(v=>SIL[v]?SIL[v].s:v).join('/');
 const silsLong=a=>(a&&a.sils||[]).map(v=>SIL[v]?SIL[v].l:v).join(' + ');
@@ -827,10 +835,10 @@ const pubColor=a=>a&&a.pub?PUB[a.pub].c:null;
 const fmtPct=n=>`−${Math.abs(n)} %`;
 function badgeOf(a){if(!a||!a.st)return'';const l=(STATUTS.find(t=>t.v===a.st)||{l:a.st}).l;if(a.st==='BW')return a.remise!=null?`${l} ${fmtPct(a.remise).replace(' ','')}`:l;return l}
 // Ligne 1 : silhouette + catégorie (ex. « Tee » + catégorie) ; ligne 2 : public (ex. « Homme »).
-function partsOf(a){if(isEmptyA(a))return null;return{l1:[silsShort(a),a.cat&&CAT[a.cat].s].filter(Boolean).join(' '),l2:a.pub?PUB[a.pub].l:'',badge:badgeOf(a)}}
+function partsOf(a){if(isEmptyA(a))return null;return{l1:[silsShort(a),catShort(a)].filter(Boolean).join(' '),l2:a.pub?PUB[a.pub].l:'',badge:badgeOf(a)}}
 function oneLine(a){const p=partsOf(a);if(!p)return'';return[p.badge,p.l1,p.l2].filter(Boolean).join(' · ')}
 function describeA(a){if(isEmptyA(a))return'aucune affectation';
-  return[a.pub&&PUB[a.pub].l,a.cat&&CAT[a.cat].l,silsLong(a),a.st==='PSP'?'PSP':a.st==='BW'?('BW'+(a.remise!=null?' '+fmtPct(a.remise):'')):null].filter(Boolean).join(', ')}
+  return[a.pub&&PUB[a.pub].l,catLong(a),silsLong(a),a.st==='PSP'?'PSP':a.st==='BW'?('BW'+(a.remise!=null?' '+fmtPct(a.remise):'')):null].filter(Boolean).join(', ')}
 function describeC(c){if(!c)return'—';if(c.equip==='mural')return describeA(c.a[0]);if(!c.equip)return'vide';
   if(c.equip==='double')return`Double barre — barre 1 : ${describeA(c.a[0])} ; barre 2 : ${describeA(c.a[1])}`;
   return`${EQ[c.equip].l} — ${describeA(c.a[0])}`}
@@ -848,7 +856,7 @@ function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updated
 // Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans ⚙).
 function normVocab(v,st){
   v=v&&typeof v==='object'?v:{};let cats=Array.isArray(v.cats)?v.cats.filter(c=>c&&c.v):[];const found=new Set();
-  const scan=a=>{if(a&&a.cat)found.add(a.cat)};
+  const scan=a=>{for(const c of catsOf(a))found.add(c)};
   for(const k in (st.content||{})){const c=st.content[k];if(c&&c.a)c.a.forEach(scan)}
   for(const it of ((st.bins||{}).items||[]))scan(it);
   for(const d in (st.plans||{}))for(const it of (st.plans[d].prep||[]))scan(it);
@@ -1328,7 +1336,7 @@ function mFinish(v,now){
 // Quand un portant passe à « terminé », on garde une trace datée (pour les stats de fréquence)
 // Genres et silhouettes présents sur un portant (toutes barres confondues)
 function rackProfile(sid){const c=state.content[sid];const pubs=new Set(),sils=new Set(),bars=[];
-  if(c)for(const a of [c.a[0],c.equip==='double'?c.a[1]:null])if(a){if(a.pub)pubs.add(a.pub);for(const v of a.sils||[])sils.add(v);bars.push({pub:a.pub||null,cat:a.cat||null,sils:(a.sils||[]).slice()})}
+  if(c)for(const a of [c.a[0],c.equip==='double'?c.a[1]:null])if(a){if(a.pub)pubs.add(a.pub);for(const v of a.sils||[])sils.add(v);bars.push({pub:a.pub||null,cat:clone(a.cat)||null,sils:(a.sils||[]).slice()})}
   return{pubs:[...pubs],sils:[...sils],bars}}
 function histChange(sid,before,after,now){
   if(mScore(before).st==='done'||mScore(after).st!=='done')return[];
@@ -1391,7 +1399,7 @@ let paCreateDate=null,paRefillDate=null,paForm=false,paPick=null,paAddOpen=false
 function addDays(d,n){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dayStr(x)}
 function fmtDay(d){const t=dayStr();if(d===t)return"Aujourd'hui";if(d===addDays(t,1))return'Demain';if(d===addDays(t,-1))return'Hier';
   return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}
-function itemLabel(it){if(!it)return'Article retiré';const p=[silsShort(it),it.cat&&CAT[it.cat].s,it.pub&&PUB[it.pub].l].filter(Boolean).join(' ');
+function itemLabel(it){if(!it)return'Article retiré';const p=[silsShort(it),catShort(it),it.pub&&PUB[it.pub].l].filter(Boolean).join(' ');
   return [it.st==='BW'?'BW':it.st==='PSP'?'PSP':'',p].filter(Boolean).join(' · ')||it.note||'Article'}
 function itemSub(it){return[it.qty?`× ${it.qty}`:'',it.note&&itemLabel(it)!==it.note?it.note:''].filter(Boolean).join(' · ')}
 const emptyPlan=d=>({date:d,prep:[],racks:{}});
@@ -1401,7 +1409,7 @@ function paRack(d,sid){const p=getPlan(d);return p?p.racks[pidOf(sid)]||null:nul
 function paRackCount(d){const p=getPlan(d);if(!p)return 0;const live=new Set(Object.values(state.content).map(c=>c.pid));return Object.keys(p.racks).filter(k=>live.has(k)&&(p.racks[k].prep||p.racks[k].bin)).length}
 function racksUsing(src,iid,d){const p=getPlan(d);if(!p)return 0;let n=0;for(const k in p.racks){const r=p.racks[k];if(r.items&&r.items.some(x=>x.src===src&&x.id===iid))n++}return n}
 // Correspondance article ↔ portant (public, catégorie, silhouette)
-function matchA(it,a){if(!it||!a)return false;if(it.pub&&a.pub&&it.pub!==a.pub)return false;if(it.cat&&a.cat&&it.cat!==a.cat)return false;
+function matchA(it,a){if(!it||!a)return false;if(it.pub&&a.pub&&it.pub!==a.pub)return false;{const c1=catsOf(it),c2=catsOf(a);if(c1.length&&c2.length&&!c1.some(x=>c2.includes(x)))return false}
   const s1=it.sils||[],s2=a.sils||[];if(s1.length&&s2.length&&!s1.some(x=>s2.includes(x)))return false;return !!(it.pub||it.cat||s1.length)}
 function matchRack(it,sid){const c=state.content[sid];if(!c)return false;return matchA(it,c.a[0])||(c.equip==='double'&&matchA(it,c.a[1]))}
 function paCommitPlanAt(d,mut,label){return paCommitPlan(d,mut,label,true)}
@@ -1451,7 +1459,7 @@ function paFillFrom(sid,src,iid){
   if(!canEdit())return;const it=findItem(src,iid);if(!it)return;const s=slotById(sid);
   const before=clone(state.content[sid]),after=clone(before);
   if(s.kind==='cell'&&!after.equip)after.equip='barre';
-  after.a[0]={pub:it.pub||null,cat:it.cat||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.st==='BW'?(it.remise!=null?it.remise:state.settings.remiseBW):null};
+  after.a[0]={pub:it.pub||null,cat:clone(it.cat)||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.st==='BW'?(it.remise!=null?it.remise:state.settings.remiseBW):null};
   const d=paCreateDate,pb=clone(getPlan(d)),pa=clone(pb)||emptyPlan(d);const pid=after.pid;
   const r=pa.racks[pid]||{prep:false,bin:false,items:[],note:''};r[src]=true;
   if(!before.a.some(Boolean)&&!(pb&&pb.racks[pid]))r.fresh=true; // portant vide rempli : nouveau portant
@@ -1459,14 +1467,14 @@ function paFillFrom(sid,src,iid){
   pa.updatedAt=new Date().toISOString();pa.updatedBy=user||'(inconnu)';
   if(commit(`Plan d'action ${sid} : rempli avec ${itemLabel(it)}`,'plan-action',[{id:sid,before,after},{id:'pa|'+d,before:pb,after:pa}]))toast('Portant rempli · plan de masse mis à jour');
 }
-const sameProduct=(x,y)=>x.pub===y.pub&&x.cat===y.cat&&x.st===y.st&&JSON.stringify(x.sils||[])===JSON.stringify(y.sils||[])&&(x.note||'')===(y.note||'');
+const sameProduct=(x,y)=>x.pub===y.pub&&catKey(x)===catKey(y)&&x.st===y.st&&JSON.stringify(x.sils||[])===JSON.stringify(y.sils||[])&&(x.note||'')===(y.note||'');
 async function paToggleDone(sid){
   if(!canEdit())return;const d=paRefillDate,pid=pidOf(sid);const before=clone(getPlan(d));if(!before||!before.racks[pid])return;
   const after=clone(before),r=after.racks[pid];
   if(r.done){r.done=null;commit(`Refill ${sid} : à refaire`,'refill',[{id:'pa|'+d,before,after}]);return}
   // Lignes du refill : articles précis, sinon les produits du portant
   const c=state.content[sid];const lines=r.items.map(x=>({src:x.src,id:x.id,it:x.snap||findItem(x.src,x.id,d)})).filter(l=>l.it);
-  if(!lines.length){const a=c.a[0]||emptyA();lines.push({src:r.bin?'bin':'prep',id:null,it:{pub:a.pub,cat:a.cat,sils:a.sils||[],st:a.st,remise:a.remise,note:''}})}
+  if(!lines.length){const a=c.a[0]||emptyA();lines.push({src:r.bin?'bin':'prep',id:null,it:{pub:a.pub,cat:clone(a.cat),sils:a.sils||[],st:a.st,remise:a.remise,note:''}})}
   const q1=await dialog({title:'Refill fait ✓',body:'<p style="font-size:17px;margin:4px 0">Reste-t-il des quantités à biner ?</p>',
     buttons:[{label:'Annuler',value:null},{label:'Oui',value:'yes'},{label:'Non',value:'no',cls:'primary'}]});
   if(!q1.value)return;
@@ -1501,7 +1509,7 @@ function paRefillSummary(d){const pl=getPlan(d);const el=pl&&pl.final?paRefillSl
   return{tot:u.length,done,pct:u.length?Math.round(done/u.length*100):0,el,units:u,rdone:el.filter(sl=>paRackDone(d,sl.id)).length}}
 // Ajoute un produit aux bins (sans quantité) s'il n'y est pas déjà.
 function binsWith(ba,src,id,it){if(src==='bin'&&id&&ba.items.some(x=>x.id===id))return false;if(ba.items.some(x=>sameProduct(x,it)))return false;
-  ba.items.push({id:'I-'+uuid().slice(0,8),pub:it.pub||null,cat:it.cat||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.remise!=null?it.remise:null,qty:null,note:it.note||'',addedAt:new Date().toISOString()});return true}
+  ba.items.push({id:'I-'+uuid().slice(0,8),pub:it.pub||null,cat:clone(it.cat)||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.remise!=null?it.remise:null,qty:null,note:it.note||'',addedAt:new Date().toISOString()});return true}
 // Statut d'un article de la liste : V (refill fait), X (à faire), Biner.
 // Un nouveau portant (vide la veille, rempli par le plan d'action) est merché par construction :
 // quand son refill est fait, son merch est validé automatiquement.
@@ -1555,14 +1563,14 @@ async function editItem(src,iid){
   const isBin=src==='bin';const cur=iid?clone(findItem(src,iid)):null;
   const it=cur||{id:'I-'+uuid().slice(0,8),pub:null,cat:null,sils:[],st:null,remise:null,qty:null,note:'',addedAt:new Date().toISOString()};
   const ch=(f,opts,v)=>chips(0,f,opts,v,'').replace(/<button /g,'<button type="button" ');
-  const body=()=>`<div class="lbl">Public</div>${ch('pub',PUBLICS,it.pub)}<div class="lbl">Catégorie</div>${ch('cat',CATS,it.cat)}
+  const body=()=>`<div class="lbl">Public</div>${ch('pub',PUBLICS,it.pub)}<div class="lbl">Catégorie</div>${ch('cat',CATS,catsOf(it))}<div class="hint" style="font-size:12px;color:var(--muted);margin-top:4px">Plusieurs catégories possibles</div>
     <div class="lbl">Silhouette(s)</div>${ch('sil',SILS,it.sils)}<div class="lbl">Statut</div>${ch('st',STATUTS,it.st)}
     <div class="lbl">Quantité (facultatif)</div><input type="number" inputmode="numeric" min="0" id="itQty" value="${it.qty!=null?it.qty:''}">
     <div class="lbl">Précision (facultatif)</div><input type="text" id="itNote" maxlength="80" value="${esc(it.note||'')}" placeholder="ex. couleur, modèle…">`;
   const{value,dlg}=await dialog({title:(cur?'Modifier':'Ajouter')+(isBin?' · bin':' · prep'),body:body(),wide:true,
     buttons:[{label:'Annuler',value:null},{label:cur?'Enregistrer':'Ajouter',value:'ok',cls:'primary'}],
     onOpen:d=>{d.querySelector('.dbody').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();
-      const f=b.dataset.f,v=b.dataset.v;if(f==='sil'){it.sils=it.sils.includes(v)?it.sils.filter(x=>x!==v):sortSils(it.sils.concat(v))}else it[f]=it[f]===v?null:v;
+      const f=b.dataset.f,v=b.dataset.v;if(f==='sil'){it.sils=it.sils.includes(v)?it.sils.filter(x=>x!==v):sortSils(it.sils.concat(v))}else if(f==='cat')it.cat=catToggle(it.cat,v);else it[f]=it[f]===v?null:v;
       const q=d.querySelector('#itQty').value,n=d.querySelector('#itNote').value;d.querySelector('.dbody').innerHTML=body();d.querySelector('#itQty').value=q;d.querySelector('#itNote').value=n})}});
   if(value!=='ok')return;
   const q=dlg.querySelector('#itQty').value.trim();it.qty=q===''?null:Math.max(0,Math.round(+q))||null;it.note=dlg.querySelector('#itNote').value.trim();
@@ -1758,7 +1766,7 @@ document.addEventListener('pointerdown',e=>{
 
 /* ---------- Stats (admins) ---------- */
 let statsRange={k:'7',from:null,to:null},statsF={rp:{pub:null,cat:null},mp:{pub:null,cat:null},rs:{pub:null,cat:null},ms:{pub:null,cat:null}};
-const recOk=(r,f)=>(!f.pub||r.pub===f.pub)&&(!f.cat||r.cat===f.cat);
+const recOk=(r,f)=>(!f.pub||r.pub===f.pub)&&(!f.cat||catsOf(r).includes(f.cat));
 const cntPub=(recs,f)=>PUB_ORDER.map(k=>[PUB[k].l,recs.filter(r=>r.pub===k&&recOk(r,{cat:f.cat})).length,PUB[k].c]);
 const cntSil=(recs,f)=>SILS.map(o=>[o.l,recs.filter(r=>recOk(r,f)&&r.sils.includes(o.v)).length]);
 const fTitle=(f,withPub)=>[withPub&&f.pub?PUB[f.pub].l:'',f.cat?CAT[f.cat].l:''].filter(Boolean).map(x=>' · '+x).join('');
@@ -2065,7 +2073,7 @@ function recapHTML(s,c){
   const statut=a=>a&&a.st?((STATUTS.find(t=>t.v===a.st)||{l:a.st}).l+(a.st==='BW'&&a.remise!=null?' ('+fmtPct(a.remise)+')':'')):'';
   const block=(a,title)=>{const col=pubColor(a)||'#cbd5e1';
     return`<div class="rblock" style="--rc:${col}">${title?`<div class="rt">${title}</div>`:''}${isEmptyA(a)?'<div class="rn">Aucune affectation</div>':
-      `<div class="rgrid">${row('Public',a.pub&&PUB[a.pub].l)}${row('Catégorie',a.cat&&CAT[a.cat].l)}${row(a.sils.length>1?'Silhouettes':'Silhouette',silsLong(a))}${a.st?row('Statut',statut(a)):''}</div>`}</div>`};
+      `<div class="rgrid">${row('Public',a.pub&&PUB[a.pub].l)}${row(catsOf(a).length>1?'Catégories':'Catégorie',catLong(a))}${row(a.sils.length>1?'Silhouettes':'Silhouette',silsLong(a))}${a.st?row('Statut',statut(a)):''}</div>`}</div>`};
   let h=`<div class="recap"><div class="rh"><span>Dans cet emplacement</span><b>${s.kind==='wall'?'Support mural':c.equip?EQ[c.equip].l:'Vide'}</b></div>`;
   if(s.kind==='wall')h+=block(c.a[0]);
   else if(c.equip==='double')h+=block(c.a[0],'Barre 1 (haut)')+block(c.a[1],'Barre 2 (bas)');
@@ -2076,7 +2084,7 @@ function assignForm(i,a,title,dis){
   a=a||emptyA();
   return`<div class="sec${title?' half':''}">${title?`<h3>${title}</h3>`:'<h3>Affectation</h3>'}
     <div class="lbl">Public</div>${chips(i,'pub',PUBLICS,a.pub,dis)}
-    <div class="lbl">Catégorie</div>${chips(i,'cat',CATS,a.cat,dis)}
+    <div class="lbl">Catégorie</div>${chips(i,'cat',CATS,catsOf(a),dis)}
     <div class="lbl lblrow"><span>Silhouette${(a.sils||[]).length>1?'s':''}</span>${multiOn(i,a)
       ?`<span class="hint">Plusieurs</span>`
       :`<button class="plus" data-act="multi" data-i="${i}" ${dis} title="Ajouter une autre silhouette">+ silhouette</button>`}</div>${chips(i,'sil',SILS,a.sils||[],dis)}
@@ -2191,6 +2199,7 @@ panel.addEventListener('click',e=>{
         else a.sils=(a.sils.length===1&&a.sils[0]===v)?[]:[v];
         if(a.sils.length<=1)multiSil.delete(s.id+':'+i);
         lab=`Silhouette(s) → ${silsLong(a)||'aucune'}`;
+      }else if(f==='cat'){a.cat=catToggle(a.cat,v);lab=`Catégorie(s) → ${catLong(a)||'aucune'}`;
       }else{
         a[f]=a[f]===v?null:v;
         if(f==='st'){if(a.st==='BW'&&a.remise==null)a.remise=state.settings.remiseBW;if(a.st!=='BW')a.remise=null}
@@ -2670,7 +2679,7 @@ async function showAdmin(){adminEdit=null;vocabDraft=clone(state.vocab||{cats:[]
       db.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;e.preventDefault();const k=b.dataset.k,id=b.dataset.uid;
         readVocabInputs(d);
         if(k==='vcadd'){let n=1;while(vocabDraft.cats.some(c=>c.v==='C'+n))n++;vocabDraft.cats.push({v:'C'+n,l:'',s:''})}
-        else if(k==='vcdel'){const c=vocabDraft.cats[+b.dataset.i];const used=Object.values(state.content).some(x=>x.a&&x.a.some(a=>a&&a.cat===c.v));
+        else if(k==='vcdel'){const c=vocabDraft.cats[+b.dataset.i];const used=Object.values(state.content).some(x=>x.a&&x.a.some(a=>catsOf(a).includes(c.v)));
           if(used){toast('Catégorie utilisée sur des portants : renommez-la plutôt');}else vocabDraft.cats.splice(+b.dataset.i,1)}
         else if(k==='cancel')adminEdit=null;
         else if(k==='pw'||k==='del')adminEdit={k,id};
