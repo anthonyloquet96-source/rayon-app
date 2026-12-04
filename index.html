@@ -762,7 +762,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v1.8</div>
+<div id="appVer">v1.9</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2250,6 +2250,7 @@ function buildMenu(){
   }
   items.push(['🕘','Sauvegardes et restauration…',showBackups]);
   items.push(['🧹','Retirer le plan de cet appareil…',forgetDevice]);
+  if(isAdmin())items.push(['♻','Réinitialiser le plan de masse…',resetPlan]);
   items.push(['📝','Journal des modifications…',showJournal]);
   items.push(null);
   if(box.mode==='dossier'){items.push(['⬇','Exporter une copie (fichier)',()=>downloadJSON(state,`plan-rayon-app-copie-${dayStr()}.json`)]);
@@ -2598,6 +2599,21 @@ async function forgetDevice(){
 let vocabDraft=null;
 function readVocabInputs(d){d.querySelectorAll('[data-vc]').forEach(x=>{vocabDraft.cats[+x.dataset.i][x.dataset.vc]=x.value.trim()});
   d.querySelectorAll('[data-vs]').forEach(x=>{vocabDraft.statuts[x.dataset.vs]=x.value.trim()})}
+// Admin : vider tous les emplacements du plan de masse (les murs restent des supports muraux). Les bins sont conservés.
+async function resetPlan(){
+  if(!isAdmin()||!canEdit())return;
+  const n=state.layout.slots.filter(s=>{const c=state.content[s.id];return c&&(c.equip&&c.equip!=='mural'||c.a.some(Boolean))}).length;
+  if(!n){toast('Le plan de masse est déjà vide');return}
+  const r=await dialog({title:'Réinitialiser le plan de masse ?',body:`<p><b>${n} emplacement${n>1?'s':''}</b> seront vidés : équipements, affectations et merch des portants.</p><p>Les <b>bins</b>, les comptes et les catégories sont conservés.</p><p class="note">Vous pourrez revenir en arrière avec « Annuler ». Pensez à sauvegarder le fichier avant si vous voulez garder l'ancien plan.</p><div class="lbl" style="margin-top:10px">Tapez <b>RESET</b> pour confirmer</div><input type="text" id="rsConfirm" autocomplete="off" autocapitalize="characters" style="width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px">`,
+    buttons:[{label:'Annuler',value:false},{label:'Réinitialiser',value:true,cls:'danger'}],
+    onOpen:d=>{const i=d.querySelector('#rsConfirm');const b=[...d.querySelectorAll('button')].find(x=>x.textContent==='Réinitialiser');if(b){b.disabled=true;i.addEventListener('input',()=>{b.disabled=i.value.trim().toUpperCase()!=='RESET'})}setTimeout(()=>i.focus(),50)}});
+  if(r.value!==true)return;
+  const changes=state.layout.slots.map(s=>({id:s.id,before:clone(state.content[s.id]),after:s.kind==='wall'?{pid:newPid(),equip:'mural',a:[null,null]}:{pid:newPid(),equip:null,a:[null,null]}}));
+  const prio=clone(state.merchPrio||{});
+  changes.push({id:'mprio',before:prio,after:{}});
+  sel=null;clip=null;
+  if(commit('Plan de masse réinitialisé','reset-plan',changes))toast('Plan de masse réinitialisé · Annuler pour revenir en arrière');
+}
 async function showAdmin(){adminEdit=null;vocabDraft=clone(state.vocab||{cats:[],statuts:{}});vocabDraft.statuts=vocabDraft.statuts||{};
   const body=()=>`<h3 style="margin:4px 0 6px">Comptes</h3>
     ${state.users.map(u=>`<div class="urow"><span class="grow"><b>${esc(u.name)}</b>${session&&u.id===session.id?' <small style="color:var(--muted)">(vous)</small>':''}</span>
