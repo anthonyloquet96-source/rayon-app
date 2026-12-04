@@ -762,7 +762,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v1.9</div>
+<div id="appVer">v2.0</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1205,7 +1205,9 @@ function doMoveBar(a,ia,b,ib){
   const sb=slotById(b),ca=state.content[a],cb=state.content[b];
   if(a===b){const n=clone(ca);const t=n.a[0];n.a[0]=n.a[1];n.a[1]=t;commit(`${a} : barres inversées`,'echange',[{id:a,before:clone(ca),after:n}]);toast('Barres inversées');return}
   const na=clone(ca),nb=clone(cb);const moving=clone(ca.a[ia]);
-  if(sb.kind==='cell'&&!cb.equip){nb.equip='barre';nb.a=[moving,null];na.a[ia]=null}
+  if(sb.kind==='cell'&&!cb.equip){nb.equip='barre';nb.a=[moving,null];na.a[ia]=null;
+    // Le portant entier part (plus rien à l'origine) : son merch le suit, la case vide repart de zéro.
+    if(!na.a.some(Boolean)){nb.pid=ca.pid;na.pid=cb.pid}}
   else{const tb=cb.equip==='double'?(ib==null?0:ib):0;const t=clone(nb.a[tb]);nb.a[tb]=moving;na.a[ia]=t}
   const ok=commit(`Barre ${ia+1} de ${a} → ${b}`,'echange',[{id:a,before:clone(ca),after:na},{id:b,before:clone(cb),after:nb}]);
   sel=b;render();renderPanel();if(ok)toast((sb.kind==='cell'&&!cb.equip?'Barre déplacée':'Barres échangées')+' · Annuler pour revenir en arrière');
@@ -1451,7 +1453,9 @@ function paFillFrom(sid,src,iid){
   if(s.kind==='cell'&&!after.equip)after.equip='barre';
   after.a[0]={pub:it.pub||null,cat:it.cat||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.st==='BW'?(it.remise!=null?it.remise:state.settings.remiseBW):null};
   const d=paCreateDate,pb=clone(getPlan(d)),pa=clone(pb)||emptyPlan(d);const pid=after.pid;
-  const r=pa.racks[pid]||{prep:false,bin:false,items:[],note:''};r[src]=true;if(!r.items.some(x=>x.src===src&&x.id===iid))r.items.push({src,id:iid,snap:clone(it)});pa.racks[pid]=r;
+  const r=pa.racks[pid]||{prep:false,bin:false,items:[],note:''};r[src]=true;
+  if(!before.a.some(Boolean)&&!(pb&&pb.racks[pid]))r.fresh=true; // portant vide rempli : nouveau portant
+  if(!r.items.some(x=>x.src===src&&x.id===iid))r.items.push({src,id:iid,snap:clone(it)});pa.racks[pid]=r;
   pa.updatedAt=new Date().toISOString();pa.updatedBy=user||'(inconnu)';
   if(commit(`Plan d'action ${sid} : rempli avec ${itemLabel(it)}`,'plan-action',[{id:sid,before,after},{id:'pa|'+d,before:pb,after:pa}]))toast('Portant rempli · plan de masse mis à jour');
 }
@@ -1471,7 +1475,8 @@ async function paToggleDone(sid){
     for(const l of lines){changed=binsWith(ba,l.src,l.id,l.it)||changed;if(l.id)after.irefill[l.src+':'+l.id]={by:doneInfo.by,at:doneInfo.at,reste:true}}
     doneInfo.leftover=lines.map(l=>({label:itemLabel(l.it)}));
     if(changed){ba.updatedAt=doneInfo.at;ba.updatedBy=doneInfo.by;ch.push({id:'bins',before:bb,after:ba})}}
-  r.done=doneInfo;
+  r.done=doneInfo;const nm=autoMerchFresh(after,ch);
+  if(nm)setTimeout(()=>toast('Nouveau portant : merch validé automatiquement ✓'),1600);
   commit(`Refill ${sid} : fait${doneInfo.leftover?' · reste biné':''}`,'refill',ch);
   if(doneInfo.leftover)toast('Refill fait · reste ajouté aux bins');
 }
@@ -1498,6 +1503,20 @@ function paRefillSummary(d){const pl=getPlan(d);const el=pl&&pl.final?paRefillSl
 function binsWith(ba,src,id,it){if(src==='bin'&&id&&ba.items.some(x=>x.id===id))return false;if(ba.items.some(x=>sameProduct(x,it)))return false;
   ba.items.push({id:'I-'+uuid().slice(0,8),pub:it.pub||null,cat:it.cat||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.remise!=null?it.remise:null,qty:null,note:it.note||'',addedAt:new Date().toISOString()});return true}
 // Statut d'un article de la liste : V (refill fait), X (à faire), Biner.
+// Un nouveau portant (vide la veille, rempli par le plan d'action) est merché par construction :
+// quand son refill est fait, son merch est validé automatiquement.
+function autoMerchFresh(pa,ch){let n=0;const now=new Date().toISOString(),who=user||'(inconnu)';
+  const bn=pa.binned||{},ir=pa.irefill||{};
+  for(const s of state.layout.slots){const pid=pidOf(s.id),r=pa.racks[pid];if(!r||!r.fresh)continue;
+    const done=r.done||(r.items.length>0&&r.items.every(x=>bn[x.src+':'+x.id]||ir[x.src+':'+x.id])&&r.items.some(x=>ir[x.src+':'+x.id]));
+    const before=mGet(s.id);if(!done||mScore(before).st==='done')continue;
+    let after=Object.assign({rond:false,log:{}},clone(before)||{});
+    for(const x of MCHECKS)if(!after[x.k]){after[x.k]=true;after.log[x.k]={by:who,at:now,auto:true}}
+    after=mFinish(after,now);ch.push({id:'merch|'+pid,before,after});ch.push(...histChange(s.id,before,after,now));n++}
+  // histChange lit l'historique courant : on fusionne les ajouts pour ne pas en perdre
+  const hs=ch.filter(c=>c.id==='mhist');if(hs.length>1){const base=hs[0].before,add=hs.map(c=>c.after[c.after.length-1]);
+    const merged={id:'mhist',before:base,after:base.concat(add).slice(-3000)};for(const h of hs)ch.splice(ch.indexOf(h),1);ch.push(merged)}
+  return n}
 async function paSetUnit(key,st){
   if(!canEdit())return;const d=paRefillDate;const u=paUnits(d).find(x=>x.key===key);if(!u||!u.it)return;
   if(u.st===st&&st!=='todo')st='todo'; // retoucher le statut actif le retire
@@ -1512,7 +1531,9 @@ async function paSetUnit(key,st){
     if(rest){const bb=clone(state.bins),ba=clone(bb);if(binsWith(ba,u.src,u.id,u.it)){ba.updatedAt=now;ba.updatedBy=who;ch.push({id:'bins',before:bb,after:ba})}}}
   if(st==='binned'){pa.binned[key]={by:who,at:now};const bb=clone(state.bins),ba=clone(bb);
     if(binsWith(ba,u.src,u.id,u.it)){ba.updatedAt=now;ba.updatedBy=who;ch.push({id:'bins',before:bb,after:ba})}}
+  const nm=st==='todo'?0:autoMerchFresh(pa,ch);
   commit(`Refill ${d} : ${itemLabel(u.it)} → ${st==='refill'?'fait'+(rest?' · reste biné':''):st==='binned'?'biné':'à faire'}`,'refill',ch);
+  if(nm)toast(nm>1?nm+' nouveaux portants : merch validé automatiquement ✓':'Nouveau portant : merch validé automatiquement ✓');
   if(rest)toast('Refill fait · reste ajouté aux bins');
   if(st==='todo'&&u.racks.length&&u.racks.every(r=>paRack(d,r.id).done))toast('Ses portants sont marqués « refill fait » : il reste compté comme fait');
 }
