@@ -683,6 +683,9 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 .prCall b .ic{width:15px;height:15px}
 #menu button>span:first-child .ic{width:18px;height:18px}
 /* ===== Process ===== */
+.prEmpty{font-size:17px;color:#555;margin:10px 0 18px}
+.prAdmin{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 30px}
+.prAdmin .btn{min-height:48px}
 body.prvideo header.top,body.prvideo #trainBar{display:none!important}
 body.prvideo #processPage{z-index:200}
 #processPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
@@ -823,7 +826,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
         <button class="homeCard" data-go="process">
           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/></svg></span>
           <span class="hcTitle">Process</span>
-          <span class="hcMeta">Merch · étape par étape et en vidéo</span>
+          <span class="hcMeta">Formations · étape par étape et en vidéo</span>
         </button>
         <button class="homeCard statsCard" data-go="stats">
           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg></span>
@@ -857,7 +860,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v3.2</div>
+<div id="appVer">v3.3</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -946,7 +949,7 @@ function describeC(c){if(!c)return'—';if(c.equip==='mural')return describeA(c.
 function buildLayout(){return{version:2,slots:[],landmarks:[]}}
 function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
-  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null}}
+  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{}}}
 // Vocabulaire : catégories et libellés des statuts, stockés dans le fichier du rayon.
 // Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans les paramètres).
 function normVocab(v,st){
@@ -974,6 +977,7 @@ function normalize(st){
   if(st.users.length&&!st.users.some(u=>u.role==='admin'))st.users[0].role='admin';
   st.vocab=normVocab(st.vocab,st);
   st.merchP=st.merchP||{};st.merchPrio=st.merchPrio||{};st.merchHist=Array.isArray(st.merchHist)?st.merchHist.slice(-3000):[];
+  st.formations=st.formations&&typeof st.formations==='object'?st.formations:{};
   st.bins=st.bins||{items:[]};if(!Array.isArray(st.bins.items))st.bins.items=[];
   st.plans=st.plans||{};{const ds=Object.keys(st.plans).sort();while(ds.length>45)delete st.plans[ds.shift()]}
   // Migration : ancien suivi « par jour et par case » → suivi rattaché au portant (dernière journée connue).
@@ -1363,6 +1367,7 @@ function setVal(id,v){
   if(id==='users'){state.users=clone(v);return}
   if(id==='settings'){state.settings=clone(v);return}
   if(id==='vocab'){state.vocab=clone(v);applyVocab();return}
+  if(id==='formations'){state.formations=clone(v)||{};return}
   if(id.indexOf('pa|')===0){const d=id.slice(3);if(v==null)delete state.plans[d];else state.plans[d]=clone(v);return}
   state.content[id]=clone(v);
 }
@@ -2115,7 +2120,6 @@ const ICONS={"save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 /* ===================== PROCESS : formations pas à pas ===================== */
 const PC={blanc:'#f4f4f2',jaune:'#f5d63d',orange:'#f58a3c',rouge:'#d93a35',rose:'#ee8fb6',violet:'#8e5bd1',bleu:'#2f6fd6',vert:'#2f9e5b',marron:'#7a4a2a',gris:'#9a9da3',noir:'#1b1c1f',marine:'#1f2a44',anthra:'#45484f'};
-const RAINBOW=['blanc','jaune','orange','rouge','rose','violet','bleu','vert','marron','gris','noir'];
 const SIZES=['XS','S','M','L','XL','XXL'];
 const pcl=(x,a,b)=>Math.max(a,Math.min(b,x)),plerp=(a,b,p)=>a+(b-a)*p;
 const pease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
@@ -2184,20 +2188,17 @@ function pGarment(x,y,type,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,op=o.op!
 function pSwing(t,a,b,dir){if(t<a)return 0;if(t<=b){const p=(t-a)/(b-a);return -dir*7*Math.sin(Math.PI*p)}const d=t-b;return dir*3.5*Math.exp(-d*3.2)*Math.sin(d*11)}
 const pUnder=(x1,x2,y,op)=>`<rect x="${x1}" y="${y}" width="${Math.max(0,x2-x1)}" height="3" fill="#FA5400" opacity="${op}"/>`;
 
-const MERCH_SCENES=[
- {part:'Un portant',title:'Retirer ce qui n\'a rien à faire là',card:'Retire les intrus',dur:10,
-  text:`<p>Prends le portant et <b>retire tous les articles qui n'ont rien à faire dessus</b> : autre silhouette, autre catégorie, autre genre.</p>`,
-  tip:{k:'Astuce',t:'Trie-les déjà <b>par genre et par taille</b> sur une barre à côté : ils seront beaucoup plus rapides à remettre à leur place.'},
-  caps:[[0,'Un portant de tee NSW Homme : retire tout ce qui n\'est pas un tee NSW Homme'],[3.2,'Les intrus partent sur une barre à côté'],[6.6,'Astuce : trie-les déjà par genre et par taille']],
-  draw(t){
+/* Animations génériques : aucun contenu métier ici. Textes, libellés, couleurs et étapes viennent du fichier de formation. */
+const ANIMS={
+intrus(t,L,C){
    const A={ox:52,oy:58,k:.7,w:620},B={ox:560,oy:160,k:.45,w:380};
-   const it=[['tee','noir','L'],['tee','blanc','M'],['hoodie','gris','M','HOODIE · HOMME'],['tee','bleu','S'],['short','noir','S','SHORT · FEMME'],['tee','rouge','M'],['pant','marine','L','PANT · HOMME'],['tee','vert','XL'],['tee','gris','S']];
+   const it=[['tee','noir','L'],['tee','blanc','M'],['hoodie','gris','M',L('intrus1')],['tee','bleu','S'],['short','noir','S',L('intrus3')],['tee','rouge','M'],['pant','marine','L',L('intrus2')],['tee','vert','XL'],['tee','gris','S']];
    const bad=[2,4,6],slot={2:0,6:1,4:2},good=it.map((_,i)=>i).filter(i=>!bad.includes(i));
    let s=pDefs()+pStudio();
    const shift=pseg(t,3.2,5.4);
    s+=pBar(A.ox,A.oy,A.k,A.w)+pRack(B.ox,B.oy,B.k,B.w,{op:pfade(t,2.6,3.4)});
-   s+=pK(A.ox-10,A.oy+A.k*RAIL-36,'PORTANT · TEE NSW HOMME','#111',{a:'start'});
-   s+=pK(B.ox-10,B.oy-18,'BARRE À CÔTÉ','#111',{a:'start',op:pfade(t,2.6,3.4)});
+   s+=pK(A.ox-10,A.oy+A.k*RAIL-36,L('portant'),'#111',{a:'start'});
+   s+=pK(B.ox-10,B.oy-18,L('barre'),'#111',{a:'start',op:pfade(t,2.6,3.4)});
    const focus=pseg(t,1.4,2.2)*(1-pseg(t,5.6,6.4));
    const close=pseg(t,5.8,7.2);
    good.forEach((i,j)=>{const x0=60+i*62,x1=310-(good.length-1)*31+j*62,lx=plerp(x0,x1,close);
@@ -2208,13 +2209,9 @@ const MERCH_SCENES=[
      s+=pGarment(x,y-12*(1-fin),it[i][0],it[i][1],{k,size:p<.5?it[i][2]:'',op:fin,rot:pSwing(t,3.2,5.4,1)});
      s+=pK(x0,y0-30,it[i][3].split(' · ')[0],'#FA5400',{op:focus*(1-p*3)});
      s+=pUnder(x0-20,x0+20,y0+A.k*(it[i][0]==='pant'?180:it[i][0]==='short'?112:166),focus*(1-p*3));
-     const lab=pfade(t,6.6+slot[i]*.2,7.2+slot[i]*.2);s+=pK(x1,y1+B.k*(it[i][0]==='pant'?178:it[i][0]==='short'?112:166),it[i][3].split(' · ')[1]+' · '+it[i][2],'#111',{op:lab,fs:10})});
-   return s}},
- {part:'Un portant',title:'Trier par taille, du XS au XXL',card:'Trie par taille',dur:11,
-  text:`<p>Range tout le portant <b>de la plus petite à la plus grande taille</b> : XS, S, M, L, XL, XXL.</p>`,
-  warn:{k:'Attention',t:'Regarde bien <b>l\'étiquette du vêtement</b>, pas juste le size cube. Si le size cube n\'est pas le bon, <b>retire-le directement</b>.'},
-  caps:[[0,'Trie le portant par taille, du XS au XXL'],[1,'Lis l\'étiquette, pas le size cube : ici le cube dit L, le vêtement est un M'],[3.4,'Size cube faux : retire-le tout de suite'],[4.6,'Puis range du plus petit au plus grand']],
-  draw(t){
+     const lab=pfade(t,6.6+slot[i]*.2,7.2+slot[i]*.2);s+=pK(x1,y1+B.k*(it[i][0]==='pant'?178:it[i][0]==='short'?112:166)+(slot[i]%2)*14,it[i][3].split(' · ')[1]+' · '+it[i][2],'#111',{op:lab,fs:10})});
+   return s},
+taille(t,L,C){
    const R={ox:70,oy:52,k:.72,w:880};
    const it=[['bleu','M'],['gris','XS'],['noir','L'],['vert','S'],['blanc','XL'],['rouge','M',1],['jaune','XXL'],['violet','S'],['orange','L'],['marine','XS']];
    const ord=it.map((x,i)=>i).sort((a,b)=>SIZES.indexOf(it[a][1])-SIZES.indexOf(it[b][1])||a-b),pos={};ord.forEach((i,j)=>pos[i]=j);
@@ -2228,37 +2225,29 @@ const MERCH_SCENES=[
    // encart : étiquette vs size cube
    const cx=R.ox+R.k*lx(5);
    s+=`<g opacity="${focus}"><line x1="${cx}" y1="${R.oy+R.k*RAIL+120}" x2="${cx}" y2="338" stroke="#111" stroke-width="1.2"/>
-     ${pK(cx-70,352,'ÉTIQUETTE','#6b6b6b')}${pD(cx-70,392,'M',38,'#111')}${pK(cx+70,352,'SIZE CUBE','#6b6b6b')}${pD(cx+70,392,'L',38,'#FA5400')}
+     ${pK(cx-70,352,L('etiquette'),'#6b6b6b')}${pD(cx-70,392,'M',38,'#111')}${pK(cx+70,352,L('cube'),'#6b6b6b')}${pD(cx+70,392,'L',38,'#FA5400')}
      <line x1="${cx+50}" y1="379" x2="${cx+90}" y2="379" stroke="#111" stroke-width="3.5"/><line x1="${cx}" y1="345" x2="${cx}" y2="400" stroke="#d4d4d4"/></g>`;
    // groupes de tailles
    const gp=pfade(t,8.8,9.6);if(gp>0){let j=0;for(const z of SIZES){const n=it.filter(x=>x[1]===z).length;if(!n)continue;const x1=R.ox+R.k*(lx(j)-34),x2=R.ox+R.k*(lx(j+n-1)+34);
      s+=pUnder(x1,x2,R.oy+R.k*RAIL+124,gp);j+=n}
-     s+=pD(400,410,'XS · S · M · L · XL · XXL',30,'#111',{op:gp,ls:'.06em'})}
-   return s}},
- {part:'Un portant',title:'Dans chaque taille, trier par couleur',card:'Trie par couleur',dur:12,
-  text:`<p>Dans une même taille, range les couleurs dans l'ordre de l'arc-en-ciel :</p>`,
-  rainbow:true,
-  tip:{k:'À retenir',t:'À chaque nouvelle taille, <b>la couleur reprend au blanc</b>.'},
-  caps:[[0,'Dans chaque taille, trie par couleur'],[1.4,'Blanc, jaune, orange, rouge, rose, violet, bleu, vert, marron, gris, noir'],[6.4,'Nouvelle taille : on repart au blanc']],
-  draw(t){
+     s+=pD(400,410,L('ordre'),30,'#111',{op:gp,ls:'.06em'})}
+   return s},
+couleur(t,L,C){
    const R={ox:44,oy:40,k:.68,w:1060};
    const groups=[['S',['noir','jaune','bleu','blanc']],['M',['vert','rouge','blanc','gris','orange']],['L',['rose','noir','jaune','violet']]];
    let s=pDefs()+pStudio()+pBar(R.ox,R.oy,R.k,R.w);let x=70;const sp=66,gap=60;
-   groups.forEach(([z,cols],gi)=>{const sorted=cols.slice().sort((a,b)=>RAINBOW.indexOf(a)-RAINBOW.indexOf(b)),x0=x,a=1.4+gi*.4,b=5.2+gi*.4;const p=pseg(t,a,b);
+   groups.forEach(([z,cols],gi)=>{const sorted=cols.slice().sort((a,b)=>C.indexOf(a)-C.indexOf(b)),x0=x,a=1.4+gi*.4,b=5.2+gi*.4;const p=pseg(t,a,b);
      cols.forEach((c,i)=>{const j=sorted.indexOf(c),X=plerp(x0+i*sp,x0+j*sp,p),dy=i!==j?-24*Math.sin(Math.PI*p):0,fin=pfade(t,.1+(gi*5+i)*.05,.7+(gi*5+i)*.05);
        s+=pGarment(R.ox+R.k*X,R.oy+R.k*(RAIL+dy)-12*(1-fin),'tee',c,{k:R.k,op:fin,rot:pSwing(t,a,b,Math.sign(j-i))})});
      const gx1=R.ox+R.k*(x0-34),gx2=R.ox+R.k*(x0+(cols.length-1)*sp+34),gy=R.oy+R.k*(RAIL+140);
-     s+=pUnder(gx1,gx2,gy,1)+pD((gx1+gx2)/2,gy+30,'TAILLE '+z,20,'#111');
-     const st=pfade(t,6.4+gi*.45,7+gi*.45);s+=`<g opacity="${st}"><line x1="${gx1+4}" y1="${R.oy+R.k*RAIL+4}" x2="${gx1+4}" y2="${gy-4}" stroke="#FA5400" stroke-width="2"/>${pK(gx1+10,R.oy+R.k*RAIL-8,'BLANC',  '#FA5400',{a:'start',fs:9.5})}</g>`;
+     s+=pUnder(gx1,gx2,gy,1)+pD((gx1+gx2)/2,gy+30,L('taille')+' '+z,20,'#111');
+     const st=pfade(t,6.4+gi*.45,7+gi*.45);s+=`<g opacity="${st}"><line x1="${gx1+4}" y1="${R.oy+R.k*RAIL+4}" x2="${gx1+4}" y2="${gy-4}" stroke="#FA5400" stroke-width="2"/>${pK(gx1+10,R.oy+R.k*RAIL-8,L('repart'),  '#FA5400',{a:'start',fs:9.5})}</g>`;
      x+=cols.length*sp+gap});
    // nuancier
-   const w=60;RAINBOW.forEach((c,i)=>{const cx=400-(RAINBOW.length-1)*w/2+i*w,p=pfade(t,.3+i*.06,.8+i*.06);
-     s+=`<g opacity="${p}"><rect x="${cx-27}" y="${372+(1-p)*8}" width="54" height="14" fill="${PC[c]}"${c==='blanc'?' stroke="#cfcfcf"':''}/>${pK(cx,404,c.toUpperCase(),'#333',{fs:9,ls:'.1em'})}</g>`});
-   return s}},
- {part:'Un portant',title:'Size cubes, puis le donut',card:'Size cubes + donut',dur:11,
-  text:`<p>Place les <b>size cubes sur les cintres, taille par taille</b>.</p><p>Termine en posant le <b>donut</b> : le rond de taille qu'on met sur le portant pour bien délimiter chaque taille.</p>`,
-  caps:[[0,'Un size cube sur chaque cintre, taille par taille'],[6.4,'Pour finir : le donut, au début de chaque taille']],
-  draw(t){
+   const w=60;C.forEach((c,i)=>{const cx=400-(C.length-1)*w/2+i*w,p=pfade(t,.3+i*.06,.8+i*.06);
+     s+=`<g opacity="${p}"><rect x="${cx-27}" y="${372+(1-p)*8}" width="54" height="14" fill="${colHex(c)}"${c==='blanc'?' stroke="#cfcfcf"':''}/>${pK(cx,404,colName(c).toUpperCase(),'#333',{fs:9,ls:'.1em'})}</g>`});
+   return s},
+cubes(t,L,C){
    const R={ox:40,oy:44,k:.62,w:1150};
    const g=[['XS',['blanc','bleu']],['S',['jaune','rouge','noir']],['M',['blanc','vert','gris']],['L',['orange','violet','noir']],['XL',['bleu','gris']]];
    let s=pDefs()+pStudio()+pBar(R.ox,R.oy,R.k,R.w);let x=96,n=0;const sp=62,gap=66,starts=[],tot=13;
@@ -2266,21 +2255,16 @@ const MERCH_SCENES=[
      s+=pGarment(R.ox+R.k*x,R.oy+R.k*RAIL,'tee',c,{k:R.k,cube:ap>0?z:null,cubeY:-46*(1-ap),cubeOp:ap,rot:ap>0&&ap<1?0:pSwing(t,a+.5,a+.5,1)*.5});x+=sp;n++});x+=gap});
    starts.forEach(([dx,z],i)=>{const p=pfade(t,6.4+i*.4,7+i*.4);if(p<=0)return;const X=R.ox+R.k*dx,Y=R.oy+R.k*(RAIL+4.5),r=21*p;
      s+=`<g><circle cx="${X}" cy="${Y}" r="${r}" fill="#111"/><circle cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/><circle cx="${X}" cy="${Y}" r="${4*p}" fill="#bdbdbd"/>${p>.7?pD(X,Y+15,z,10,'#fff',{ls:'.04em'}):''}</g>`});
-   s+=pK(400,400,'UN SIZE CUBE SUR CHAQUE CINTRE','#111',{fs:13,op:pfade(t,1,1.6)*(1-pfade(t,6,6.4))});
-   s+=pK(400,400,'UN DONUT AU DÉBUT DE CHAQUE TAILLE','#111',{fs:13,op:pfade(t,6.6,7.2)});
-   return s}},
- {part:'Plusieurs portants',title:'Plusieurs portants : les tailles en continuité',card:'Tailles en continuité',dur:15,
-  text:`<p>Ne fais pas <b>un portant avec toutes les tailles</b>. Répartis-les <b>du plus petit au plus grand</b>, d'un portant à l'autre.</p><p>On part de <b>l'allée centrale</b> (XS) et on avance <b>vers le mur</b> (XXL) : de l'intérieur du magasin vers l'extérieur.</p>`,
-  warn:{k:'Attention',t:'Si le mur présente aussi ces articles, <b>le mur est la continuité des portants</b>.'},
-  note:'Un portant, c\'est un rounder ou une barre.',
-  caps:[[0,'Plusieurs portants ? Pas un portant avec toutes les tailles'],[4.6,'Du plus petit au plus grand, de l\'allée centrale vers le mur'],[9.6,'Le mur présente aussi ces articles ? Il continue les tailles'],[12.4,'Un portant, c\'est un rounder ou une barre']],
-  draw(t){
+   s+=pK(400,400,L('msg1'),'#111',{fs:13,op:pfade(t,1,1.6)*(1-pfade(t,6,6.4))});
+   s+=pK(400,400,L('msg2'),'#111',{fs:13,op:pfade(t,6.6,7.2)});
+   return s},
+continuite(t,L,C){
    let s=pDefs()+`<rect width="800" height="450" fill="#0e0e0e"/>`;
    for(let gx=0;gx<800;gx+=40)s+=`<line x1="${gx}" y1="0" x2="${gx}" y2="450" stroke="#fff" stroke-opacity=".03"/>`;
-   s+=`<rect x="24" y="24" width="98" height="402" fill="#1b1b1b"/><text transform="translate(80 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="#8a8a8a" letter-spacing=".3em" style="font-family:Inter,system-ui,sans-serif">ALLÉE CENTRALE</text>`;
+   s+=`<rect x="24" y="24" width="98" height="402" fill="#1b1b1b"/><text transform="translate(80 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="#8a8a8a" letter-spacing=".3em" style="font-family:Inter,system-ui,sans-serif">${L('allee')}</text>`;
    const wallOn=pfade(t,9.6,10.4);
-   s+=`<rect x="716" y="24" width="60" height="402" fill="#1b1b1b"/><rect x="716" y="24" width="6" height="402" fill="${wallOn>0?'#FA5400':'#3a3a3a'}"/><text transform="translate(756 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="#8a8a8a" letter-spacing=".3em" style="font-family:Inter,system-ui,sans-serif">MUR</text>`;
-   const P=[{t:'c',x:245,lab:'XS–S',c:'#ffd1b0'},{t:'b',x:420,lab:'M',c:'#ffa66b'},{t:'c',x:595,lab:'L',c:'#FA5400'}];
+   s+=`<rect x="716" y="24" width="60" height="402" fill="#1b1b1b"/><rect x="716" y="24" width="6" height="402" fill="${wallOn>0?'#FA5400':'#3a3a3a'}"/><text transform="translate(756 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="#8a8a8a" letter-spacing=".3em" style="font-family:Inter,system-ui,sans-serif">${L('mur')}</text>`;
+   const P=[{t:'c',x:245,lab:L('p1'),c:'#ffd1b0'},{t:'b',x:420,lab:L('p2'),c:'#ffa66b'},{t:'c',x:595,lab:L('p3'),c:'#FA5400'}];
    const bad=pfade(t,.4,1.2)*(1-pfade(t,4,4.5)),good=pfade(t,4.6,5);
    const multi=['#f4f4f2','#f5d63d','#d93a35','#2f6fd6','#2f9e5b','#1b1c1f'];
    P.forEach((p,i)=>{const lp=pfade(t,5.2+i*1.2,5.9+i*1.2);
@@ -2288,31 +2272,27 @@ const MERCH_SCENES=[
      if(p.t==='c'){s+=`<circle cx="${p.x}" cy="200" r="66" fill="none" stroke="#3a3a3a" stroke-width="2"/><circle cx="${p.x}" cy="200" r="4" fill="#555"/>`;
        for(let j=0;j<30;j++){const a=j/30*Math.PI*2;s+=tick(p.x+Math.cos(a)*48,200+Math.sin(a)*48,p.x+Math.cos(a)*64,200+Math.sin(a)*64,j)}}
      else{s+=`<rect x="${p.x-78}" y="196" width="156" height="8" fill="#3a3a3a"/>`;for(let j=0;j<16;j++){const xx=p.x-70+j*9.3;s+=tick(xx,186,xx,214,j)}}
-     s+=pD(p.x,322,'XS → XXL',22,'#d93a35',{op:bad});
+     s+=pD(p.x,322,L('tout'),22,'#d93a35',{op:bad});
      s+=`<line x1="${p.x-52}" y1="314" x2="${p.x+52}" y2="314" stroke="#d93a35" stroke-width="3" opacity="${bad*pfade(t,1.6,2.2)}"/>`;
      s+=pD(p.x,330,p.lab,40,'#fff',{op:lp})});
-   s+=pK(420,60,'PAS TOUTES LES TAILLES SUR UN PORTANT','#d93a35',{fs:13,op:bad*pfade(t,1.6,2.2)});
-   const ar=pseg(t,4.6,9);s+=`<g opacity="${good}"><line x1="132" y1="384" x2="${plerp(132,700,ar)}" y2="384" stroke="#FA5400" stroke-width="3"/><path d="M${plerp(132,700,ar)} 377 l12 7 l-12 7 z" fill="#FA5400"/>${pK(140,370,'DU PLUS PETIT AU PLUS GRAND','#FA5400',{a:'start'})}</g>`;
+   s+=pK(420,60,L('mauvais'),'#d93a35',{fs:13,op:bad*pfade(t,1.6,2.2)});
+   const ar=pseg(t,4.6,9);s+=`<g opacity="${good}"><line x1="132" y1="384" x2="${plerp(132,700,ar)}" y2="384" stroke="#FA5400" stroke-width="3"/><path d="M${plerp(132,700,ar)} 377 l12 7 l-12 7 z" fill="#FA5400"/>${pK(140,370,L('sens'),'#FA5400',{a:'start'})}</g>`;
    for(let j=0;j<18;j++)s+=`<line x1="704" y1="${60+j*19}" x2="714" y2="${60+j*19}" stroke="#ff7a2e" stroke-width="5" stroke-linecap="round" opacity="${wallOn}"/>`;
-   s+=`<g opacity="${wallOn}">${pD(690,92,'XL–XXL',30,'#fff',{a:'end'})}${pK(690,112,'LE MUR CONTINUE','#FA5400',{a:'end'})}</g>`;
-   const nb=pfade(t,12.4,13);s+=`<g opacity="${nb}"><circle cx="160" cy="60" r="13" fill="none" stroke="#fff" stroke-width="2"/>${pK(182,64,'ROUNDER','#fff',{a:'start'})}<rect x="270" y="56" width="34" height="8" fill="#fff"/>${pK(314,64,'BARRE','#fff',{a:'start'})}${pK(372,64,'= UN PORTANT','#FA5400',{a:'start'})}</g>`;
-   return s}},
- {part:'Valider',title:'Valider le merch sur la tablette',card:'Valide sur la tablette',dur:9,
-  text:`<p>Ouvre <b>Merch</b> sur la tablette, touche le portant et coche les trois points : <b>trié taille / couleur</b>, <b>size cube en place</b>, <b>signalétique OK</b>.</p><p>Le portant passe au <b>vert</b> avec la date du jour.</p>`,
-  tip:{k:'Bonus',t:'Tu as posé les ronds de taille (donuts) ? Coche aussi « Ronds de taille mis ».'},
-  caps:[[0,'Valide le merch sur la tablette'],[1.2,'Touche le portant, puis coche les trois points'],[6,'Le portant passe au vert, avec la date du jour']],
-  draw(t){
+   s+=`<g opacity="${wallOn}">${pD(690,92,L('murTailles'),30,'#fff',{a:'end'})}${pK(690,112,L('murContinue'),'#FA5400',{a:'end'})}</g>`;
+   const nb=pfade(t,12.4,13);s+=`<g opacity="${nb}"><circle cx="160" cy="60" r="13" fill="none" stroke="#fff" stroke-width="2"/>${pK(182,64,L('rounder'),'#fff',{a:'start'})}<rect x="270" y="56" width="34" height="8" fill="#fff"/>${pK(314,64,L('barre'),'#fff',{a:'start'})}${pK(372,64,L('egal'),'#FA5400',{a:'start'})}</g>`;
+   return s},
+tablette(t,L,C){
    let s=pDefs()+pStudio()+`<ellipse cx="400" cy="425" rx="300" ry="14" fill="url(#gShadow)"/>`;
    s+=`<rect x="128" y="26" width="544" height="392" rx="30" fill="#0b0b0b"/><rect x="132" y="30" width="536" height="384" rx="27" fill="none" stroke="#333" stroke-width="1.5"/><rect x="146" y="44" width="508" height="356" rx="14" fill="#ececec"/>`;
-   s+=`<rect x="146" y="44" width="508" height="40" rx="14" fill="#f7f7f7"/><rect x="146" y="70" width="508" height="14" fill="#f7f7f7"/><rect x="146" y="83" width="508" height="2" fill="#FA5400"/>`+pD(170,71,'MERCH',18,'#111',{a:'start'});
+   s+=`<rect x="146" y="44" width="508" height="40" rx="14" fill="#f7f7f7"/><rect x="146" y="70" width="508" height="14" fill="#f7f7f7"/><rect x="146" y="83" width="508" height="2" fill="#FA5400"/>`+pD(170,71,L('ecran'),18,'#111',{a:'start'});
    const done=pfade(t,5.8,6.4),tap=pcl((t-.6)/.6,0,1);
-   s+=`<rect x="164" y="104" width="214" height="276" fill="#fff"/>`+pK(176,124,'PLAN DE MASSE','#9a9a9a',{a:'start',fs:9});
+   s+=`<rect x="164" y="104" width="214" height="276" fill="#fff"/>`+pK(176,124,L('plan'),'#9a9a9a',{a:'start',fs:9});
    s+=`<rect x="196" y="160" width="150" height="150" fill="${done>0?'#dcfce7':'#f6f6f6'}"/>`;
-   s+=`<circle cx="271" cy="235" r="52" fill="#c9daf8" stroke="${done>0?'#16a34a':'#2f6fd6'}" stroke-width="${done>0?6:2}"/>`+pD(271,233,'ML NSW',17,'#111')+pK(271,252,'HOMME','#333',{fs:9});
+   s+=`<circle cx="271" cy="235" r="52" fill="#c9daf8" stroke="${done>0?'#16a34a':'#2f6fd6'}" stroke-width="${done>0?6:2}"/>`+pD(271,233,L('portant'),17,'#111')+pK(271,252,L('genre'),'#333',{fs:9});
    s+=`<circle cx="271" cy="235" r="${18+40*tap}" fill="#FA5400" opacity="${.35*(1-tap)*(t>.6?1:0)}"/>`;
    const d=new Date(),dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
    s+=`<g opacity="${done}"><rect x="290" y="282" width="46" height="18" rx="9" fill="#16a34a"/>${ptxt(313,295,dd,{fs:10,fw:800,c:'#fff',ls:0})}</g>`;
-   const rows=['Trié taille / couleur','Size cube en place','Signalétique OK'],nOk=rows.filter((_,i)=>t>1.6+i*1.4).length;
+   const rows=[L('c1'),L('c2'),L('c3')],nOk=rows.filter((_,i)=>t>1.6+i*1.4).length;
    s+=`<rect x="394" y="104" width="244" height="276" fill="#fff"/>`+pD(412,150,`${Math.round(nOk/3*100)} %`,40,'#111',{a:'start'});
    s+=`<rect x="412" y="160" width="208" height="4" fill="#eee"/><rect x="412" y="160" width="${208*nOk/3}" height="4" fill="#FA5400"/>`;
    rows.forEach((r,i)=>{const p=pfade(t,1.6+i*1.4,1.9+i*1.4),y=184+i*58;
@@ -2320,36 +2300,73 @@ const MERCH_SCENES=[
      if(p>0)s+=`<path d="M428 ${y+23} l5 5 l8 -10" fill="none" stroke="#fff" stroke-width="2.6" opacity="${p}"/>`;
      s+=ptxt(456,y+28,r,{a:'start',fs:12.5,fw:700,c:p>0?'#fff':'#111',ls:0});
      const tp=pcl((t-(1.3+i*1.4))/.5,0,1);if(tp>0&&tp<1)s+=`<circle cx="516" cy="${y+23}" r="${12+26*tp}" fill="#FA5400" opacity="${.3*(1-tp)}"/>`});
-   return s}},
- {part:'Bonus',title:'Bonus : quoi merch en premier ?',card:'Quoi merch en premier',dur:13,
-  text:`<p>Dans cet ordre :</p><ol class="prOl"><li>Les <b>priorités du manager</b> : cadre rouge <b>PRIO</b> sur la tablette.</li><li>Les zones <b>en préparation</b> ou qui vont être <b>livrées prochainement</b>.</li><li>Sinon, les <b>zones rouges</b> sur la tablette (merch de 4 jours et plus).</li></ol>`,
-  tip:{k:'Temps creux ?',t:'N\'hésite pas à <b>missionner l\'équipe</b> sur une zone à merch.'},
-  caps:[[0,'Quoi merch en premier ?'],[1.2,'1. Les priorités du manager : cadre rouge PRIO'],[3.6,'2. Les zones en préparation ou livrées prochainement'],[6,'3. Sinon, les zones rouges sur la tablette'],[9,'Temps creux ? Missionne l\'équipe sur une zone']],
-  draw(t){
+   return s},
+priorites(t,L,C){
    let s=pDefs()+pStudio()+`<ellipse cx="250" cy="428" rx="210" ry="12" fill="url(#gShadow)"/>`;
-   s+=`<rect x="40" y="30" width="420" height="388" rx="28" fill="#0b0b0b"/><rect x="58" y="48" width="384" height="352" rx="13" fill="#ececec"/><rect x="58" y="48" width="384" height="34" rx="13" fill="#f7f7f7"/><rect x="58" y="70" width="384" height="12" fill="#f7f7f7"/><rect x="58" y="81" width="384" height="2" fill="#FA5400"/>`+pD(78,72,'MERCH',16,'#111',{a:'start'});
+   s+=`<rect x="40" y="30" width="420" height="388" rx="28" fill="#0b0b0b"/><rect x="58" y="48" width="384" height="352" rx="13" fill="#ececec"/><rect x="58" y="48" width="384" height="34" rx="13" fill="#f7f7f7"/><rect x="58" y="70" width="384" height="12" fill="#f7f7f7"/><rect x="58" y="81" width="384" height="2" fill="#FA5400"/>`+pD(78,72,L('ecran'),16,'#111',{a:'start'});
    const cells=['prio','livr','old','ok','ok','old','warn','ok'];
    const bg={old:'#fde2e1',ok:'#dcfce7',warn:'#ffedd5',prio:'#fff',livr:'#fff'},bd={old:'#dc2626',ok:'#16a34a',warn:'#f97316',prio:'#c4c4c4',livr:'#c4c4c4'};
    cells.forEach((c,i)=>{const x=76+(i%4)*90,y=100+Math.floor(i/4)*148;
      s+=`<rect x="${x}" y="${y}" width="78" height="128" fill="${bg[c]}"/><circle cx="${x+39}" cy="${y+64}" r="26" fill="#fff" stroke="${bd[c]}" stroke-width="${c==='old'?4:2}"/>`;
-     if(c==='prio')s+=`<rect x="${x-4}" y="${y-4}" width="86" height="136" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 4"/><rect x="${x+44}" y="${y-11}" width="40" height="15" rx="7.5" fill="#dc2626"/>${ptxt(x+64,y+.5,'PRIO',{fs:9,fw:800,c:'#fff',ls:'.06em'})}`;
+     if(c==='prio')s+=`<rect x="${x-4}" y="${y-4}" width="86" height="136" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 4"/><rect x="${x+44}" y="${y-11}" width="40" height="15" rx="7.5" fill="#dc2626"/>${ptxt(x+64,y+.5,L('prio'),{fs:9,fw:800,c:'#fff',ls:'.06em'})}`;
      if(c==='livr')s+=`<g transform="translate(${x+39} ${y+64})"><path d="M-13 -6 L0 -12 L13 -6 L13 9 L0 15 L-13 9 Z" fill="#c9965f"/><path d="M-13 -6 L0 0 L13 -6 M0 0 V15" fill="none" stroke="#7a4a2a" stroke-width="1.6"/></g>`;
      const num=c==='prio'?1:c==='livr'?2:c==='old'?3:0;
      if(num){const a=[0,1.2,3.6,6][num],p=pfade(t,a,a+.5);s+=`<g opacity="${p}"><rect x="${x}" y="${y+100}" width="30" height="28" fill="#FA5400"/>${pD(x+15,y+121,'0'+num,17,'#fff')}</g>`}});
-   const L=[['01','PRIORITÉ MANAGER',1.2],['02','EN PRÉPARATION / LIVRAISON',3.6],['03','ZONES ROUGES',6]];
-   L.forEach(([n,l,a],i)=>{const p=pfade(t,a,a+.6),y=104+i*62;s+=`<g opacity="${p}" transform="translate(${(1-p)*16} 0)">${pD(498,y+14,n,46,'#FA5400',{a:'start'})}${ptxt(566,y+6,l,{a:'start',fs:13,fw:800,ls:'.06em'})}<rect x="566" y="${y+14}" width="${l.length*8.6}" height="2" fill="#111" opacity=".12"/></g>`});
-   const tm=pfade(t,9,9.7);s+=`<g opacity="${tm}" transform="translate(0 ${(1-tm)*12})">${[0,1,2].map(j=>`<circle cx="${516+j*34}" cy="318" r="10" fill="#111"/><path d="M${501+j*34} 352 q15 -30 30 0 z" fill="#111"/>`).join('')}${pK(498,292,'TEMPS CREUX ?','#6b6b6b',{a:'start'})}${pD(618,326,'MISSIONNE',22,'#111',{a:'start'})}${pD(618,350,'L\'ÉQUIPE',22,'#FA5400',{a:'start'})}</g>`;
-   return s}}
-];
+   const RL=[['01',L('r1'),1.2],['02',L('r2'),3.6],['03',L('r3'),6]];
+   RL.forEach(([n,l,a],i)=>{const p=pfade(t,a,a+.6),y=104+i*62;s+=`<g opacity="${p}" transform="translate(${(1-p)*16} 0)">${pD(498,y+14,n,46,'#FA5400',{a:'start'})}${ptxt(566,y+6,l,{a:'start',fs:13,fw:800,ls:'.06em'})}<rect x="566" y="${y+14}" width="${l.length*8.6}" height="2" fill="#111" opacity=".12"/></g>`});
+   const tm=pfade(t,9,9.7);s+=`<g opacity="${tm}" transform="translate(0 ${(1-tm)*12})">${[0,1,2].map(j=>`<circle cx="${516+j*34}" cy="318" r="10" fill="#111"/><path d="M${501+j*34} 352 q15 -30 30 0 z" fill="#111"/>`).join('')}${pK(498,292,L('creux'),'#6b6b6b',{a:'start'})}${pD(618,326,L('mission1'),22,'#111',{a:'start'})}${pD(618,350,L('mission2'),22,'#FA5400',{a:'start'})}</g>`;
+   return s}};
 /* Carton titre de la vidéo (style campagne) */
 const PCARD=1.7;
 // Vitesse de lecture : plus lent pour laisser le temps de lire les sous-titres
 const PSPEED=.6,PSPEED_STEP=.75;
-function pCard(i,lt){const sc=MERCH_SCENES[i],out=pfade(lt,PCARD-.45,PCARD),inn=pfade(lt,0,.5),inn2=pfade(lt,.15,.7);
+function pCard(i,lt){const sc=SC[i],f=curForm(),out=pfade(lt,PCARD-.45,PCARD),inn=pfade(lt,0,.5),inn2=pfade(lt,.15,.7);
   return`<g opacity="${1-out}"><rect width="800" height="450" fill="#0b0b0b"/>
    <g transform="translate(0 ${(1-inn)*30})" opacity="${inn}">${pD(64,250,String(i+1).padStart(2,'0'),150,'#FA5400',{a:'start',ls:'-.02em'})}</g>
-   <g transform="translate(0 ${(1-inn2)*22})" opacity="${inn2}">${pD(68,330,sc.card.toUpperCase(),54,'#fff',{a:'start'})}${pK(70,362,(sc.part+' · process merch').toUpperCase(),'#8a8a8a',{a:'start'})}</g>
+   <g transform="translate(0 ${(1-inn2)*22})" opacity="${inn2}">${pD(68,330,esc((sc.card||sc.title).toUpperCase()),54,'#fff',{a:'start'})}${pK(70,362,esc(((sc.part?sc.part+' · ':'')+'process '+(f?f.titre:'')).toUpperCase()),'#8a8a8a',{a:'start'})}</g>
    <rect x="68" y="380" width="${120*inn2}" height="4" fill="#FA5400"/></g>`}
+
+/* --- Formations : lues depuis le fichier du rayon (state.formations), jamais écrites dans le code de l'app --- */
+const FORM_TAGS=new Set(['B','STRONG','I','EM','P','BR','OL','UL','LI']);
+function safeHTML(h){const t=document.createElement('template');t.innerHTML=String(h||'');
+  const walk=n=>{for(const c of[...n.childNodes]){if(c.nodeType===1){if(!FORM_TAGS.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent));continue}
+      for(const a of[...c.attributes])c.removeAttribute(a.name);if(c.tagName==='OL'||c.tagName==='UL')c.className='prOl';walk(c)}else if(c.nodeType!==3)c.remove()}};
+  walk(t.content);return t.innerHTML}
+function normFormation(f){
+  if(!f||f.type!=='formation-rayon-app'||!Array.isArray(f.etapes)||!f.etapes.length)throw new Error('Ce fichier n\'est pas un fichier de formation.');
+  const txt=(v,n)=>String(v==null?'':v).slice(0,n||400);
+  const id=txt(f.id||f.titre,40).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'')||('f-'+uuid().slice(0,6));
+  return{type:'formation-rayon-app',version:1,id,titre:txt(f.titre||'Formation',40),description:txt(f.description,160),
+    couleurs:(Array.isArray(f.couleurs)?f.couleurs:[]).slice(0,20).map(c=>({nom:txt(c&&c.nom,20),hex:/^#[0-9a-f]{3,8}$/i.test(c&&c.hex||'')?c.hex:undefined})),
+    etapes:f.etapes.slice(0,30).map(e=>({anim:txt(e.anim,30),partie:txt(e.partie,40),titre:txt(e.titre,90),carton:txt(e.carton,40),duree:Math.max(3,Math.min(40,+e.duree||10)),
+      texte:safeHTML(txt(e.texte,3000)),arcEnCiel:!!e.arcEnCiel,note:e.note?txt(e.note,200):undefined,
+      astuce:e.astuce?{titre:txt(e.astuce.titre,30),texte:safeHTML(txt(e.astuce.texte,600))}:undefined,
+      attention:e.attention?{titre:txt(e.attention.titre,30),texte:safeHTML(txt(e.attention.texte,600))}:undefined,
+      sousTitres:(Array.isArray(e.sousTitres)?e.sousTitres:[]).slice(0,12).map(c=>[+c[0]||0,txt(c[1],140)]),
+      libelles:Object.fromEntries(Object.entries(e.libelles||{}).slice(0,30).map(([k,v])=>[txt(k,20),txt(v,60)]))}))}}
+const formList=()=>Object.values(state.formations||{});
+const curForm=()=>(state.formations||{})[procForm]||null;
+let procForm=null,SC=[],procColors={};
+const colHex=n=>procColors[n]||PC[n]||'#9a9da3',colName=n=>n;
+function loadSC(){const f=curForm();procColors={};SC=[];if(!f)return;
+  for(const c of f.couleurs)if(c.hex)procColors[c.nom]=c.hex;
+  const C=f.couleurs.map(c=>c.nom);
+  SC=f.etapes.map(e=>{const L=k=>esc((e.libelles||{})[k]||'');
+    return{part:e.partie,title:e.titre,card:e.carton,dur:e.duree,text:e.texte,rainbow:e.arcEnCiel,note:e.note,
+      tip:e.astuce?{k:e.astuce.titre,t:e.astuce.texte}:null,warn:e.attention?{k:e.attention.titre,t:e.attention.texte}:null,
+      caps:e.sousTitres.length?e.sousTitres:[[0,e.titre]],draw:t=>ANIMS[e.anim]?ANIMS[e.anim](t,L,C):pDefs()+pStudio()}})}
+function importFormation(){
+  if(!isAdmin()){toast('Réservé aux admins');return}
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=async()=>{const file=inp.files[0];if(!file)return;
+    try{const f=normFormation(JSON.parse(await file.text()));const before=clone(state.formations||{}),after=clone(before);const had=!!after[f.id];after[f.id]=f;
+      if(commit(`Formation ${had?'mise à jour':'ajoutée'} : ${f.titre}`,'formation',[{id:'formations',before,after}])){toast(`Formation « ${f.titre} » ${had?'mise à jour':'ajoutée'}`);renderProcess()}}
+    catch(e){toast(e.message||'Fichier de formation illisible')}};
+  inp.click()}
+async function removeFormation(){const f=curForm();if(!f||!isAdmin())return;
+  if(!await confirmDlg('Retirer cette formation ?',`<p>La formation <b>${esc(f.titre)}</b> sera retirée du fichier du rayon. Vous pourrez la réimporter.</p>`,'Retirer','danger'))return;
+  const before=clone(state.formations||{}),after=clone(before);delete after[f.id];
+  if(commit(`Formation retirée : ${f.titre}`,'formation',[{id:'formations',before,after}])){toast('Formation retirée');procHist=[];procView='menu';renderProcess()}}
 
 /* --- Écran Process --- */
 let procHist=[];
@@ -2357,73 +2374,78 @@ let procHist=[];
 function procGo(v){if(v===procView)return;if(procHist.length&&procHist[procHist.length-1]===v){history.back();return}
   procHist.push(procView);procView=v;try{history.pushState(null,'','#process');navDepth++}catch(_){}renderProcess();$('#processPage').scrollTop=0}
 let procView='menu',procStep=0,procRaf=0,procT0=0,procPlay=true,procVT=0,procLastTs=0;
-const PROCESSES=[{id:'merch',t:'Merch',d:'Ranger un portant : taille, couleur, size cubes, donut',n:MERCH_SCENES.length,ok:true},
-  {id:'refill',t:'Refill',d:'Bientôt'},{id:'reception',t:'Réception',d:'Bientôt'},{id:'bins',t:'Bins',d:'Bientôt'}];
-function procTotal(){return MERCH_SCENES.reduce((a,s)=>a+s.dur+PCARD,0)}
+function procTotal(){return SC.reduce((a,s)=>a+s.dur+PCARD,0)}
 function renderProcess(){
-  cancelAnimationFrame(procRaf);const el=$('#processIn');document.body.classList.toggle('prvideo',procView==='video'&&mode==='process');
-  if(procView==='menu'){
+  cancelAnimationFrame(procRaf);const el=$('#processIn');
+  if(procView!=='menu'){loadSC();if(!SC.length){procView='menu';procHist=[]}}
+  document.body.classList.toggle('prvideo',procView==='video'&&mode==='process');
+  const f=curForm(),adm=isAdmin();
+  if(procView==='menu'){const L=formList();
     el.innerHTML=`<div class="bhead"><h1>Process</h1></div>
-      <div class="prGrid">${PROCESSES.filter(p=>p.ok).map(p=>p.ok?`<button class="homeCard prCard" data-pr="${p.id}"><span class="hcIcon">${ic('check')}</span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">${esc(p.d)}</span></button>`
-        :`<button class="homeCard soon" data-soon="Process ${esc(p.t)}"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">Bientôt</span></button>`).join('')}</div>`;
-  }else if(procView==='merch'){
-    el.innerHTML=`<button class="prBack" data-pv="menu">← Process</button><div class="bhead"><h1>Merch</h1></div>
-      <div class="prGrid two"><button class="homeCard prCard" data-pv="steps"><span class="hcIcon">${ic('list')}</span><span class="hcTitle">Étape par étape</span><span class="hcMeta">${MERCH_SCENES.length} étapes à suivre à ton rythme, avec les astuces</span></button>
+      ${L.length?`<div class="prGrid">${L.map(p=>`<button class="homeCard prCard" data-pr="${esc(p.id)}"><span class="hcIcon">${ic('play')}</span><span class="hcTitle">${esc(p.titre)}</span><span class="hcMeta">${esc(p.description||'')}</span></button>`).join('')}</div>`
+        :`<p class="prEmpty">Aucune formation dans le fichier du rayon.${adm?'':' Un admin peut en importer une.'}</p>`}
+      ${adm?`<div class="prAdmin"><button class="btn" data-act="fimport">${ic('down')} Importer une formation…</button></div>`:''}`;
+  }else if(procView==='form'){
+    el.innerHTML=`<button class="prBack" data-pv="menu">← Process</button><div class="bhead"><h1>${esc(f.titre)}</h1></div>
+      <div class="prGrid two"><button class="homeCard prCard" data-pv="steps"><span class="hcIcon">${ic('list')}</span><span class="hcTitle">Étape par étape</span><span class="hcMeta">${SC.length} étapes à suivre à ton rythme, avec les astuces</span></button>
       <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">${ic('play')}</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/PSPEED/60)} min ${String(Math.round(procTotal()/PSPEED%60)).padStart(2,'0')}</span></button></div>
-      <div class="prSum">${MERCH_SCENES.map((s,i)=>`<button class="prSumRow" data-step="${i}"><b>${i+1}</b><span><small>${esc(s.part)}</small>${esc(s.title)}</span></button>`).join('')}</div>`;
+      <div class="prSum">${SC.map((s,i)=>`<button class="prSumRow" data-step="${i}"><b>${i+1}</b><span><small>${esc(s.part)}</small>${esc(s.title)}</span></button>`).join('')}</div>
+      ${adm?`<div class="prAdmin"><button class="btn" data-act="fimport">${ic('down')} Mettre à jour (importer)…</button><button class="btn danger" data-act="fremove">${ic('trash')} Retirer cette formation</button></div>`:''}`;
   }else if(procView==='steps'){
-    const s=MERCH_SCENES[procStep],last=procStep===MERCH_SCENES.length-1;
-    el.innerHTML=`<button class="prBack" data-pv="merch">← Merch</button>
-      <div class="prStep"><div class="prDots">${MERCH_SCENES.map((_,i)=>`<button class="${i===procStep?'on':i<procStep?'done':''}" data-step="${i}" aria-label="Étape ${i+1}"></button>`).join('')}</div>
-      <div class="prKick">Étape ${procStep+1} / ${MERCH_SCENES.length} · ${esc(s.part)}</div><h2 class="prTitle">${esc(s.title)}</h2>
+    if(procStep>=SC.length)procStep=0;
+    const s=SC[procStep],last=procStep===SC.length-1;
+    el.innerHTML=`<button class="prBack" data-pv="form">← ${esc(f.titre)}</button>
+      <div class="prStep"><div class="prDots">${SC.map((_,i)=>`<button class="${i===procStep?'on':i<procStep?'done':''}" data-step="${i}" aria-label="Étape ${i+1}"></button>`).join('')}</div>
+      <div class="prKick">Étape ${procStep+1} / ${SC.length}${s.part?' · '+esc(s.part):''}</div><h2 class="prTitle">${esc(s.title)}</h2>
       <div class="prBody"><div class="prArt"><svg id="prSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg><button class="prReplay" data-act="replay">↻ Revoir</button></div>
-      <div class="prText">${s.text}${s.rainbow?`<div class="prRain">${RAINBOW.map((c,i)=>`<span><i style="background:${PC[c]}"></i>${c}</span>`).join('')}</div>`:''}
-        ${s.warn?`<div class="prCall warn"><b>${ic('warn')} ${s.warn.k}</b><span>${s.warn.t}</span></div>`:''}${s.tip?`<div class="prCall tip"><b>${ic('bulb')} ${s.tip.k}</b><span>${s.tip.t}</span></div>`:''}
+      <div class="prText">${s.text}${s.rainbow?`<div class="prRain">${f.couleurs.map(c=>`<span><i style="background:${colHex(c.nom)}"></i>${esc(c.nom)}</span>`).join('')}</div>`:''}
+        ${s.warn?`<div class="prCall warn"><b>${ic('warn')} ${esc(s.warn.k)}</b><span>${s.warn.t}</span></div>`:''}${s.tip?`<div class="prCall tip"><b>${ic('bulb')} ${esc(s.tip.k)}</b><span>${s.tip.t}</span></div>`:''}
         ${s.note?`<p class="prNote">${esc(s.note)}</p>`:''}</div></div>
       <div class="prNav"><button class="btn" data-step="${procStep-1}" ${procStep?'':'disabled'}>← Précédent</button>
-        ${last?`<button class="btn primary" data-pv="merch">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
+        ${last?`<button class="btn primary" data-pv="form">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
     procT0=performance.now();const svg=$('#prSvg');
     const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000*PSPEED_STEP;const d=s.dur+2;t=t%d;svg.innerHTML=s.draw(Math.min(t,s.dur));procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
   }else if(procView==='video'){
-    const tot=procTotal();let acc=0;const marks=MERCH_SCENES.map(s=>{const a=acc;acc+=s.dur+PCARD;return a});
-    el.innerHTML=`<div class="prVideo"><div class="prVTop"><button class="prVClose" data-pv="merch">✕</button><b>Process Merch</b><span id="prVScene"></span></div>
+    const tot=procTotal();let acc=0;const marks=SC.map(s=>{const a=acc;acc+=s.dur+PCARD;return a});
+    el.innerHTML=`<div class="prVideo"><div class="prVTop"><button class="prVClose" data-pv="form">✕</button><b>Process ${esc(f.titre)}</b><span id="prVScene"></span></div>
       <div class="prVStage"><svg id="prVSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg></div>
       <div class="prVCap" id="prVCap"></div>
-      <div class="prVBar" id="prVBar">${MERCH_SCENES.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur+PCARD}"><i></i></button>`).join('')}</div>
+      <div class="prVBar" id="prVBar">${SC.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur+PCARD}"><i></i></button>`).join('')}</div>
       <div class="prVCtl"><button data-v="prev">${ic('prev')}</button><button data-v="play" id="prVPlay" class="big">${ic('pause')}</button><button data-v="next">${ic('next')}</button></div>
-      <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process Merch ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
+      <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process ${esc(f.titre)} ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
     procLastTs=performance.now();const svg=$('#prVSvg'),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
     const loop=now=>{if(mode!=='process'||procView!=='video')return;
       if(procPlay){procVT+=(now-procLastTs)/1000*PSPEED}procLastTs=now;
       if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').innerHTML=ic('play')}
-      let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=MERCH_SCENES[i],lt=Math.min(procVT-marks[i],sc.dur+PCARD),lc=Math.max(0,lt-PCARD);
+      let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=SC[i],lt=Math.min(procVT-marks[i],sc.dur+PCARD),lc=Math.max(0,lt-PCARD);
       svg.innerHTML=sc.draw(lc)+(lt<PCARD?pCard(i,lt):'');let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lc>=a)c=txt;
       if(cap.dataset.c!==c){cap.dataset.c=c;cap.textContent=c;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
-      $('#prVScene').textContent=`${i+1} / ${MERCH_SCENES.length} · ${sc.title}`;
+      $('#prVScene').textContent=`${i+1} / ${SC.length} · ${sc.title}`;
       bars.forEach((b,j)=>b.style.width=(j<i?100:j>i?0:lt/(sc.dur+PCARD)*100)+'%');
       procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
   }
 }
-function procSeek(i){let a=0;for(let j=0;j<i;j++)a+=MERCH_SCENES[j].dur+PCARD;procVT=a+.001}
+function procSeek(i){let a=0;for(let j=0;j<i;j++)a+=SC[j].dur+PCARD;procVT=a+.001}
 $('#processIn').addEventListener('click',e=>{
-  const pr=e.target.closest('[data-pr]');if(pr){procGo(pr.dataset.pr);return}
+  if(e.target.closest('[data-act=fimport]')){importFormation();return}
+  if(e.target.closest('[data-act=fremove]')){removeFormation();return}
+  const pr=e.target.closest('[data-pr]');if(pr){procForm=pr.dataset.pr;procStep=0;procGo('form');return}
   const pv=e.target.closest('[data-pv]');if(pv){const v=pv.dataset.pv;if(v==='video'){procVT=0;procPlay=true}if(pv.dataset.s0){procStep=0;procView='steps';renderProcess();return}procGo(v);return}
-  const st=e.target.closest('[data-step]');if(st){const n=+st.dataset.step;if(n<0||n>=MERCH_SCENES.length)return;procStep=n;if(procView==='steps'){renderProcess();$('#processPage').scrollTop=0}else procGo('steps');return}
+  const st=e.target.closest('[data-step]');if(st){const n=+st.dataset.step;if(n<0||n>=SC.length)return;procStep=n;if(procView==='steps'){renderProcess();$('#processPage').scrollTop=0}else procGo('steps');return}
   if(e.target.closest('[data-act=replay]')){procT0=performance.now();return}
   const vs=e.target.closest('[data-vs]');if(vs){procSeek(+vs.dataset.vs);$('#prVEnd').hidden=true;return}
   const v=e.target.closest('[data-v]');if(!v)return;const a=v.dataset.v;
-  let a0=0,cur=0;for(let j=0;j<MERCH_SCENES.length;j++){if(procVT>=a0)cur=j;a0+=MERCH_SCENES[j].dur+PCARD}
+  let a0=0,cur=0;for(let j=0;j<SC.length;j++){if(procVT>=a0)cur=j;a0+=SC[j].dur+PCARD}
   if(a==='play'){if(procVT>=procTotal())procVT=0;procPlay=!procPlay;v.innerHTML=procPlay?ic('pause'):ic('play');$('#prVEnd').hidden=true}
-  else if(a==='prev'){let s0=0;for(let j=0;j<cur;j++)s0+=MERCH_SCENES[j].dur+PCARD;procSeek(procVT-s0>1.5?cur:Math.max(0,cur-1));$('#prVEnd').hidden=true}
-  else if(a==='next'){if(cur<MERCH_SCENES.length-1)procSeek(cur+1)}
+  else if(a==='prev'){let s0=0;for(let j=0;j<cur;j++)s0+=SC[j].dur+PCARD;procSeek(procVT-s0>1.5?cur:Math.max(0,cur-1));$('#prVEnd').hidden=true}
+  else if(a==='next'){if(cur<SC.length-1)procSeek(cur+1)}
   else if(a==='again'){procVT=0;procPlay=true;$('#prVPlay').innerHTML=ic('pause');$('#prVEnd').hidden=true}
 });
-$('#processIn').addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${b.dataset.soon} : bientôt disponible`)}});
 /* Balayage gauche / droite entre les étapes */
 (()=>{let x0=null,y0=0;const el=$('#processIn');
   el.addEventListener('touchstart',e=>{if(procView!=='steps')return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
-    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const n=procStep+(dx<0?1:-1);if(n>=0&&n<MERCH_SCENES.length){procStep=n;renderProcess()}}},{passive:true})})();
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const n=procStep+(dx<0?1:-1);if(n>=0&&n<SC.length){procStep=n;renderProcess()}}},{passive:true})})();
 
 /* Transition plein écran entre les menus */
 let navDepth=0,wiping=false;
