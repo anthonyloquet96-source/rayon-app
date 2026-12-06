@@ -857,7 +857,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v3.1</div>
+<div id="appVer">v3.2</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2343,6 +2343,8 @@ const MERCH_SCENES=[
 ];
 /* Carton titre de la vidéo (style campagne) */
 const PCARD=1.7;
+// Vitesse de lecture : plus lent pour laisser le temps de lire les sous-titres
+const PSPEED=.6,PSPEED_STEP=.75;
 function pCard(i,lt){const sc=MERCH_SCENES[i],out=pfade(lt,PCARD-.45,PCARD),inn=pfade(lt,0,.5),inn2=pfade(lt,.15,.7);
   return`<g opacity="${1-out}"><rect width="800" height="450" fill="#0b0b0b"/>
    <g transform="translate(0 ${(1-inn)*30})" opacity="${inn}">${pD(64,250,String(i+1).padStart(2,'0'),150,'#FA5400',{a:'start',ls:'-.02em'})}</g>
@@ -2367,7 +2369,7 @@ function renderProcess(){
   }else if(procView==='merch'){
     el.innerHTML=`<button class="prBack" data-pv="menu">← Process</button><div class="bhead"><h1>Merch</h1></div>
       <div class="prGrid two"><button class="homeCard prCard" data-pv="steps"><span class="hcIcon">${ic('list')}</span><span class="hcTitle">Étape par étape</span><span class="hcMeta">${MERCH_SCENES.length} étapes à suivre à ton rythme, avec les astuces</span></button>
-      <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">${ic('play')}</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/60)} min ${Math.round(procTotal()%60)} s</span></button></div>
+      <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">${ic('play')}</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/PSPEED/60)} min ${String(Math.round(procTotal()/PSPEED%60)).padStart(2,'0')}</span></button></div>
       <div class="prSum">${MERCH_SCENES.map((s,i)=>`<button class="prSumRow" data-step="${i}"><b>${i+1}</b><span><small>${esc(s.part)}</small>${esc(s.title)}</span></button>`).join('')}</div>`;
   }else if(procView==='steps'){
     const s=MERCH_SCENES[procStep],last=procStep===MERCH_SCENES.length-1;
@@ -2381,7 +2383,7 @@ function renderProcess(){
       <div class="prNav"><button class="btn" data-step="${procStep-1}" ${procStep?'':'disabled'}>← Précédent</button>
         ${last?`<button class="btn primary" data-pv="merch">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
     procT0=performance.now();const svg=$('#prSvg');
-    const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000;const d=s.dur+2;t=t%d;svg.innerHTML=s.draw(Math.min(t,s.dur));procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
+    const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000*PSPEED_STEP;const d=s.dur+2;t=t%d;svg.innerHTML=s.draw(Math.min(t,s.dur));procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
   }else if(procView==='video'){
     const tot=procTotal();let acc=0;const marks=MERCH_SCENES.map(s=>{const a=acc;acc+=s.dur+PCARD;return a});
     el.innerHTML=`<div class="prVideo"><div class="prVTop"><button class="prVClose" data-pv="merch">✕</button><b>Process Merch</b><span id="prVScene"></span></div>
@@ -2392,7 +2394,7 @@ function renderProcess(){
       <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process Merch ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
     procLastTs=performance.now();const svg=$('#prVSvg'),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
     const loop=now=>{if(mode!=='process'||procView!=='video')return;
-      if(procPlay){procVT+=(now-procLastTs)/1000}procLastTs=now;
+      if(procPlay){procVT+=(now-procLastTs)/1000*PSPEED}procLastTs=now;
       if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').innerHTML=ic('play')}
       let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=MERCH_SCENES[i],lt=Math.min(procVT-marks[i],sc.dur+PCARD),lc=Math.max(0,lt-PCARD);
       svg.innerHTML=sc.draw(lc)+(lt<PCARD?pCard(i,lt):'');let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lc>=a)c=txt;
