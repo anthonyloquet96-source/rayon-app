@@ -676,6 +676,12 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 .prioTag{background:#dc2626!important;outline:2px dashed #dc2626;outline-offset:2px}
 .mdate.ok.age-warn b{color:#fb923c}.mdate.ok.age-old b{color:#f87171}
 
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.hcIcon .ic{width:26px;height:26px}
+.homeCard.soon .lock .ic{width:18px;height:18px}
+.prVCtl .ic{width:22px;height:22px;vertical-align:middle}.prVCtl .big .ic{width:26px;height:26px}
+.prCall b .ic{width:15px;height:15px}
+#menu button>span:first-child .ic{width:18px;height:18px}
 /* ===== Process ===== */
 body.prvideo header.top,body.prvideo #trainBar{display:none!important}
 body.prvideo #processPage{z-index:200}
@@ -765,17 +771,17 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
   <button class="btn" id="btnSwap" title="Échanger l'emplacement sélectionné avec un autre"><span class="ic">⇄</span>Échanger</button>
   <div class="grow"></div>
   <button class="status muted" id="status"><span>Chargement…</span></button>
-  <button class="btn" id="btnSave" title="Envoyer une sauvegarde du plan (Box / Fichiers)" hidden><span class="svDot"></span>💾<span class="lbl-hide"> Sauvegarder</span></button>
+  <button class="btn" id="btnSave" title="Envoyer une sauvegarde du plan (Box / Fichiers)" hidden><span class="svDot"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v14H4V3z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span class="lbl-hide"> Sauvegarder</span></button>
   <button class="btn" id="btnMenu" aria-haspopup="true">Données ▾</button>
-  <button class="btn" id="btnUser" title="Mon compte">👤 <span id="userName"></span></button>
-  <button class="btn" id="btnGear" title="Paramètres (admin)">⚙</button>
+  <button class="btn" id="btnUser" title="Mon compte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg> <span id="userName"></span></button>
+  <button class="btn" id="btnGear" title="Paramètres (admin)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
   <div class="menu" id="menu"></div>
 </header>
 <section id="needFile"><div class="loginBox">
   <div class="eyebrow">Rayon APP</div><h1>Votre fichier</h1>
   <p class="sub">L'application est vide : elle fonctionne avec le fichier du rayon enregistré dans votre Box (plan-rayon-app.json). Il est lu sur cet appareil et n'est envoyé nulle part.</p>
-  <label class="btn primary" style="width:100%;margin-top:6px;min-height:50px;font-size:16px">📂 Ouvrir le fichier du rayon<input type="file" accept=".json,application/json" hidden data-file-action="open"></label>
-  <button class="btn" id="nfFolder" style="width:100%;margin-top:10px;min-height:48px;display:none;background:transparent;color:#fff;border-color:#3a3a3a">📁 Connecter le dossier Box (PC)</button>
+  <label class="btn primary" style="width:100%;margin-top:6px;min-height:50px;font-size:16px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg> Ouvrir le fichier du rayon<input type="file" accept=".json,application/json" hidden data-file-action="open"></label>
+  <button class="btn" id="nfFolder" style="width:100%;margin-top:10px;min-height:48px;display:none;background:transparent;color:#fff;border-color:#3a3a3a"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg> Connecter le dossier Box (PC)</button>
   <div id="nfErr"></div>
 </div></section>
 <section id="login"><form class="loginBox" id="loginForm" autocomplete="off">
@@ -793,43 +799,43 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
       <button id="boxRemind" type="button" hidden></button>
       <div class="homeGrid">
         <button class="homeCard" data-go="plan">
-           <span class="hcIcon">▦</span>
+           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>
           <span class="hcTitle">Plan de masse</span>
           <span class="hcMeta" id="homePlanMeta"></span>
         </button>
         <button class="homeCard" data-go="merch">
-           <span class="hcIcon">✓</span>
+           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
           <span class="hcTitle">Merch</span>
           <span class="hcMeta" id="homeMerchMeta"></span>
           <span class="hcBar"><span id="homeMerchBar"></span></span>
         </button>
         <div class="homeCard">
-           <span class="hcIcon">⇪</span>
+           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 9l5-5 5 5M5 20h14"/></svg></span>
           <span class="hcTitle">Plan d'action</span>
           <span class="hcMeta" id="homePAMeta"></span>
           <span class="hcBtns"><button class="btn" data-go="pa-create">Préparer (veille)</button><button class="btn primary" data-go="pa-refill">Refill (matin)</button></span>
         </div>
         <button class="homeCard" data-go="bins">
-           <span class="hcIcon">▤</span>
+           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18"/></svg></span>
           <span class="hcTitle">Bins</span>
           <span class="hcMeta" id="homeBinsMeta"></span>
         </button>
         <button class="homeCard" data-go="process">
-          <span class="hcIcon">▶</span>
+          <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/></svg></span>
           <span class="hcTitle">Process</span>
-          <span class="hcMeta">Les bonnes pratiques du rayon · étape par étape et en vidéo</span>
+          <span class="hcMeta">Merch · étape par étape et en vidéo</span>
         </button>
         <button class="homeCard statsCard" data-go="stats">
-          <span class="hcIcon">◔</span>
+          <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg></span>
           <span class="hcTitle">Stats</span>
           <span class="hcMeta" id="homeStatsMeta">Qui fait quoi, fréquences, genres · réservé aux admins</span>
         </button>
       </div>
       <div class="soonHead">Bientôt</div>
       <div class="soonGrid">
-        <button class="homeCard soon" data-soon="Certification"><span class="lock">🔒</span><span class="hcTitle">Certification</span><span class="hcMeta">Valider les compétences de l'équipe</span></button>
-        <button class="homeCard soon" data-soon="Onboarding"><span class="lock">🔒</span><span class="hcTitle">Onboarding</span><span class="hcMeta">Accueillir les nouveaux arrivants</span></button>
-        <button class="homeCard soon adminOnly" data-soon="Suivi Goalkeeper"><span class="lock">🔒</span><span class="hcTitle">Suivi Goalkeeper</span><span class="hcMeta">Réservé aux admins</span></button>
+        <button class="homeCard soon" data-soon="Certification"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">Certification</span><span class="hcMeta">Valider les compétences de l'équipe</span></button>
+        <button class="homeCard soon" data-soon="Onboarding"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">Onboarding</span><span class="hcMeta">Accueillir les nouveaux arrivants</span></button>
+        <button class="homeCard soon adminOnly" data-soon="Suivi Goalkeeper"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">Suivi Goalkeeper</span><span class="hcMeta">Réservé aux admins</span></button>
       </div>
     </div>
   </section>
@@ -849,9 +855,9 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
   </section>
   <aside id="panel"></aside>
 </main>
-<div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
+<div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.8</div>
+<div id="appVer">v2.9</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -942,7 +948,7 @@ function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
   donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null}}
 // Vocabulaire : catégories et libellés des statuts, stockés dans le fichier du rayon.
-// Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans ⚙).
+// Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans les paramètres).
 function normVocab(v,st){
   v=v&&typeof v==='object'?v:{};let cats=Array.isArray(v.cats)?v.cats.filter(c=>c&&c.v):[];const found=new Set();
   const scan=a=>{for(const c of catsOf(a))found.add(c)};
@@ -1550,7 +1556,7 @@ async function paFinish(){
 // Fin d'une étape importante : proposer d'inscrire tout de suite le plan dans le fichier (Box / Fichiers).
 async function askSave(title){
   if(training||meta.folderName||!hasPlan())return;
-  if(await dialog({title:title+' — sauvegarder ?',body:'<p>Enregistre maintenant le plan dans votre fichier <b>plan-rayon-app.json</b> (Box ou Fichiers). C\'est cette copie qui permet de tout recharger si l\'app est effacée.</p>',buttons:[{label:'Plus tard',value:false},{label:'💾 Sauvegarder',value:true,cls:'primary'}]}).then(r=>r.value===true))exportToBox();
+  if(await dialog({title:title+' — sauvegarder ?',body:'<p>Enregistre maintenant le plan dans votre fichier <b>plan-rayon-app.json</b> (Box ou Fichiers). C\'est cette copie qui permet de tout recharger si l\'app est effacée.</p>',buttons:[{label:'Plus tard',value:false},{label:'Sauvegarder',value:true,cls:'primary'}]}).then(r=>r.value===true))exportToBox();
 }
 function paSetNote(sid,v){if(!sid)return;paRackMut(sid,r=>{r.note=v.trim()},`Plan d'action ${sid} : message`)}
 // Remplir un portant (vide ou non) avec un article : met à jour le plan de masse puis prévoit le refill.
@@ -1970,8 +1976,8 @@ function renderStats(){
   const per=P.label;
   $('#statsIn').innerHTML=`<div class="bhead"><h1>Stats</h1><span class="grow"></span>
       <div class="per">${[['today',"Aujourd'hui"],['7','7 jours'],['30','30 jours'],['all','Tout']].map(([k,l])=>`<button class="btn${statsRange.k===k?' primary':''}" data-sper="${k}">${l}</button>`).join('')}
-      <span class="drange${statsRange.k==='custom'?' on':''}">📅 <input type="date" data-sdate="from" value="${statsRange.k==='custom'?P.fromDay:''}" max="${dayStr()}" title="Du"> → <input type="date" data-sdate="to" value="${statsRange.k==='custom'&&statsRange.to?P.toDay:''}" max="${dayStr()}" title="Au (vide = un seul jour)"></span>
-      <button class="btn" data-sexp="1">⬇ Excel</button><button class="btn" data-sprint="1">🖨 Imprimer</button></div></div>
+      <span class="drange${statsRange.k==='custom'?' on':''}">${ic('cal')} <input type="date" data-sdate="from" value="${statsRange.k==='custom'?P.fromDay:''}" max="${dayStr()}" title="Du"> → <input type="date" data-sdate="to" value="${statsRange.k==='custom'&&statsRange.to?P.toDay:''}" max="${dayStr()}" title="Au (vide = un seul jour)"></span>
+      <button class="btn" data-sexp="1">${ic('down')} Excel</button><button class="btn" data-sprint="1">${ic('print')} Imprimer</button></div></div>
     <div class="printHead">Rayon APP · Stats ${esc(per)} · imprimé le ${new Date().toLocaleDateString('fr-FR')}</div>
     <div class="kpis">
       ${tile(freshPct+' %','Rayon à jour','merch fait il y a 3 j ou moins',freshPct<50)}
@@ -2088,7 +2094,7 @@ function setMode(m,fromHash){
   $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process'}[m];
   $('#brandSub').textContent=m==='home'?'':'Rayon APP';
   if(!fromHash&&location.hash!=='#'+m){try{history.pushState(null,'','#'+m);navDepth++}catch(_){location.hash=m}}
-  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video')procView='menu';renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
+  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video'){procView='menu';procHist=[]}renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
   replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
   updateHeader();
 }
@@ -2104,6 +2110,9 @@ function updateHome(){
   const bi=state.bins.items.length;
   $('#homeBinsMeta').textContent=bi?`${bi} article${bi>1?'s':''} en bin${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}`:'Aucun article en bin';
 }
+/* Icônes dessinées (jamais d'emoji dans l'app) */
+const ICONS={"save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21v-7h8v7\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "folder": "<path d=\"M3 6h6l2 2h10v11H3z\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "action": "<path d=\"M12 4v12M7 9l5-5 5 5M5 20h14\"/>", "bins": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1\"/><path d=\"M3 9h18M3 14h18\"/>", "play": "<path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/>", "stats": "<path d=\"M5 20V11M11 20V5M17 20v-6M3 20h18\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"1.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "up": "<path d=\"M12 16V5M7 10l5-5 5 5M5 20h14\"/>", "print": "<path d=\"M7 9V3h10v6M7 17H4V9h16v8h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1\"/>", "warn": "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "prev": "<path d=\"M6 5v14\"/><path d=\"M19 5 9 12l10 7z\" fill=\"currentColor\"/>", "next": "<path d=\"M18 5v14\"/><path d=\"M5 5l10 7-10 7z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3.6\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M4 16V4h12\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"1.5\"/><path d=\"M9 4V2h6v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5\"/>", "doc": "<path d=\"M5 3h14v18H5z\"/><path d=\"M9 8h6M9 12h6M9 16h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "logout": "<path d=\"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11\"/>"};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 /* ===================== PROCESS : formations pas à pas ===================== */
 const PC={blanc:'#f8fafc',jaune:'#facc15',orange:'#fb923c',rouge:'#ef4444',rose:'#f472b6',violet:'#a855f7',bleu:'#3b82f6',vert:'#22c55e',marron:'#92400e',gris:'#9ca3af',noir:'#111827'};
 const RAINBOW=['blanc','jaune','orange','rouge','rose','violet','bleu','vert','marron','gris','noir'];
@@ -2267,6 +2276,10 @@ const MERCH_SCENES=[
 ];
 
 /* --- Écran Process --- */
+let procHist=[];
+// Avancer dans Process en gardant l'écran précédent pour « Retour »
+function procGo(v){if(v===procView)return;if(procHist.length&&procHist[procHist.length-1]===v){history.back();return}
+  procHist.push(procView);procView=v;try{history.pushState(null,'','#process');navDepth++}catch(_){}renderProcess();$('#processPage').scrollTop=0}
 let procView='menu',procStep=0,procRaf=0,procT0=0,procPlay=true,procVT=0,procLastTs=0;
 const PROCESSES=[{id:'merch',t:'Merch',d:'Ranger un portant : taille, couleur, size cubes, donut',n:MERCH_SCENES.length,ok:true},
   {id:'refill',t:'Refill',d:'Bientôt'},{id:'reception',t:'Réception',d:'Bientôt'},{id:'bins',t:'Bins',d:'Bientôt'}];
@@ -2274,14 +2287,13 @@ function procTotal(){return MERCH_SCENES.reduce((a,s)=>a+s.dur,0)}
 function renderProcess(){
   cancelAnimationFrame(procRaf);const el=$('#processIn');document.body.classList.toggle('prvideo',procView==='video'&&mode==='process');
   if(procView==='menu'){
-    el.innerHTML=`<div class="bhead"><h1>Process</h1></div><p class="prLead">Les bonnes pratiques du rayon, tâche par tâche.</p>
-      <div class="prGrid">${PROCESSES.map(p=>p.ok?`<button class="homeCard prCard" data-pr="${p.id}"><span class="hcIcon">✓</span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">${esc(p.d)}</span><span class="prMeta">${p.n} étapes · étape par étape ou vidéo</span></button>`
-        :`<button class="homeCard soon" data-soon="Process ${esc(p.t)}"><span class="lock">🔒</span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">Bientôt</span></button>`).join('')}</div>`;
+    el.innerHTML=`<div class="bhead"><h1>Process</h1></div>
+      <div class="prGrid">${PROCESSES.filter(p=>p.ok).map(p=>p.ok?`<button class="homeCard prCard" data-pr="${p.id}"><span class="hcIcon">${ic('check')}</span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">${esc(p.d)}</span></button>`
+        :`<button class="homeCard soon" data-soon="Process ${esc(p.t)}"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">Bientôt</span></button>`).join('')}</div>`;
   }else if(procView==='merch'){
     el.innerHTML=`<button class="prBack" data-pv="menu">← Process</button><div class="bhead"><h1>Merch</h1></div>
-      <p class="prLead">Ranger un portant, puis plusieurs portants, et savoir quoi merch en premier.</p>
-      <div class="prGrid two"><button class="homeCard prCard" data-pv="steps"><span class="hcIcon">☰</span><span class="hcTitle">Étape par étape</span><span class="hcMeta">${MERCH_SCENES.length} étapes à suivre à ton rythme, avec les astuces</span></button>
-      <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">▶</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/60)} min ${procTotal()%60} s</span></button></div>
+      <div class="prGrid two"><button class="homeCard prCard" data-pv="steps"><span class="hcIcon">${ic('list')}</span><span class="hcTitle">Étape par étape</span><span class="hcMeta">${MERCH_SCENES.length} étapes à suivre à ton rythme, avec les astuces</span></button>
+      <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">${ic('play')}</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/60)} min ${procTotal()%60} s</span></button></div>
       <div class="prSum">${MERCH_SCENES.map((s,i)=>`<button class="prSumRow" data-step="${i}"><b>${i+1}</b><span><small>${esc(s.part)}</small>${esc(s.title)}</span></button>`).join('')}</div>`;
   }else if(procView==='steps'){
     const s=MERCH_SCENES[procStep],last=procStep===MERCH_SCENES.length-1;
@@ -2290,7 +2302,7 @@ function renderProcess(){
       <div class="prKick">Étape ${procStep+1} / ${MERCH_SCENES.length} · ${esc(s.part)}</div><h2 class="prTitle">${esc(s.title)}</h2>
       <div class="prBody"><div class="prArt"><svg id="prSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg><button class="prReplay" data-act="replay">↻ Revoir</button></div>
       <div class="prText">${s.text}${s.rainbow?`<div class="prRain">${RAINBOW.map((c,i)=>`<span><i style="background:${PC[c]}"></i>${c}</span>`).join('')}</div>`:''}
-        ${s.warn?`<div class="prCall warn"><b>⚠ ${s.warn.k}</b><span>${s.warn.t}</span></div>`:''}${s.tip?`<div class="prCall tip"><b>💡 ${s.tip.k}</b><span>${s.tip.t}</span></div>`:''}
+        ${s.warn?`<div class="prCall warn"><b>${ic('warn')} ${s.warn.k}</b><span>${s.warn.t}</span></div>`:''}${s.tip?`<div class="prCall tip"><b>${ic('bulb')} ${s.tip.k}</b><span>${s.tip.t}</span></div>`:''}
         ${s.note?`<p class="prNote">${esc(s.note)}</p>`:''}</div></div>
       <div class="prNav"><button class="btn" data-step="${procStep-1}" ${procStep?'':'disabled'}>← Précédent</button>
         ${last?`<button class="btn primary" data-pv="merch">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
@@ -2302,12 +2314,12 @@ function renderProcess(){
       <div class="prVStage"><svg id="prVSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg></div>
       <div class="prVCap" id="prVCap"></div>
       <div class="prVBar" id="prVBar">${MERCH_SCENES.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur}"><i></i></button>`).join('')}</div>
-      <div class="prVCtl"><button data-v="prev">⏮</button><button data-v="play" id="prVPlay" class="big">❚❚</button><button data-v="next">⏭</button></div>
+      <div class="prVCtl"><button data-v="prev">${ic('prev')}</button><button data-v="play" id="prVPlay" class="big">${ic('pause')}</button><button data-v="next">${ic('next')}</button></div>
       <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process Merch ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
     procLastTs=performance.now();const svg=$('#prVSvg'),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
     const loop=now=>{if(mode!=='process'||procView!=='video')return;
       if(procPlay){procVT+=(now-procLastTs)/1000}procLastTs=now;
-      if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').textContent='▶'}
+      if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').innerHTML=ic('play')}
       let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=MERCH_SCENES[i],lt=Math.min(procVT-marks[i],sc.dur);
       svg.innerHTML=sc.draw(lt);let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lt>=a)c=txt;
       if(cap.dataset.c!==c){cap.dataset.c=c;cap.textContent=c;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
@@ -2318,19 +2330,19 @@ function renderProcess(){
 }
 function procSeek(i){let a=0;for(let j=0;j<i;j++)a+=MERCH_SCENES[j].dur;procVT=a+.001}
 $('#processIn').addEventListener('click',e=>{
-  const pr=e.target.closest('[data-pr]');if(pr){procView=pr.dataset.pr;renderProcess();$('#processPage').scrollTop=0;return}
-  const pv=e.target.closest('[data-pv]');if(pv){procView=pv.dataset.pv;if(procView==='video'){procVT=0;procPlay=true}if(pv.dataset.s0)procStep=0;renderProcess();$('#processPage').scrollTop=0;return}
-  const st=e.target.closest('[data-step]');if(st){const n=+st.dataset.step;if(n<0||n>=MERCH_SCENES.length)return;procStep=n;procView='steps';renderProcess();$('#processPage').scrollTop=0;return}
+  const pr=e.target.closest('[data-pr]');if(pr){procGo(pr.dataset.pr);return}
+  const pv=e.target.closest('[data-pv]');if(pv){const v=pv.dataset.pv;if(v==='video'){procVT=0;procPlay=true}if(pv.dataset.s0){procStep=0;procView='steps';renderProcess();return}procGo(v);return}
+  const st=e.target.closest('[data-step]');if(st){const n=+st.dataset.step;if(n<0||n>=MERCH_SCENES.length)return;procStep=n;if(procView==='steps'){renderProcess();$('#processPage').scrollTop=0}else procGo('steps');return}
   if(e.target.closest('[data-act=replay]')){procT0=performance.now();return}
   const vs=e.target.closest('[data-vs]');if(vs){procSeek(+vs.dataset.vs);$('#prVEnd').hidden=true;return}
   const v=e.target.closest('[data-v]');if(!v)return;const a=v.dataset.v;
   let a0=0,cur=0;for(let j=0;j<MERCH_SCENES.length;j++){if(procVT>=a0)cur=j;a0+=MERCH_SCENES[j].dur}
-  if(a==='play'){if(procVT>=procTotal())procVT=0;procPlay=!procPlay;v.textContent=procPlay?'❚❚':'▶';$('#prVEnd').hidden=true}
+  if(a==='play'){if(procVT>=procTotal())procVT=0;procPlay=!procPlay;v.innerHTML=procPlay?ic('pause'):ic('play');$('#prVEnd').hidden=true}
   else if(a==='prev'){let s0=0;for(let j=0;j<cur;j++)s0+=MERCH_SCENES[j].dur;procSeek(procVT-s0>1.5?cur:Math.max(0,cur-1));$('#prVEnd').hidden=true}
   else if(a==='next'){if(cur<MERCH_SCENES.length-1)procSeek(cur+1)}
-  else if(a==='again'){procVT=0;procPlay=true;$('#prVPlay').textContent='❚❚';$('#prVEnd').hidden=true}
+  else if(a==='again'){procVT=0;procPlay=true;$('#prVPlay').innerHTML=ic('pause');$('#prVEnd').hidden=true}
 });
-$('#processIn').addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${b.dataset.soon} : bientôt disponible 🔒`)}});
+$('#processIn').addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${b.dataset.soon} : bientôt disponible`)}});
 /* Balayage gauche / droite entre les étapes */
 (()=>{let x0=null,y0=0;const el=$('#processIn');
   el.addEventListener('touchstart',e=>{if(procView!=='steps')return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
@@ -2348,10 +2360,12 @@ function go(m,fromHash){
   setTimeout(()=>{w.className='';wiping=false},820);
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${b.dataset.soon} : bientôt disponible 🔒`)});
+document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${b.dataset.soon} : bientôt disponible`)});
 $('#btnHome').onclick=()=>go('home');
 $('#btnBack').onclick=()=>{if(navDepth>0)history.back();else go('home')};
-window.addEventListener('popstate',()=>{navDepth=Math.max(0,navDepth-1);go((location.hash||'#home').slice(1),true)});
+window.addEventListener('popstate',()=>{navDepth=Math.max(0,navDepth-1);
+  if(mode==='process'&&location.hash==='#process'&&procHist.length){procView=procHist.pop();renderProcess();$('#processPage').scrollTop=0;return}
+  go((location.hash||'#home').slice(1),true)});
 
 function copySlot(id){
   const s=slotById(id),c=state.content[id];
@@ -2465,7 +2479,7 @@ function merchPanel(grab){
           <span class="grow"><b>${esc(rackName(state.content[o.id]))}</b></span><span class="pct">${mScore(mGet(o.id)).n}/3</span></button>`).join('')}</div>`
           :'<p style="font-weight:600;color:#166534;margin:6px 0 0">Toutes les priorités sont faites ✓</p>'}</div>`:''}
       ${adm?`<div class="sec"><div class="inl"><h3>Priorités (admin)</h3></div>
-        <div class="actions" style="margin-top:6px"><button class="btn${prioEdit?' on':''}" data-act="prioedit" ${dis}>${prioEdit?'✓ Terminer':'🎯 Choisir les priorités'}</button></div>
+        <div class="actions" style="margin-top:6px"><button class="btn${prioEdit?' on':''}" data-act="prioedit" ${dis}>${prioEdit?'✓ Terminer':ic('target')+' Choisir les priorités'}</button></div>
         ${prioEdit?`<div class="lbl" style="margin-top:12px">Zones entières</div><div class="chips">${zonesList().map(z=>{const el=state.layout.slots.filter(sl=>sl.zone===z&&merchEligible(sl));const on=el.length&&el.every(sl=>isPrio(sl.id));
             return`<button class="chip${on?' on prioOn':''}" data-act="priozone" data-z="${esc(z)}" ${el.length?'':'disabled'}>${esc(z)}</button>`}).join('')}</div>
           ${ps.length?`<div class="actions"><button class="btn danger" data-act="prioclear">Effacer toutes les priorités</button></div>`:''}`:''}</div>`:''}
@@ -2501,7 +2515,7 @@ function renderPanel(){
   if(!s){panel.innerHTML='';return}
   const c=state.content[s.id];const dis=canEdit(true)?'':'disabled';
   let h=`${grab}${phead(s)}${recapHTML(s,c)}
-    <div class="tools"><button class="btn" data-act="copy">⧉ Copier</button><button class="btn" data-act="paste" ${clip&&!dis?'':'disabled'}>📋 Coller</button>
+    <div class="tools"><button class="btn" data-act="copy">${ic('copy')} Copier</button><button class="btn" data-act="paste" ${clip&&!dis?'':'disabled'}>${ic('paste')} Coller</button>
       <button class="btn" data-act="swap" ${dis}>⇄ Échanger</button><button class="btn danger" data-act="clear" ${dis}>Vider</button></div>`;
   if(s.kind==='cell'){
     h+=`<div class="sec"><h3>Équipement</h3><div class="seg">${EQUIPS.map(e=>`<button data-act="equip" data-v="${e.v}" class="${c.equip===e.v?'on':''}" ${dis}>${eqIcon(e.v)}${e.l}</button>`).join('')}</div></div>`;
@@ -2538,7 +2552,7 @@ panel.addEventListener('click',e=>{
   if(act==='priozone'){togglePrioZone(b.dataset.z);return}
   if(act==='prioclear'){setPrio(prioSlots().map(x=>x.id),false,'Priorités effacées');return}
   if(act==='mnext'){const el=state.layout.slots.filter(merchEligible);const i=sel?el.findIndex(x=>x.id===sel):-1;
-    const nx=el.slice(i+1).concat(el.slice(0,i)).find(x=>mScore(mGet(x.id)).st!=='done');if(nx)select(nx.id);else toast('Tout est terminé 🎉');return}
+    const nx=el.slice(i+1).concat(el.slice(0,i)).find(x=>mScore(mGet(x.id)).st!=='done');if(nx)select(nx.id);else toast('Tout est terminé');return}
   const s=slotById(sel);if(!s)return;
   if(act==='mchk'){merchToggle(s.id,b.dataset.k);return}
   if(act==='pnote-ok'){const v=(panel.querySelector('#pNote')||{}).value||'';paSetNote(s.id,v);toast('Message validé');return}
@@ -2633,18 +2647,18 @@ $('#btnSwap').onclick=()=>{if(swapFrom)setSwap(null);else if(sel&&canEdit())setS
 function buildMenu(){
   const m=$('#menu');const items=[];
   if(box.mode==='dossier'){
-    items.push(['📁',box.dir?`Changer de dossier Box (${box.dir.name})`:'Connecter le dossier Box…',chooseFolder]);
+    items.push([ic('folder'),box.dir?`Changer de dossier Box (${box.dir.name})`:'Connecter le dossier Box…',chooseFolder]);
   }else{
-    items.push(['📥','Ouvrir le plan depuis Box…',openFromBox]);
-    items.push(['📤','Envoyer le plan dans Box',exportToBox]);
+    items.push([ic('down'),'Ouvrir le plan depuis Box…',openFromBox]);
+    items.push([ic('up'),'Envoyer le plan dans Box',exportToBox]);
   }
-  items.push(['🕘','Sauvegardes et restauration…',showBackups]);
-  items.push(['🧹','Retirer le plan de cet appareil…',forgetDevice]);
-  if(isAdmin())items.push(['♻','Réinitialiser le plan de masse…',resetPlan]);
-  items.push(['📝','Journal des modifications…',showJournal]);
+  items.push([ic('clock'),'Sauvegardes et restauration…',showBackups]);
+  items.push([ic('trash'),'Retirer le plan de cet appareil…',forgetDevice]);
+  if(isAdmin())items.push([ic('reset'),'Réinitialiser le plan de masse…',resetPlan]);
+  items.push([ic('doc'),'Journal des modifications…',showJournal]);
   items.push(null);
-  if(box.mode==='dossier'){items.push(['⬇','Exporter une copie (fichier)',()=>downloadJSON(state,`plan-rayon-app-copie-${dayStr()}.json`)]);
-    if(isAdmin())items.push(['⬆','Importer une copie…',()=>pickFile('import')]);}
+  if(box.mode==='dossier'){items.push([ic('down'),'Exporter une copie (fichier)',()=>downloadJSON(state,`plan-rayon-app-copie-${dayStr()}.json`)]);
+    if(isAdmin())items.push([ic('up'),'Importer une copie…',()=>pickFile('import')]);}
   m.innerHTML='';
   for(const it of items){if(!it){m.appendChild(document.createElement('hr'));continue}
     const b=document.createElement('button');b.innerHTML=`<span>${it[0]}</span><span>${esc(it[1])}</span>`;b.onclick=()=>{m.classList.remove('open');it[2]()};m.appendChild(b)}
@@ -2902,7 +2916,7 @@ async function showLocalSnaps(){
   let ix=[];try{ix=((await idb.get('snaps'))||[]).slice().reverse()}catch(e){}
   const lab=x=>x.d.startsWith('avant')?'Avant restauration · '+fmtDT(x.at):fmtDay(x.d);
   const body=`<p>L'iPad garde automatiquement une copie complète du rayon chaque jour (plan de masse, merch, plans d'action, bins), sur les ${SNAP_KEEP} derniers jours.</p>
-    <p class="note">Ces copies protègent contre une erreur, mais elles disparaissent si l'app est supprimée de l'écran d'accueil : gardez aussi le fichier à jour avec « 💾 Sauvegarder ».</p>
+    <p class="note">Ces copies protègent contre une erreur, mais elles disparaissent si l'app est supprimée de l'écran d'accueil : gardez aussi le fichier à jour avec « Sauvegarder ».</p>
     <div class="list">${ix.length?ix.map(x=>`<div class="row"><div class="grow"><b>${esc(lab(x))}</b><small>${x.racks} portant${x.racks>1?'s':''} · ${x.bins} article${x.bins>1?'s':''} en bin</small></div>
       <button type="button" class="btn" data-snap="${esc(x.d)}" data-how="plan">Plan seul</button><button type="button" class="btn primary" data-snap="${esc(x.d)}" data-how="all">Tout restaurer</button></div>`).join(''):'<p>Aucune copie pour l\'instant.</p>'}</div>`;
   const r=await dialog({title:'Sauvegardes et restauration',body,wide:true,buttons:[{label:'Fermer',value:null},{label:'Importer un fichier…',value:'imp'}],onOpen:d=>{
@@ -2992,7 +3006,7 @@ $('#loginForm').addEventListener('submit',e=>{e.preventDefault();
 });
 function logout(){if(training)setTraining(false);session=null;try{localStorage.removeItem('planapp.session')}catch(_){}setMode('home');applySession()}
 $('#btnUser').onclick=e=>{e.stopPropagation();const m=$('#menu');m.innerHTML='';
-  const items=[[training?'🎓':'🎓',training?'Quitter le mode formation':'Mode formation',()=>setTraining(!training)],['🔑','Changer mon mot de passe…',changeMyPw],null,['⎋','Se déconnecter',logout]];
+  const items=[[ic('cap'),training?'Quitter le mode formation':'Mode formation',()=>setTraining(!training)],[ic('key'),'Changer mon mot de passe…',changeMyPw],null,[ic('logout'),'Se déconnecter',logout]];
   for(const it of items){if(!it){m.appendChild(document.createElement('hr'));continue}const b=document.createElement('button');b.innerHTML=`<span>${it[0]}</span><span>${esc(it[1])}</span>`;b.onclick=()=>{m.classList.remove('open');it[2]()};m.appendChild(b)}
   m.classList.add('open')};
 async function changeMyPw(){
@@ -3146,7 +3160,7 @@ async function offerResume(){
   const{value}=await dialog({title:'Reprendre votre plan ?',
     body:`<p>Aucun plan n'est encore enregistré dans cette version sur cet appareil.</p>
       <p>Pour reprendre votre sauvegarde, choisissez le fichier du plan (par exemple <b>plan-rayon-app.json</b> dans Box, ou un fichier du dossier « sauvegardes »).</p>
-      <p><label class="btn primary" style="width:100%">📂 Ouvrir ma sauvegarde…<input type="file" accept=".json,application/json" hidden data-file-action="${act}"></label></p>
+      <p><label class="btn primary" style="width:100%"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg> Ouvrir ma sauvegarde…<input type="file" accept=".json,application/json" hidden data-file-action="${act}"></label></p>
       ${box.mode==='dossier'?'<p style="color:#64748b;font-size:13px">Sur PC, vous pouvez aussi connecter directement le dossier Box : le plan enregistré y sera chargé automatiquement.</p>':''}`,
     buttons:box.mode==='dossier'?[{label:'Garder le plan d\'exemple',value:null},{label:'Connecter le dossier Box…',value:'box',cls:'primary'}]:[{label:'Garder le plan d\'exemple',value:null}]});
   if(value==='box')chooseFolder();
