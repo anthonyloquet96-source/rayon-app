@@ -675,6 +675,70 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 .prioBox{background:#fef2f2!important;border-left-color:#dc2626!important}
 .prioTag{background:#dc2626!important;outline:2px dashed #dc2626;outline-offset:2px}
 .mdate.ok.age-warn b{color:#fb923c}.mdate.ok.age-old b{color:#f87171}
+
+/* ===== Process ===== */
+body.prvideo header.top,body.prvideo #trainBar{display:none!important}
+body.prvideo #processPage{z-index:200}
+#processPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
+body.mode-process #processPage{display:block}
+body.mode-process #btnSwap,body.mode-process #btnUndo,body.mode-process #btnRedo{display:none}
+#processPage .homeIn{max-width:1180px}
+#processPage .bhead h1{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:48px;line-height:1;margin:0}
+.prLead{color:#555;font-size:16px;margin:8px 0 22px}
+.prGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.prGrid.two{grid-template-columns:1fr 1fr}
+.prCard .hcIcon{background:#111;color:#FA5400}
+.prCard.dark{background:#111;color:#fff}.prCard.dark .hcMeta{color:#bbb}.prCard.dark .hcIcon{background:#FA5400;color:#fff}
+.prMeta{margin-top:auto;font-size:12.5px;font-weight:700;color:#FA5400;text-transform:uppercase;letter-spacing:.04em}
+.prBack{background:none;border:0;font:inherit;font-weight:700;font-size:15px;color:#111;padding:6px 0;margin-bottom:8px;cursor:pointer}
+.prSum{margin-top:22px;display:flex;flex-direction:column;gap:6px}
+.prSumRow{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:0;border-radius:4px;padding:12px 16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.prSumRow b{width:30px;height:30px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;flex:none}
+.prSumRow span{display:flex;flex-direction:column}.prSumRow small{font-size:11.5px;color:#FA5400;text-transform:uppercase;letter-spacing:.06em}
+.prStep{animation:fadeUp .35s cubic-bezier(.2,.8,.2,1) both}
+.prDots{display:flex;gap:6px;margin-bottom:14px}
+.prDots button{flex:1;height:6px;border:0;border-radius:3px;background:#d4d4d8;padding:0;cursor:pointer}
+.prDots button.done{background:#111}.prDots button.on{background:#FA5400}
+.prKick{font-size:13px;font-weight:800;color:#FA5400;text-transform:uppercase;letter-spacing:.06em}
+.prTitle{font-family:var(--disp);text-transform:uppercase;font-size:34px;line-height:1.05;margin:6px 0 16px}
+.prBody{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+.prArt{background:#fff;border-radius:6px;position:relative;overflow:hidden}
+.prArt svg{display:block;width:100%;height:auto}
+.prReplay{position:absolute;right:10px;bottom:10px;border:0;border-radius:999px;background:rgba(17,17,17,.75);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer}
+.prText{background:#fff;border-radius:6px;padding:18px 20px;font-size:17px;line-height:1.5}
+.prText p{margin:0 0 10px}
+.prOl{margin:0 0 10px;padding-left:22px}.prOl li{margin-bottom:6px}
+.prRain{display:flex;flex-wrap:wrap;gap:8px 10px;margin:4px 0 12px}
+.prRain span{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700}
+.prRain i{width:18px;height:18px;border-radius:50%;border:1.5px solid #d4d4d8;display:inline-block}
+.prCall{border-radius:6px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column;gap:3px;font-size:15.5px}
+.prCall b{font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.prCall.warn{background:#fef2f2;border-left:4px solid #dc2626}.prCall.warn b{color:#b91c1c}
+.prCall.tip{background:#fff7ed;border-left:4px solid #FA5400}.prCall.tip b{color:#c2410c}
+.prNote{font-size:14px;color:#555;font-style:italic;margin-top:10px!important}
+.prNav{display:flex;justify-content:space-between;gap:12px;margin:18px 0 30px}
+.prNav .btn{min-height:56px;padding:0 28px;font-size:17px}
+@media (max-width:900px){.prBody{grid-template-columns:1fr}.prGrid.two{grid-template-columns:1fr}.prTitle{font-size:28px}}
+.prVideo{position:fixed;inset:0;z-index:120;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px))}
+.prVTop{display:flex;align-items:center;gap:14px;font-size:15px}.prVTop span{color:#aaa;margin-left:auto;font-weight:600;text-align:right}
+.prVClose{width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#1a1a1a;color:#fff;font-size:18px;cursor:pointer}
+.prVStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 0}
+.prVStage svg{width:100%;height:100%;max-height:100%;background:#fff;border-radius:10px}
+.prVCap{text-align:center;font-size:22px;font-weight:800;min-height:62px;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.prVCap.in{animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both}
+.prVBar{display:flex;gap:4px;margin:8px 0 12px}
+.prVBar button{height:12px;padding:3px 0;border:0;background:none;cursor:pointer}
+.prVBar button i{display:block;height:6px;border-radius:3px;background:#FA5400;width:0;box-shadow:inset 0 0 0 100vw transparent}
+.prVBar button{background:linear-gradient(#333,#333) center/100% 6px no-repeat}
+.prVCtl{display:flex;justify-content:center;gap:18px}
+.prVCtl button{width:56px;height:56px;border-radius:50%;border:1px solid #333;background:#1a1a1a;color:#fff;font-size:18px;cursor:pointer}
+.prVCtl button.big{width:68px;height:68px;background:#FA5400;border-color:#FA5400;font-size:20px}
+.prVEnd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#111;border:1px solid #333;border-radius:12px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.prVEnd[hidden]{display:none}.prVEnd div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.prVEnd b{font-size:20px}
+.prVEnd .btn{min-height:50px;padding:0 20px;border-radius:999px;font-weight:700;background:#fff!important;color:#111!important;border:0!important}
+.prVEnd .btn.primary{background:#FA5400!important;color:#fff!important}
+
 #status[hidden]{display:none!important}
 @media (max-width:1366px){html.touch body:not(.mode-home) #btnUser span,html.touch body:not(.mode-home) #btnUndo .lbl-hide,html.touch body:not(.mode-home) #btnRedo .lbl-hide{display:none}}
 body:not(.mode-home):not(.locked) #appVer{display:none}
@@ -750,6 +814,11 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
           <span class="hcTitle">Bins</span>
           <span class="hcMeta" id="homeBinsMeta"></span>
         </button>
+        <button class="homeCard" data-go="process">
+          <span class="hcIcon">▶</span>
+          <span class="hcTitle">Process</span>
+          <span class="hcMeta">Les bonnes pratiques du rayon · étape par étape et en vidéo</span>
+        </button>
         <button class="homeCard statsCard" data-go="stats">
           <span class="hcIcon">◔</span>
           <span class="hcTitle">Stats</span>
@@ -758,7 +827,6 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
       </div>
       <div class="soonHead">Bientôt</div>
       <div class="soonGrid">
-        <button class="homeCard soon" data-soon="Process"><span class="lock">🔒</span><span class="hcTitle">Process</span><span class="hcMeta">Les bonnes pratiques du rayon</span></button>
         <button class="homeCard soon" data-soon="Certification"><span class="lock">🔒</span><span class="hcTitle">Certification</span><span class="hcMeta">Valider les compétences de l'équipe</span></button>
         <button class="homeCard soon" data-soon="Onboarding"><span class="lock">🔒</span><span class="hcTitle">Onboarding</span><span class="hcMeta">Accueillir les nouveaux arrivants</span></button>
         <button class="homeCard soon adminOnly" data-soon="Suivi Goalkeeper"><span class="lock">🔒</span><span class="hcTitle">Suivi Goalkeeper</span><span class="hcMeta">Réservé aux admins</span></button>
@@ -767,6 +835,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
   </section>
   <section id="binsPage"><div class="homeIn" id="binsIn"></div></section>
   <section id="statsPage"><div class="homeIn" id="statsIn"></div></section>
+  <section id="processPage"><div class="homeIn" id="processIn"></div></section>
   <section id="planWrap">
     <div id="nojs"><b>Le plan ne s'est pas chargé.</b><br>L'aperçu de Box ou de l'app Fichiers n'exécute pas les applications.
       Ouvrez cette page avec son lien web dans Safari (ou dans Edge sur PC).<div id="nojsErr"></div></div>
@@ -782,7 +851,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.7</div>
+<div id="appVer">v2.8</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2006,21 +2075,21 @@ $('#statsIn').addEventListener('change',e=>{const t=e.target.closest('[data-sdat
 
 /* ---------- Navigation : accueil / plan / merch ---------- */
 function setMode(m,fromHash){
-  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats'];
+  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process'];
   if(m==='stats'&&!isAdmin())m='home';
   if(!MODES.includes(m))m='home';
-  mode=m;MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
+  mode=m;document.body.classList.remove('prvideo');MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
   if(m==='home')updateBoxRemind();
   paForm=false;paPick=null;paAddOpen=false;paMove=false;prioEdit=false;
   if(m==='pa-create'&&!paCreateDate)paCreateDate=addDays(dayStr(),1);
   if(m==='pa-refill')paRefillDate=defaultRefillDate();
   undoStack=(stacks[m]||stacks.plan).u;redoStack=(stacks[m]||stacks.plan).r;
   if(swapFrom)setSwap(null);
-  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats'}[m];
+  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process'}[m];
   $('#brandSub').textContent=m==='home'?'':'Rayon APP';
   if(!fromHash&&location.hash!=='#'+m){try{history.pushState(null,'','#'+m);navDepth++}catch(_){location.hash=m}}
-  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='stats')renderStats();else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
-  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='stats'?'#statsPage':'main');
+  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video')procView='menu';renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
+  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
   updateHeader();
 }
 function updateHome(){
@@ -2035,9 +2104,242 @@ function updateHome(){
   const bi=state.bins.items.length;
   $('#homeBinsMeta').textContent=bi?`${bi} article${bi>1?'s':''} en bin${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}`:'Aucun article en bin';
 }
+/* ===================== PROCESS : formations pas à pas ===================== */
+const PC={blanc:'#f8fafc',jaune:'#facc15',orange:'#fb923c',rouge:'#ef4444',rose:'#f472b6',violet:'#a855f7',bleu:'#3b82f6',vert:'#22c55e',marron:'#92400e',gris:'#9ca3af',noir:'#111827'};
+const RAINBOW=['blanc','jaune','orange','rouge','rose','violet','bleu','vert','marron','gris','noir'];
+const SIZES=['XS','S','M','L','XL','XXL'];
+const pcl=(x,a,b)=>Math.max(a,Math.min(b,x)),plerp=(a,b,p)=>a+(b-a)*p;
+const pease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const pseg=(t,a,b)=>pease(pcl((t-a)/(b-a),0,1));
+const ptxt=(x,y,s,o)=>{o=o||{};return`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||'#111'}"${o.op!=null?` opacity="${o.op}"`:''}${o.ls?` letter-spacing="${o.ls}"`:''} font-family="Inter,system-ui,sans-serif">${s}</text>`};
+const ppill=(x,y,s,bg,fg,fs,op)=>{fs=fs||12;const w=Math.max(fs*2,s.length*fs*.62+14),h=fs+10;
+  return`<g${op!=null?` opacity="${op}"`:''}><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${bg}"/>${ptxt(x,y+fs*.36,s,{fs,c:fg||'#fff',fw:800})}</g>`};
+/* Un vêtement sur cintre, crochet sur la barre (y = hauteur de la barre) */
+function pGarment(x,y,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,st=col==='blanc'?'#cbd5e1':'rgba(0,0,0,.18)';
+  let body=o.pant?`<path d="M-16 16 h32 l5 68 h-15 l-6 -46 l-6 46 h-15 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/>`
+    :`<path d="M-14 16 L-27 26 L-20 37 L-15 33 L-15 86 L15 86 L15 33 L20 37 L27 26 L14 16 Q0 24 -14 16 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/>`;
+  let s=`<g transform="translate(${x} ${y}) scale(${k})"${o.op!=null?` opacity="${o.op}"`:''}>`;
+  s+=`<path d="M0 10 V2 a5 5 0 1 0 -5 -5" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/><path d="M-23 19 L0 9 L23 19" fill="none" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/>`;
+  s+=body;
+  if(o.size){const dark=['jaune','blanc','orange','rose','gris'].includes(col)?'#111':'#fff';s+=`<rect x="-13" y="${o.pant?30:50}" width="26" height="17" rx="4" fill="#fff" opacity=".92"/>`+ptxt(0,(o.pant?30:50)+13,o.size,{fs:11,fw:800,c:'#111'})}
+  if(o.badge)s+=ppill(0,o.pant?70:74,o.badge,'#111','#fff',10);
+  if(o.cube){s+=`<g transform="translate(0 ${-24+(o.cubeY||0)})"${o.cubeOp!=null?` opacity="${o.cubeOp}"`:''}><rect x="-11" y="-9" width="22" height="16" rx="3" fill="${o.cubeBad?'#dc2626':'#111'}"/>${ptxt(0,3,o.cube,{fs:10,fw:800,c:'#fff'})}</g>`}
+  if(o.hl)s+=`<rect x="-30" y="-12" width="60" height="104" rx="10" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 4" opacity="${o.hl}"/>`;
+  if(o.ok)s+=`<rect x="-30" y="-12" width="60" height="104" rx="10" fill="none" stroke="#16a34a" stroke-width="3" opacity="${o.ok}"/>`;
+  return s+'</g>'}
+const pRail=(x1,x2,y,lab)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#334155" stroke-width="5" stroke-linecap="round"/><line x1="${x1}" y1="${y}" x2="${x1}" y2="${y+130}" stroke="#94a3b8" stroke-width="3"/><line x1="${x2}" y1="${y}" x2="${x2}" y2="${y+130}" stroke="#94a3b8" stroke-width="3"/>${lab?ptxt(x1,y-14,lab,{a:'start',fs:12,c:'#64748b',fw:700,ls:'.06em'}):''}`;
+const pCross=(x,y,r,op)=>`<g opacity="${op}"><circle cx="${x}" cy="${y}" r="${r}" fill="#dc2626"/><path d="M${x-r*.4} ${y-r*.4} L${x+r*.4} ${y+r*.4} M${x+r*.4} ${y-r*.4} L${x-r*.4} ${y+r*.4}" stroke="#fff" stroke-width="${r*.22}" stroke-linecap="round"/></g>`;
+const pCheck=(x,y,r,op)=>`<g opacity="${op}"><circle cx="${x}" cy="${y}" r="${r}" fill="#16a34a"/><path d="M${x-r*.45} ${y} L${x-r*.1} ${y+r*.35} L${x+r*.48} ${y-r*.35}" fill="none" stroke="#fff" stroke-width="${r*.24}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+/* Déplacement d'une liste : de l'ordre de départ à l'ordre final, avec un petit saut */
+function pMove(n,from,to,t,a,b,lift){const p=pseg(t,a,b);return i=>{const x0=from(i),x1=to(i);const moving=Math.abs(x1-x0)>1;return{x:plerp(x0,x1,p),dy:moving?-(lift||26)*Math.sin(Math.PI*p):0}}}
+
+const MERCH_SCENES=[
+ {part:'Un portant',title:'Retirer ce qui n\'a rien à faire là',dur:10,
+  text:`<p>Prends le portant et <b>retire tous les articles qui n'ont rien à faire dessus</b> : autre genre, autre catégorie, autre silhouette.</p>`,
+  tip:{k:'Astuce',t:'Trie-les déjà <b>par genre et par taille</b> sur une barre à côté : ils seront beaucoup plus rapides à remettre à leur place.'},
+  caps:[[0,'Étape 1 · Retire les articles qui n\'ont rien à faire sur le portant'],[6,'Astuce : trie-les déjà par genre et par taille sur une barre à côté']],
+  draw(t){
+   const items=[['bleu','S'],['gris','M'],['rose','M','F',0],['noir','L'],['vert','XS','',1],['blanc','S'],['jaune','L','K',0],['rouge','XL'],['marron','M']];
+   const bad=[2,4,6],good=items.map((_,i)=>i).filter(i=>!bad.includes(i));
+   let s=pRail(70,730,70,'PORTANT · TEE NSW HOMME')+pRail(250,560,300,'BARRE À CÔTÉ');
+   const fin=pseg(t,0,.8),hl=pseg(t,1.2,2)*(1-pseg(t,3,3.4));
+   const outP=pseg(t,3.2,5.4),close=pseg(t,5.6,7);
+   good.forEach((i,j)=>{const x0=110+i*72,x1=400-(good.length-1)*36+j*72;s+=pGarment(plerp(x0,x1,close),70,items[i][0],{size:items[i][1],op:fin,ok:pseg(t,7,7.6)*(1-pseg(t,9,9.6))})});
+   // les intrus, triés par genre puis taille sur la barre du bas
+   const dest={4:315,2:405,6:495};
+   bad.forEach(i=>{const it=items[i],x0=110+i*72,x1=dest[i],x=plerp(x0,x1,outP),y=plerp(70,300,outP)-60*Math.sin(Math.PI*outP);
+     s+=pGarment(x,y,it[0],{size:it[1],pant:it[3]===1,badge:it[2]||(it[3]===1?'PANT':''),op:fin,hl:hl});
+     s+=pCross(x+26,y+2,11,hl)});
+   s+=ppill(405,428,'Triés : genre, puis taille',  '#111','#fff',12,pseg(t,7.2,7.8));
+   return s}},
+ {part:'Un portant',title:'Trier par taille, du XS au XXL',dur:11,
+  text:`<p>Range tout le portant <b>de la plus petite à la plus grande taille</b> : XS, S, M, L, XL, XXL.</p>`,
+  warn:{k:'Attention',t:'Regarde bien <b>l\'étiquette du vêtement</b>, pas juste le size cube. Si le size cube n\'est pas le bon, <b>retire-le directement</b>.'},
+  caps:[[0,'Étape 2 · Trie le portant par taille, du XS au XXL'],[1.2,'Lis l\'étiquette, pas le size cube : ici le cube dit L mais le vêtement est un M'],[3.6,'Size cube faux : on le retire tout de suite'],[4.6,'On range du plus petit au plus grand']],
+  draw(t){
+   const it=[['bleu','M'],['gris','XS'],['noir','L'],['vert','S'],['blanc','XL'],['rouge','M',1],['jaune','XXL'],['violet','S'],['orange','L'],['rose','XS']];
+   const ord=it.map((x,i)=>i).sort((a,b)=>SIZES.indexOf(it[a][1])-SIZES.indexOf(it[b][1])||a-b),pos={};ord.forEach((i,j)=>pos[i]=j);
+   const mv=pMove(it.length,i=>95+i*68,i=>95+pos[i]*68,t,4.6,8.6);
+   let s=pRail(55,745,90,'PORTANT');
+   const bad=pseg(t,1.2,1.8)*(1-pseg(t,3.6,4.2)),gone=pseg(t,3.6,4.4);
+   it.forEach((x,i)=>{const m=mv(i);s+=pGarment(m.x,90+m.dy,x[0],{size:x[1],cube:x[2]?'L':null,cubeBad:x[2]&&bad>0,cubeY:-60*gone,cubeOp:1-gone,hl:x[2]?bad:0})});
+   const tx=95+5*68;s+=`<g opacity="${bad}"><circle cx="${tx+44}" cy="${150}" r="30" fill="rgba(255,255,255,.4)" stroke="#111" stroke-width="4"/><line x1="${tx+66}" y1="${172}" x2="${tx+88}" y2="${196}" stroke="#111" stroke-width="7" stroke-linecap="round"/></g>`;
+   s+=ppill(tx,268,'Étiquette : M  ≠  cube : L','#dc2626','#fff',13,bad);
+   // groupes de tailles
+   const gp=pseg(t,8.8,9.6);if(gp>0){let j=0;for(const z of SIZES){const n=it.filter(x=>x[1]===z).length;if(!n)continue;const x1=95+j*68-28,x2=95+(j+n-1)*68+28;
+     s+=`<g opacity="${gp}"><path d="M${x1} 300 v10 H${x2} v-10" fill="none" stroke="#111" stroke-width="2.5"/>${ptxt((x1+x2)/2,334,z,{fs:18,fw:900})}</g>`;j+=n}}
+   s+=ppill(400,400,'XS  →  S  →  M  →  L  →  XL  →  XXL','#FA5400','#fff',15,gp);
+   return s}},
+ {part:'Un portant',title:'Dans chaque taille, trier par couleur',dur:12,
+  text:`<p>Dans une même taille, range les couleurs dans l'ordre de l'arc-en-ciel :</p>`,
+  rainbow:true,
+  tip:{k:'À retenir',t:'À chaque nouvelle taille, <b>la couleur reprend au blanc</b>.'},
+  caps:[[0,'Étape 3 · Dans chaque taille, trie par couleur'],[1.5,'Blanc, jaune, orange, rouge, rose, violet, bleu, vert, marron, gris, noir'],[6.4,'À chaque nouvelle taille, la couleur reprend au blanc']],
+  draw(t){
+   const groups=[['S',['noir','jaune','bleu','blanc']],['M',['vert','rouge','blanc','gris','orange']],['L',['rose','noir','jaune','violet']]];
+   let s=pRail(40,760,70);let x=80;const sp=50,gap=26,k=.86;
+   groups.forEach(([z,cols],gi)=>{const sorted=cols.slice().sort((a,b)=>RAINBOW.indexOf(a)-RAINBOW.indexOf(b));
+     const x0=x;const mv=pMove(cols.length,i=>x0+i*sp,i=>x0+sorted.indexOf(cols[i])*sp,t,1.5+gi*.35,5.2+gi*.35,22);
+     cols.forEach((c,i)=>{const m=mv(i);s+=pGarment(m.x,70+m.dy,c,{k,size:z})});
+     const st=pseg(t,6.4+gi*.5,6.9+gi*.5);
+     s+=`<g opacity="${st}"><path d="M${x0-4} 176 q0 22 22 22 h40" fill="none" stroke="#FA5400" stroke-width="3"/><path d="M${x0+52} 191 l10 7 l-10 7" fill="none" stroke="#FA5400" stroke-width="3"/>${ptxt(x0+12,226,'on repart au blanc',{a:'start',fs:12,c:'#FA5400'})}</g>`;
+     s+=ptxt(x0+(cols.length-1)*sp/2,-6+40,'Taille '+z,{fs:13,fw:800,c:'#334155'});
+     x+=cols.length*sp+gap});
+   // arc-en-ciel de référence
+   const w=62;RAINBOW.forEach((c,i)=>{const cx=400-(RAINBOW.length-1)*w/2+i*w,p=pseg(t,.4+i*.08,.8+i*.08);
+     s+=`<g opacity="${p}"><circle cx="${cx}" cy="300" r="17" fill="${PC[c]}" stroke="${c==='blanc'?'#cbd5e1':'#fff'}" stroke-width="2"/>${ptxt(cx,336,c,{fs:11,fw:700,c:'#334155'})}${i<RAINBOW.length-1?`<path d="M${cx+21} 300 l7 0" stroke="#94a3b8" stroke-width="2"/>`:''}</g>`});
+   s+=ptxt(400,380,'L\'ordre des couleurs',{fs:13,c:'#64748b',fw:700,op:pseg(t,.4,1)});
+   return s}},
+ {part:'Un portant',title:'Size cubes, puis le donut',dur:11,
+  text:`<p>Place les <b>size cubes sur les cintres, taille par taille</b>.</p><p>Termine en posant le <b>donut</b> : le rond de taille qu'on met sur le portant pour bien délimiter chaque taille.</p>`,
+  caps:[[0,'Étape 4 · Les size cubes sur les cintres, taille par taille'],[6.6,'Pour finir : le donut, le rond de taille qui délimite chaque taille']],
+  draw(t){
+   const g=[['XS',['blanc','bleu']],['S',['jaune','rouge','noir']],['M',['blanc','vert','gris']],['L',['orange','violet','noir']],['XL',['bleu','gris']]];
+   let s=pRail(30,770,110);let x=78,n=0;const sp=44,gap=40,k=.8,starts=[];
+   const total=g.reduce((a,b)=>a+b[1].length,0);
+   g.forEach(([z,cols])=>{starts.push([x-gap/2-26,z]);cols.forEach(c=>{const ap=pseg(t,.8+n*(5.2/total),1.3+n*(5.2/total));s+=pGarment(x,110,c,{k,cube:ap>0?z:null,cubeY:-40*(1-ap),cubeOp:ap});x+=sp;n++});x+=gap});
+   starts.forEach(([dx,z],i)=>{const p=pseg(t,6.6+i*.45,7.2+i*.45);if(p<=0)return;const y=plerp(30,110,p);
+     s+=`<g opacity="${p}"><ellipse cx="${dx+8}" cy="${y}" rx="11" ry="24" fill="#111"/><ellipse cx="${dx+8}" cy="${y}" rx="4" ry="9" fill="#e2e8f0"/>${ppill(dx+8,y+48,z,'#FA5400','#fff',13)}</g>`});
+   s+=ppill(400,330,'Size cube sur chaque cintre','#111','#fff',14,pseg(t,1,1.6)*(1-pseg(t,6.2,6.6)));
+   s+=ppill(400,330,'Un donut au début de chaque taille','#111','#fff',14,pseg(t,6.8,7.4));
+   return s}},
+ {part:'Plusieurs portants',title:'Plusieurs portants : les tailles en continuité',dur:15,
+  text:`<p>Ne fais pas <b>un portant avec toutes les tailles</b>. Répartis-les <b>du plus petit au plus grand</b>, d'un portant à l'autre.</p><p>On part de <b>l'allée centrale</b> (XS) et on avance <b>vers le mur</b> (XXL) : de l'intérieur du magasin vers l'extérieur.</p>`,
+  warn:{k:'Attention',t:'Si le mur présente aussi ces articles, <b>le mur est la continuité des portants</b>.'},
+  note:'Un portant, c\'est un rounder ou une barre.',
+  caps:[[0,'Étape 5 · Plusieurs portants ? Pas un portant avec toutes les tailles'],[4.6,'Du plus petit au plus grand, de l\'allée centrale vers le mur'],[9.6,'Le mur présente aussi ces articles ? Il continue les tailles'],[12.4,'Un portant = un rounder ou une barre']],
+  draw(t){
+   let s=`<rect x="20" y="20" width="760" height="410" rx="14" fill="#f8fafc"/>`;
+   s+=`<rect x="30" y="30" width="96" height="390" rx="8" fill="#e2e8f0"/>`+`<text transform="translate(84 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="800" fill="#475569" letter-spacing=".12em" font-family="Inter,system-ui,sans-serif">ALLÉE CENTRALE</text>`;
+   const wallOn=pseg(t,9.6,10.4);
+   s+=`<rect x="700" y="30" width="70" height="390" rx="8" fill="${wallOn>0?'#ffedd5':'#cbd5e1'}"/><text transform="translate(742 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="800" fill="#475569" letter-spacing=".12em" font-family="Inter,system-ui,sans-serif">MUR</text>`;
+   const P=[{t:'c',x:235,lab:'XS · S'},{t:'b',x:400,lab:'M'},{t:'c',x:565,lab:'L'}];
+   const bad=pseg(t,.5,1.2)*(1-pseg(t,4,4.5)),good=pseg(t,4.6,5);
+   const sizeCol={XS:'#fde68a',S:'#fcd34d','XS · S':'#fde68a',M:'#93c5fd',L:'#86efac',XL:'#f9a8d4'};
+   P.forEach((p,i)=>{const lp=pseg(t,5.2+i*1.2,5.8+i*1.2),fill=lp>0?sizeCol[p.lab]:'#fff';
+     if(p.t==='c')s+=`<circle cx="${p.x}" cy="200" r="58" fill="${fill}" stroke="#334155" stroke-width="3"/><circle cx="${p.x}" cy="200" r="6" fill="#334155"/>`;
+     else s+=`<rect x="${p.x-62}" y="178" width="124" height="44" rx="6" fill="${fill}" stroke="#334155" stroke-width="3"/>`;
+     s+=ptxt(p.x,206,'XS→XXL',{fs:14,fw:800,c:'#dc2626',op:bad});s+=pCross(p.x+46,152,14,bad);
+     s+=ppill(p.x,290,p.lab,'#111','#fff',16,lp)});
+   s+=ppill(735,120,'XL · XXL','#FA5400','#fff',15,wallOn);
+   s+=ppill(420,395,'Le mur continue les tailles','#FA5400','#fff',13,pseg(t,10,10.6));
+   const ar=pseg(t,4.6,9);s+=`<g opacity="${good}"><line x1="140" y1="350" x2="${plerp(140,690,ar)}" y2="350" stroke="#FA5400" stroke-width="5" stroke-linecap="round"/><path d="M${plerp(140,690,ar)-2} 340 l14 10 l-14 10" fill="#FA5400"/>${ptxt(260,340,'du plus petit au plus grand',{a:'start',fs:13,c:'#FA5400',fw:800})}</g>`;
+   const nb=pseg(t,12.4,13);s+=`<g opacity="${nb}"><rect x="210" y="40" width="380" height="52" rx="12" fill="#111"/><circle cx="262" cy="66" r="16" fill="none" stroke="#fff" stroke-width="3"/>${ptxt(300,72,'rounder',{a:'start',fs:15,c:'#fff'})}<rect x="400" y="56" width="40" height="20" rx="3" fill="none" stroke="#fff" stroke-width="3"/>${ptxt(452,72,'barre',{a:'start',fs:15,c:'#fff'})}${ptxt(520,72,'= portant',{a:'start',fs:15,c:'#FA5400'})}</g>`;
+   return s}},
+ {part:'Valider',title:'Valider le merch sur la tablette',dur:9,
+  text:`<p>Ouvre <b>Merch</b> sur la tablette, touche le portant et coche les trois points : <b>trié taille / couleur</b>, <b>size cube en place</b>, <b>signalétique OK</b>.</p><p>Le portant passe au <b>vert</b> avec la date du jour.</p>`,
+  tip:{k:'Bonus',t:'Tu as posé les ronds de taille (donuts) ? Coche aussi « Ronds de taille mis ».'},
+  caps:[[0,'Étape 6 · Valide le merch sur la tablette'],[1.2,'Touche le portant, puis coche les trois points'],[6,'Le portant passe au vert, avec la date du jour']],
+  draw(t){
+   let s=`<rect x="110" y="25" width="580" height="400" rx="30" fill="#111"/><rect x="128" y="43" width="544" height="364" rx="16" fill="#f1f5f9"/>`;
+   s+=`<rect x="128" y="43" width="544" height="36" rx="16" fill="#fff"/>`+ptxt(150,67,'MERCH',{a:'start',fs:14,fw:900});
+   const done=pseg(t,5.8,6.4),tap=pseg(t,.6,1.1);
+   s+=`<rect x="160" y="110" width="210" height="150" rx="8" fill="${done>0?'#dcfce7':'#fff'}" stroke="#e2e8f0"/>`;
+   s+=`<circle cx="265" cy="185" r="${46}" fill="#bfdbfe" stroke="${done>0?'#16a34a':'#3b82f6'}" stroke-width="${done>0?6:2}"/>`+ptxt(265,182,'ML NSW',{fs:13,fw:800})+ptxt(265,199,'Homme',{fs:11,fw:600,c:'#334155'});
+   s+=`<circle cx="265" cy="185" r="${20+30*tap}" fill="none" stroke="#FA5400" stroke-width="3" opacity="${tap*(1-pseg(t,1.1,1.6))}"/>`;
+   const d=new Date(),dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+   s+=ppill(305,232,dd,'#16a34a','#fff',11,done)+pCheck(222,146,12,done);
+   const rows=['Trié taille / couleur','Size cube en place','Signalétique OK'];
+   s+=`<rect x="395" y="95" width="255" height="290" rx="10" fill="#fff"/>`+ptxt(415,130,`${Math.round(rows.filter((_,i)=>t>1.6+i*1.4).length/3*100)} %`,{a:'start',fs:26,fw:900});
+   rows.forEach((r,i)=>{const p=pseg(t,1.6+i*1.4,1.9+i*1.4),y=165+i*56;
+     s+=`<rect x="410" y="${y}" width="225" height="44" rx="8" fill="${p>0?'#111':'#f8fafc'}" stroke="#e2e8f0"/><rect x="422" y="${y+11}" width="22" height="22" rx="5" fill="${p>0?'#FA5400':'#fff'}" stroke="#cbd5e1"/>`;
+     if(p>0)s+=`<path d="M427 ${y+22} l5 5 l9 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="${p}"/>`;
+     s+=ptxt(454,y+27,r,{a:'start',fs:13,fw:700,c:p>0?'#fff':'#111'})});
+   return s}},
+ {part:'Bonus',title:'Bonus : quoi merch en premier ?',dur:13,
+  text:`<p>Dans cet ordre :</p><ol class="prOl"><li>Les <b>priorités du manager</b> : cadre rouge <b>PRIO</b> sur la tablette.</li><li>Les zones <b>en préparation</b> ou qui vont être <b>livrées prochainement</b>.</li><li>Sinon, les <b>zones rouges</b> sur la tablette (merch de 4 jours et plus).</li></ol>`,
+  tip:{k:'Temps creux ?',t:'N\'hésite pas à <b>missionner l\'équipe</b> sur une zone à merch.'},
+  caps:[[0,'Bonus · Quoi merch en premier ?'],[1.2,'1. Les priorités du manager (cadre rouge PRIO)'],[3.6,'2. Les zones en préparation ou livrées prochainement'],[6,'3. Sinon, les zones rouges sur la tablette'],[9,'Temps creux ? Missionne l\'équipe sur une zone']],
+  draw(t){
+   let s=`<rect x="60" y="25" width="460" height="400" rx="30" fill="#111"/><rect x="78" y="43" width="424" height="364" rx="16" fill="#f1f5f9"/>`;
+   const cells=[{st:'prio'},{st:'livr'},{st:'old'},{st:'ok'},{st:'ok'},{st:'old'},{st:'warn'},{st:'ok'}];
+   const bg={old:'#fee2e2',ok:'#dcfce7',warn:'#ffedd5',prio:'#fff',livr:'#fff'},bd={old:'#dc2626',ok:'#16a34a',warn:'#f97316',prio:'#94a3b8',livr:'#94a3b8'};
+   cells.forEach((c,i)=>{const x=100+(i%4)*98,y=70+Math.floor(i/4)*160;
+     s+=`<rect x="${x}" y="${y}" width="84" height="130" rx="8" fill="${bg[c.st]}" stroke="${bd[c.st]}" stroke-width="2.5"/><circle cx="${x+42}" cy="${y+65}" r="28" fill="#fff" stroke="${bd[c.st]}" stroke-width="2"/>`;
+     if(c.st==='prio')s+=`<rect x="${x-5}" y="${y-5}" width="94" height="140" rx="10" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 4"/>${ppill(x+60,y-4,'PRIO','#dc2626','#fff',11)}`;
+     if(c.st==='livr')s+=`<g transform="translate(${x+42} ${y+65})"><rect x="-15" y="-10" width="30" height="22" rx="2" fill="#d6a46b" stroke="#92400e" stroke-width="2"/><path d="M-15 -4 h30 M0 -10 v8" stroke="#92400e" stroke-width="2"/></g>`;
+     const num=c.st==='prio'?1:c.st==='livr'?2:c.st==='old'?3:0;
+     if(num){const p=pseg(t,[0,1.2,3.6,6][num],[0,1.8,4.2,6.6][num]);s+=`<g opacity="${p}"><circle cx="${x+18}" cy="${y+112}" r="15" fill="#FA5400"/>${ptxt(x+18,y+118,num,{fs:16,fw:900,c:'#fff'})}</g>`}});
+   const L=[['1','Priorité manager',1.2],['2','En préparation / livraison',3.6],['3','Zones rouges',6]];
+   L.forEach(([n,l,a],i)=>{const p=pseg(t,a,a+.6),y=110+i*62;s+=`<g opacity="${p}"><circle cx="566" cy="${y}" r="17" fill="#FA5400"/>${ptxt(566,y+6,n,{fs:17,fw:900,c:'#fff'})}${ptxt(594,y+6,l,{a:'start',fs:15,fw:800})}</g>`});
+   const tm=pseg(t,9,9.7);s+=`<g opacity="${tm}" transform="translate(640 300)">${[-38,0,38].map(dx=>`<circle cx="${dx}" cy="-14" r="13" fill="#111"/><path d="M${dx-20} 22 q20 -34 40 0 z" fill="#111"/>`).join('')}${ppill(0,52,'Missionne l\'équipe','#111','#fff',13)}</g>`;
+   return s}}
+];
+
+/* --- Écran Process --- */
+let procView='menu',procStep=0,procRaf=0,procT0=0,procPlay=true,procVT=0,procLastTs=0;
+const PROCESSES=[{id:'merch',t:'Merch',d:'Ranger un portant : taille, couleur, size cubes, donut',n:MERCH_SCENES.length,ok:true},
+  {id:'refill',t:'Refill',d:'Bientôt'},{id:'reception',t:'Réception',d:'Bientôt'},{id:'bins',t:'Bins',d:'Bientôt'}];
+function procTotal(){return MERCH_SCENES.reduce((a,s)=>a+s.dur,0)}
+function renderProcess(){
+  cancelAnimationFrame(procRaf);const el=$('#processIn');document.body.classList.toggle('prvideo',procView==='video'&&mode==='process');
+  if(procView==='menu'){
+    el.innerHTML=`<div class="bhead"><h1>Process</h1></div><p class="prLead">Les bonnes pratiques du rayon, tâche par tâche.</p>
+      <div class="prGrid">${PROCESSES.map(p=>p.ok?`<button class="homeCard prCard" data-pr="${p.id}"><span class="hcIcon">✓</span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">${esc(p.d)}</span><span class="prMeta">${p.n} étapes · étape par étape ou vidéo</span></button>`
+        :`<button class="homeCard soon" data-soon="Process ${esc(p.t)}"><span class="lock">🔒</span><span class="hcTitle">${esc(p.t)}</span><span class="hcMeta">Bientôt</span></button>`).join('')}</div>`;
+  }else if(procView==='merch'){
+    el.innerHTML=`<button class="prBack" data-pv="menu">← Process</button><div class="bhead"><h1>Merch</h1></div>
+      <p class="prLead">Ranger un portant, puis plusieurs portants, et savoir quoi merch en premier.</p>
+      <div class="prGrid two"><button class="homeCard prCard" data-pv="steps"><span class="hcIcon">☰</span><span class="hcTitle">Étape par étape</span><span class="hcMeta">${MERCH_SCENES.length} étapes à suivre à ton rythme, avec les astuces</span></button>
+      <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">▶</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/60)} min ${procTotal()%60} s</span></button></div>
+      <div class="prSum">${MERCH_SCENES.map((s,i)=>`<button class="prSumRow" data-step="${i}"><b>${i+1}</b><span><small>${esc(s.part)}</small>${esc(s.title)}</span></button>`).join('')}</div>`;
+  }else if(procView==='steps'){
+    const s=MERCH_SCENES[procStep],last=procStep===MERCH_SCENES.length-1;
+    el.innerHTML=`<button class="prBack" data-pv="merch">← Merch</button>
+      <div class="prStep"><div class="prDots">${MERCH_SCENES.map((_,i)=>`<button class="${i===procStep?'on':i<procStep?'done':''}" data-step="${i}" aria-label="Étape ${i+1}"></button>`).join('')}</div>
+      <div class="prKick">Étape ${procStep+1} / ${MERCH_SCENES.length} · ${esc(s.part)}</div><h2 class="prTitle">${esc(s.title)}</h2>
+      <div class="prBody"><div class="prArt"><svg id="prSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg><button class="prReplay" data-act="replay">↻ Revoir</button></div>
+      <div class="prText">${s.text}${s.rainbow?`<div class="prRain">${RAINBOW.map((c,i)=>`<span><i style="background:${PC[c]}"></i>${c}</span>`).join('')}</div>`:''}
+        ${s.warn?`<div class="prCall warn"><b>⚠ ${s.warn.k}</b><span>${s.warn.t}</span></div>`:''}${s.tip?`<div class="prCall tip"><b>💡 ${s.tip.k}</b><span>${s.tip.t}</span></div>`:''}
+        ${s.note?`<p class="prNote">${esc(s.note)}</p>`:''}</div></div>
+      <div class="prNav"><button class="btn" data-step="${procStep-1}" ${procStep?'':'disabled'}>← Précédent</button>
+        ${last?`<button class="btn primary" data-pv="merch">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
+    procT0=performance.now();const svg=$('#prSvg');
+    const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000;const d=s.dur+2;t=t%d;svg.innerHTML=s.draw(Math.min(t,s.dur));procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
+  }else if(procView==='video'){
+    const tot=procTotal();let acc=0;const marks=MERCH_SCENES.map(s=>{const a=acc;acc+=s.dur;return a});
+    el.innerHTML=`<div class="prVideo"><div class="prVTop"><button class="prVClose" data-pv="merch">✕</button><b>Process Merch</b><span id="prVScene"></span></div>
+      <div class="prVStage"><svg id="prVSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="prVCap" id="prVCap"></div>
+      <div class="prVBar" id="prVBar">${MERCH_SCENES.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur}"><i></i></button>`).join('')}</div>
+      <div class="prVCtl"><button data-v="prev">⏮</button><button data-v="play" id="prVPlay" class="big">❚❚</button><button data-v="next">⏭</button></div>
+      <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process Merch ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
+    procLastTs=performance.now();const svg=$('#prVSvg'),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
+    const loop=now=>{if(mode!=='process'||procView!=='video')return;
+      if(procPlay){procVT+=(now-procLastTs)/1000}procLastTs=now;
+      if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').textContent='▶'}
+      let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=MERCH_SCENES[i],lt=Math.min(procVT-marks[i],sc.dur);
+      svg.innerHTML=sc.draw(lt);let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lt>=a)c=txt;
+      if(cap.dataset.c!==c){cap.dataset.c=c;cap.textContent=c;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
+      $('#prVScene').textContent=`${i+1} / ${MERCH_SCENES.length} · ${sc.title}`;
+      bars.forEach((b,j)=>b.style.width=(j<i?100:j>i?0:lt/sc.dur*100)+'%');
+      procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
+  }
+}
+function procSeek(i){let a=0;for(let j=0;j<i;j++)a+=MERCH_SCENES[j].dur;procVT=a+.001}
+$('#processIn').addEventListener('click',e=>{
+  const pr=e.target.closest('[data-pr]');if(pr){procView=pr.dataset.pr;renderProcess();$('#processPage').scrollTop=0;return}
+  const pv=e.target.closest('[data-pv]');if(pv){procView=pv.dataset.pv;if(procView==='video'){procVT=0;procPlay=true}if(pv.dataset.s0)procStep=0;renderProcess();$('#processPage').scrollTop=0;return}
+  const st=e.target.closest('[data-step]');if(st){const n=+st.dataset.step;if(n<0||n>=MERCH_SCENES.length)return;procStep=n;procView='steps';renderProcess();$('#processPage').scrollTop=0;return}
+  if(e.target.closest('[data-act=replay]')){procT0=performance.now();return}
+  const vs=e.target.closest('[data-vs]');if(vs){procSeek(+vs.dataset.vs);$('#prVEnd').hidden=true;return}
+  const v=e.target.closest('[data-v]');if(!v)return;const a=v.dataset.v;
+  let a0=0,cur=0;for(let j=0;j<MERCH_SCENES.length;j++){if(procVT>=a0)cur=j;a0+=MERCH_SCENES[j].dur}
+  if(a==='play'){if(procVT>=procTotal())procVT=0;procPlay=!procPlay;v.textContent=procPlay?'❚❚':'▶';$('#prVEnd').hidden=true}
+  else if(a==='prev'){let s0=0;for(let j=0;j<cur;j++)s0+=MERCH_SCENES[j].dur;procSeek(procVT-s0>1.5?cur:Math.max(0,cur-1));$('#prVEnd').hidden=true}
+  else if(a==='next'){if(cur<MERCH_SCENES.length-1)procSeek(cur+1)}
+  else if(a==='again'){procVT=0;procPlay=true;$('#prVPlay').textContent='❚❚';$('#prVEnd').hidden=true}
+});
+$('#processIn').addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${b.dataset.soon} : bientôt disponible 🔒`)}});
+/* Balayage gauche / droite entre les étapes */
+(()=>{let x0=null,y0=0;const el=$('#processIn');
+  el.addEventListener('touchstart',e=>{if(procView!=='steps')return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const n=procStep+(dx<0?1:-1);if(n>=0&&n<MERCH_SCENES.length){procStep=n;renderProcess()}}},{passive:true})})();
+
 /* Transition plein écran entre les menus */
 let navDepth=0,wiping=false;
-const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats'};
+const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process'};
 function go(m,fromHash){
   if(m===mode||wiping||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.classList.contains('ready')){setMode(m,fromHash);return}
   wiping=true;const w=$('#wipe');w.querySelector('b').textContent=MODE_LABEL[m]||'';
@@ -2286,7 +2588,7 @@ if(t.dataset.act!=='remise')return;const s=slotById(sel);if(!s)return;const i=+t
    ========================================================= */
 function updateHeader(){
   if(mode==='home'){updateStatus();return}
-  if(mode==='stats'){updateStatus();return}
+  if(mode==='stats'||mode==='process'){updateStatus();return}
   if(mode==='bins'){$('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;updateStatus();return}
   $('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;
   $('#btnSwap').disabled=!sel;$('#btnSwap').classList.toggle('on',!!swapFrom);
