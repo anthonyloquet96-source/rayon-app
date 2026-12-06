@@ -682,6 +682,42 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 .prVCtl .ic{width:22px;height:22px;vertical-align:middle}.prVCtl .big .ic{width:26px;height:26px}
 .prCall b .ic{width:15px;height:15px}
 #menu button>span:first-child .ic{width:18px;height:18px}
+
+/* ===== Promotions ===== */
+#promosPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
+body.mode-promos #promosPage{display:block}
+body.mode-promos #btnSwap{display:none}
+#promosPage .homeIn{max-width:1180px}
+#promosPage .bhead h1{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:48px;line-height:1;margin:0}
+.prmSec{margin-top:26px}
+.prmHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.prmHead h2{font-family:var(--disp);text-transform:uppercase;font-size:28px;margin:0}.prmHead h2 small{font-size:15px;color:#777;font-family:inherit;text-transform:none}
+.prmHint{font-size:13px;color:#777;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.prmCols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.prmCol{background:#fff;border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.prmCol>.btn{margin-top:auto;min-height:44px}
+.prmPctBig{font-family:var(--disp);font-size:56px;font-weight:700;line-height:1;color:#FA5400;margin-bottom:6px}.prmPctBig span{font-size:30px;margin-left:2px}
+.prmRule{display:flex;align-items:center;gap:10px;background:#f6f6f6;border-radius:4px;padding:8px 8px 8px 12px}
+.prmRule .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.prmRule .grow{display:flex;flex-direction:column;font-size:14.5px}.prmRule small{color:#777;font-size:12px}
+.ibtn{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#444;display:grid;place-items:center;cursor:pointer;flex:none}
+.ibtn:hover{background:#e9e9e9}.ibtn:disabled{opacity:.35}
+.prmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.prmTile{position:relative;display:flex;flex-direction:column;text-align:left;background:#fff;border:0;border-radius:4px;padding:0;overflow:hidden;cursor:pointer;font:inherit}
+.prmPh{display:grid;place-items:center;aspect-ratio:1/1;background:linear-gradient(#f7f7f7,#e6e6e6)}
+.prmPh img{max-width:84%;max-height:84%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18))}
+.prmNo{display:flex;flex-direction:column;align-items:center;gap:6px;color:#aaa}.prmNo .ic{width:34px;height:34px}.prmNo small{font-size:12px}
+.prmPct{position:absolute;top:10px;left:10px;background:#FA5400;color:#fff;font-family:var(--disp);font-weight:700;font-size:16px;padding:3px 8px;border-radius:2px}
+.prmPct.big{font-size:26px;padding:6px 12px;top:16px;left:16px}
+.prmLab{display:flex;flex-direction:column;padding:10px 12px 12px;font-size:14px}.prmLab small{color:#777;font-size:12px}
+.prmEdPh{display:grid;place-items:center;height:220px;background:linear-gradient(#f7f7f7,#e6e6e6);border-radius:4px}
+.prmEdPh img{max-width:80%;max-height:200px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18))}
+.prmPhBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.prmPhBtns .btn{min-height:44px}
+.prmTune{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;font-weight:600}.prmTune input[type=range]{flex:1}
+.prmBig{position:relative;display:grid;place-items:center;height:min(56vh,460px);background:linear-gradient(#f8f8f8,#e2e2e2);border-radius:4px}
+.prmBig img{max-width:86%;max-height:88%;object-fit:contain;filter:drop-shadow(0 18px 20px rgba(0,0,0,.22))}
+.prmInfo{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:15px}.prmInfo small{color:#777}
+.prmInfo .tag{align-self:flex-start;background:#111;color:#fff;font-weight:800;font-size:12px;padding:3px 8px;border-radius:2px}
 /* ===== Process ===== */
 .prEmpty{font-size:17px;color:#555;margin:10px 0 18px}
 .prAdmin{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 30px}
@@ -823,6 +859,11 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
           <span class="hcTitle">Bins</span>
           <span class="hcMeta" id="homeBinsMeta"></span>
         </button>
+        <button class="homeCard" data-go="promos">
+          <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+          <span class="hcTitle">Promotions</span>
+          <span class="hcMeta" id="homePromoMeta"></span>
+        </button>
         <button class="homeCard" data-go="process">
           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/></svg></span>
           <span class="hcTitle">Process</span>
@@ -844,6 +885,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
   </section>
   <section id="binsPage"><div class="homeIn" id="binsIn"></div></section>
   <section id="statsPage"><div class="homeIn" id="statsIn"></div></section>
+  <section id="promosPage"><div class="homeIn" id="promosIn"></div></section>
   <section id="processPage"><div class="homeIn" id="processIn"></div></section>
   <section id="planWrap">
     <div id="nojs"><b>Le plan ne s'est pas chargé.</b><br>L'aperçu de Box ou de l'app Fichiers n'exécute pas les applications.
@@ -860,7 +902,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v3.3</div>
+<div id="appVer">v3.4</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -949,7 +991,7 @@ function describeC(c){if(!c)return'—';if(c.equip==='mural')return describeA(c.
 function buildLayout(){return{version:2,slots:[],landmarks:[]}}
 function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
-  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{}}}
+  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{},promos:{remises:[],articles:[]}}}
 // Vocabulaire : catégories et libellés des statuts, stockés dans le fichier du rayon.
 // Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans les paramètres).
 function normVocab(v,st){
@@ -978,6 +1020,7 @@ function normalize(st){
   st.vocab=normVocab(st.vocab,st);
   st.merchP=st.merchP||{};st.merchPrio=st.merchPrio||{};st.merchHist=Array.isArray(st.merchHist)?st.merchHist.slice(-3000):[];
   st.formations=st.formations&&typeof st.formations==='object'?st.formations:{};
+  st.promos=st.promos&&typeof st.promos==='object'?st.promos:{};if(!Array.isArray(st.promos.remises))st.promos.remises=[];if(!Array.isArray(st.promos.articles))st.promos.articles=[];
   st.bins=st.bins||{items:[]};if(!Array.isArray(st.bins.items))st.bins.items=[];
   st.plans=st.plans||{};{const ds=Object.keys(st.plans).sort();while(ds.length>45)delete st.plans[ds.shift()]}
   // Migration : ancien suivi « par jour et par case » → suivi rattaché au portant (dernière journée connue).
@@ -1368,6 +1411,7 @@ function setVal(id,v){
   if(id==='settings'){state.settings=clone(v);return}
   if(id==='vocab'){state.vocab=clone(v);applyVocab();return}
   if(id==='formations'){state.formations=clone(v)||{};return}
+  if(id==='promos'){state.promos=clone(v)||{remises:[],articles:[]};return}
   if(id.indexOf('pa|')===0){const d=id.slice(3);if(v==null)delete state.plans[d];else state.plans[d]=clone(v);return}
   state.content[id]=clone(v);
 }
@@ -1379,7 +1423,7 @@ function commit(label,action,changes){
   undoStack.push(op);if(undoStack.length>300)undoStack.shift();redoStack.length=0;
   logOp(op.id,action,label,changes);markDirty();refreshView();return true;
 }
-function refreshView(){if(mode==='stats')renderStats();else if(mode==='bins')renderBins();else if(mode==='home')updateHome();else{render();renderPanel()}updateHeader()}
+function refreshView(){if(mode==='stats')renderStats();else if(mode==='bins')renderBins();else if(mode==='promos')renderPromos();else if(mode==='process')renderProcess();else if(mode==='home')updateHome();else{render();renderPanel()}updateHeader()}
 function editContent(id,mut,label,action){
   if(!canEdit())return;
   if(mode==='pa-create'){const pl=getPlan(paCreateDate);if(pl&&pl.final){toast('Plan d\'action terminé : annulez « terminé » pour modifier');return}}
@@ -2086,7 +2130,7 @@ $('#statsIn').addEventListener('change',e=>{const t=e.target.closest('[data-sdat
 
 /* ---------- Navigation : accueil / plan / merch ---------- */
 function setMode(m,fromHash){
-  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process'];
+  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos'];
   if(m==='stats'&&!isAdmin())m='home';
   if(!MODES.includes(m))m='home';
   mode=m;document.body.classList.remove('prvideo');MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
@@ -2096,11 +2140,11 @@ function setMode(m,fromHash){
   if(m==='pa-refill')paRefillDate=defaultRefillDate();
   undoStack=(stacks[m]||stacks.plan).u;redoStack=(stacks[m]||stacks.plan).r;
   if(swapFrom)setSwap(null);
-  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process'}[m];
+  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions'}[m];
   $('#brandSub').textContent=m==='home'?'':'Rayon APP';
   if(!fromHash&&location.hash!=='#'+m){try{history.pushState(null,'','#'+m);navDepth++}catch(_){location.hash=m}}
-  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video'){procView='menu';procHist=[]}renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
-  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
+  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='promos')renderPromos();else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video'){procView='menu';procHist=[]}renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
+  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='promos'?'#promosPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
   updateHeader();
 }
 function updateHome(){
@@ -2112,11 +2156,13 @@ function updateHome(){
   $('#homeMerchBar').style.width=ms.pct+'%';
   const tm=addDays(dayStr(),1),pt=state.plans[tm],rd=defaultRefillDate(),rs=paRefillSummary(rd);
   $('#homePAMeta').textContent=(pt?`${fmtDay(tm)} : ${paRackCount(tm)} portants prévus${pt.final?' · terminé ✓':''}`:`${fmtDay(tm)} : pas encore préparé`)+(rs.tot?` · refill ${fmtDay(rd)} : ${rs.pct} %`:'');
+  {const P=state.promos,nb=P.articles.filter(a=>a.type==='BW').length,np=P.articles.filter(a=>a.type==='PSP').length;
+    $('#homePromoMeta').textContent=P.remises.length||nb||np?[P.remises.length?`${P.remises.length} remise${P.remises.length>1?'s':''}`:'',nb?`${nb} BW`:'',np?`${np} PSP`:''].filter(Boolean).join(' · '):'Remises -30 / -50 / -70, backwall et PSP'}
   const bi=state.bins.items.length;
   $('#homeBinsMeta').textContent=bi?`${bi} article${bi>1?'s':''} en bin${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}`:'Aucun article en bin';
 }
 /* Icônes dessinées (jamais d'emoji dans l'app) */
-const ICONS={"save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21v-7h8v7\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "folder": "<path d=\"M3 6h6l2 2h10v11H3z\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "action": "<path d=\"M12 4v12M7 9l5-5 5 5M5 20h14\"/>", "bins": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1\"/><path d=\"M3 9h18M3 14h18\"/>", "play": "<path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/>", "stats": "<path d=\"M5 20V11M11 20V5M17 20v-6M3 20h18\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"1.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "up": "<path d=\"M12 16V5M7 10l5-5 5 5M5 20h14\"/>", "print": "<path d=\"M7 9V3h10v6M7 17H4V9h16v8h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1\"/>", "warn": "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "prev": "<path d=\"M6 5v14\"/><path d=\"M19 5 9 12l10 7z\" fill=\"currentColor\"/>", "next": "<path d=\"M18 5v14\"/><path d=\"M5 5l10 7-10 7z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3.6\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M4 16V4h12\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"1.5\"/><path d=\"M9 4V2h6v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5\"/>", "doc": "<path d=\"M5 3h14v18H5z\"/><path d=\"M9 8h6M9 12h6M9 16h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "logout": "<path d=\"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11\"/>"};
+const ICONS={"edit":"<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M14 6l4 4\"/>","cam":"<path d=\"M3 8h4l2-3h6l2 3h4v12H3z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>","tag":"<path d=\"M3 12V3h9l9 9-9 9z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>","save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21v-7h8v7\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "folder": "<path d=\"M3 6h6l2 2h10v11H3z\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "action": "<path d=\"M12 4v12M7 9l5-5 5 5M5 20h14\"/>", "bins": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1\"/><path d=\"M3 9h18M3 14h18\"/>", "play": "<path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/>", "stats": "<path d=\"M5 20V11M11 20V5M17 20v-6M3 20h18\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"1.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "up": "<path d=\"M12 16V5M7 10l5-5 5 5M5 20h14\"/>", "print": "<path d=\"M7 9V3h10v6M7 17H4V9h16v8h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1\"/>", "warn": "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "prev": "<path d=\"M6 5v14\"/><path d=\"M19 5 9 12l10 7z\" fill=\"currentColor\"/>", "next": "<path d=\"M18 5v14\"/><path d=\"M5 5l10 7-10 7z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3.6\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M4 16V4h12\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"1.5\"/><path d=\"M9 4V2h6v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5\"/>", "doc": "<path d=\"M5 3h14v18H5z\"/><path d=\"M9 8h6M9 12h6M9 16h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "logout": "<path d=\"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11\"/>"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 /* ===================== PROCESS : formations pas à pas ===================== */
 const PC={blanc:'#f4f4f2',jaune:'#f5d63d',orange:'#f58a3c',rouge:'#d93a35',rose:'#ee8fb6',violet:'#8e5bd1',bleu:'#2f6fd6',vert:'#2f9e5b',marron:'#7a4a2a',gris:'#9a9da3',noir:'#1b1c1f',marine:'#1f2a44',anthra:'#45484f'};
@@ -2447,9 +2493,134 @@ $('#processIn').addEventListener('click',e=>{
   el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
     if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const n=procStep+(dx<0?1:-1);if(n>=0&&n<SC.length){procStep=n;renderProcess()}}},{passive:true})})();
 
+/* ===================== PROMOTIONS ===================== */
+const PROMO_LEVELS=[30,50,70];
+const stLabel=code=>{const s=STATUTS.find(x=>x.v===code);return s&&s.l&&s.l!==code&&!/^Statut \d/.test(s.l)?s.l:''};
+function promoScope(r){const p=r.pub&&PUB[r.pub]?PUB[r.pub].l:'Tout le rayon';return[p,catLong(r),silsLong(r)].filter(Boolean).join(' · ')}
+function promoLevels(){const s=new Set(PROMO_LEVELS);for(const r of state.promos.remises)if(r.pct)s.add(r.pct);return[...s].sort((a,b)=>a-b)}
+function promoSort(a,b){return binSort(a,b)}
+function renderPromos(){
+  const P=state.promos,dis=canEdit(true)?'':'disabled';
+  const lv=promoLevels();
+  const rule=r=>`<div class="prmRule"><span class="dot" style="background:${r.pub&&PUB[r.pub]?PUB[r.pub].c:'#111'}"></span><span class="grow"><b>${esc(promoScope(r))}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</span>
+    <button class="ibtn" data-pact="redit" data-id="${r.id}" ${dis} title="Modifier">${ic('edit')}</button><button class="ibtn" data-pact="rdel" data-id="${r.id}" ${dis} title="Retirer">${ic('trash')}</button></div>`;
+  const tile=a=>`<button class="prmTile" data-pact="aview" data-id="${a.id}"><span class="prmPh">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}</span>`}</span>
+    ${a.pct?`<span class="prmPct">-${a.pct} %</span>`:''}<span class="prmLab"><b>${esc(a.nom||itemLabel(a))}</b><small>${esc(a.nom?[silsShort(a),catShort(a),a.pub&&PUB[a.pub]?PUB[a.pub].l:''].filter(Boolean).join(' '):'')}</small></span></button>`;
+  const sec=(code,def)=>{const L=P.articles.filter(a=>a.type===code).sort(promoSort);const lb=stLabel(code);
+    return`<section class="prmSec"><div class="prmHead"><h2>${esc(code)}${lb?` <small>${esc(lb)}</small>`:''}</h2><span class="prmHint">${def?`généralement -${def} % · `:''}articles uniques avec photo</span><span class="grow"></span>
+      <button class="btn primary" data-pact="aadd" data-type="${code}" ${dis}>+ Article</button></div>
+      ${L.length?`<div class="prmGrid">${L.map(tile).join('')}</div>`:`<p class="empty">Aucun article ${esc(code)}.</p>`}</section>`};
+  $('#promosIn').innerHTML=`<div class="bhead"><h1>Promotions</h1><span class="grow"></span></div>
+    <section class="prmSec"><div class="prmHead"><h2>Remises</h2><span class="prmHint">par genre, et en détail si besoin</span></div>
+      <div class="prmCols">${lv.map(p=>{const R=P.remises.filter(r=>r.pct===p).sort(promoSort);
+        return`<div class="prmCol"><div class="prmPctBig">-${p}<span>%</span></div>${R.length?R.map(rule).join(''):'<p class="empty">Rien pour l\'instant.</p>'}
+          <button class="btn" data-pact="radd" data-pct="${p}" ${dis}>+ Ajouter</button></div>`}).join('')}</div></section>
+    ${sec('BW',state.settings.remiseBW?Math.abs(state.settings.remiseBW):50)}${sec('PSP',0)}`;
+  updateHeader();
+}
+$('#promosIn').addEventListener('click',e=>{const b=e.target.closest('[data-pact]');if(!b||b.disabled)return;const a=b.dataset.pact;
+  if(a==='radd')editPromoRule(null,+b.dataset.pct);else if(a==='redit')editPromoRule(b.dataset.id);else if(a==='rdel')delPromo('remises',b.dataset.id);
+  else if(a==='aadd')editPromoArticle(null,b.dataset.type);else if(a==='aview')viewPromoArticle(b.dataset.id)});
+function promoCommit(label,fn){const before=clone(state.promos),after=clone(before);fn(after);after.updatedAt=new Date().toISOString();after.updatedBy=user||'(inconnu)';
+  return commit(label,'promos',[{id:'promos',before,after}])}
+async function delPromo(list,id){if(!canEdit())return;const x=state.promos[list].find(r=>r.id===id);if(!x)return;
+  const lab=list==='remises'?`-${x.pct} % · ${promoScope(x)}`:(x.nom||itemLabel(x));
+  if(!await confirmDlg('Retirer ?',`<p><b>${esc(lab)}</b> sera retiré des promotions. Vous pourrez annuler.</p>`,'Retirer','danger'))return;
+  promoCommit(`Promotions : retiré ${lab}`,p=>{p[list]=p[list].filter(r=>r.id!==id)})}
+const pctChips=(cur,withNone)=>`<div class="chips">${withNone?`<button type="button" class="chip${!cur?' on':''}" data-f="pct" data-v="">Aucune</button>`:''}${PROMO_LEVELS.map(p=>`<button type="button" class="chip${cur===p?' on':''}" data-f="pct" data-v="${p}">-${p} %</button>`).join('')}</div>
+  <div class="inl" style="margin-top:8px;gap:8px"><span style="font-size:13px;color:var(--muted)">Autre :</span><input type="number" inputmode="numeric" min="1" max="95" id="pmPct" value="${cur&&!PROMO_LEVELS.includes(cur)?cur:''}" style="width:90px" placeholder="%"></div>`;
+async function editPromoRule(id,pct){
+  if(!canEdit())return;const cur=id?clone(state.promos.remises.find(r=>r.id===id)):null;
+  const r=cur||{id:'R-'+uuid().slice(0,8),pct:pct||30,pub:null,cat:null,sils:[],note:''};
+  const ch=(f,opts,v)=>chips(0,f,opts,v,'').replace(/<button /g,'<button type="button" ');
+  const body=()=>`<div class="lbl">Remise</div>${pctChips(r.pct,false)}
+    <div class="lbl">Genre</div>${ch('pub',PUBLICS,r.pub)}<div class="hint" style="font-size:12px;color:var(--muted);margin-top:4px">Aucun genre choisi = tout le rayon</div>
+    <div class="lbl">Détail si besoin · catégorie</div>${ch('cat',CATS,catsOf(r))}
+    <div class="lbl">Détail si besoin · silhouette(s)</div>${ch('sil',SILS,r.sils)}
+    <div class="lbl">Précision (facultatif)</div><input type="text" id="pmNote" maxlength="80" value="${esc(r.note||'')}" placeholder="ex. sauf nouvelle collection">`;
+  const keep=d=>({p:d.querySelector('#pmPct').value,n:d.querySelector('#pmNote').value}),put=(d,k)=>{d.querySelector('#pmPct').value=k.p;d.querySelector('#pmNote').value=k.n};
+  const{value,dlg}=await dialog({title:cur?'Modifier la remise':'Nouvelle remise',body:body(),wide:true,
+    buttons:[{label:'Annuler',value:null},{label:cur?'Enregistrer':'Ajouter',value:'ok',cls:'primary'}],
+    onOpen:d=>{d.querySelector('.dbody').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();const k=keep(d);
+      const f=b.dataset.f,v=b.dataset.v;if(f==='pct'){r.pct=+v;k.p=''}else if(f==='sil')r.sils=r.sils.includes(v)?r.sils.filter(x=>x!==v):sortSils(r.sils.concat(v));else if(f==='cat')r.cat=catToggle(r.cat,v);else r[f]=r[f]===v?null:v;
+      d.querySelector('.dbody').innerHTML=body();put(d,k)})}});
+  if(value!=='ok')return;
+  const o=dlg.querySelector('#pmPct').value.trim();if(o){const n=Math.round(+o);if(!(n>0&&n<100)){toast('Remise invalide');return}r.pct=n}
+  r.note=dlg.querySelector('#pmNote').value.trim();
+  promoCommit(`Promotions : -${r.pct} % · ${promoScope(r)}`,p=>{const i=p.remises.findIndex(x=>x.id===r.id);if(i>=0)p.remises[i]=r;else p.remises.push(r)});
+}
+/* --- Photo détourée : on retire le fond uni autour de l'article (tout se fait sur l'appareil) --- */
+function loadImageFile(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>rej(new Error('Image illisible'));im.src=u})}
+function imgCanvas(im,max){const k=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const c=document.createElement('canvas');
+  c.width=Math.round((im.naturalWidth||im.width)*k);c.height=Math.round((im.naturalHeight||im.height)*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+function cutoutCanvas(src,tol){
+  const W=src.width,H=src.height,ctx=src.getContext('2d'),id=ctx.getImageData(0,0,W,H),d=id.data,N=W*H;
+  // couleur du fond : médiane des pixels du bord
+  const br=[],bg=[],bb=[];const push=i=>{br.push(d[i*4]);bg.push(d[i*4+1]);bb.push(d[i*4+2])};
+  for(let x=0;x<W;x+=2){push(x);push((H-1)*W+x)}for(let y=0;y<H;y+=2){push(y*W);push(y*W+W-1)}
+  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};const R0=med(br),G0=med(bg),B0=med(bb);
+  const dist=(i,r,g,b)=>{const dr=d[i*4]-r,dg=d[i*4+1]-g,db=d[i*4+2]-b;return Math.sqrt(dr*dr*.3+dg*dg*.59+db*db*.11)*1.7};
+  const isBg=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;
+  const seed=i=>{if(!isBg[i]&&dist(i,R0,G0,B0)<tol){isBg[i]=1;q[qt++]=i}};
+  for(let x=0;x<W;x++){seed(x);seed((H-1)*W+x)}for(let y=0;y<H;y++){seed(y*W);seed(y*W+W-1)}
+  while(qh<qt){const i=q[qh++],x=i%W,y=(i/W)|0;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
+    for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1]){if(j<0||isBg[j])continue;
+      const db=dist(j,R0,G0,B0);if(db<tol||(db<tol*1.9&&dist(j,r,g,b)<tol*.32)){isBg[j]=1;q[qt++]=j}}}
+  // on ne garde que l'article (la plus grande zone), sans les petites taches
+  const lab=new Int32Array(N);let n=0;const sizes=[0];
+  for(let s=0;s<N;s++){if(isBg[s]||lab[s])continue;n++;let c=0;qh=qt=0;q[qt++]=s;lab[s]=n;
+    while(qh<qt){const i=q[qh++],x=i%W,y=(i/W)|0;c++;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!isBg[j]&&!lab[j]){lab[j]=n;q[qt++]=j}}
+    sizes.push(c)}
+  if(n===0)return null;const big=Math.max(...sizes);if(big<N*.02)return null;
+  let a=new Float32Array(N);for(let i=0;i<N;i++)a[i]=!isBg[i]&&sizes[lab[i]]>=big*.08?1:0;
+  // bords adoucis
+  for(let pass=0;pass<2;pass++){const b=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,c=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;s+=a[yy*W+xx];c++}b[y*W+x]=s/c}a=b}
+  let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=a[y*W+x];d[(y*W+x)*4+3]=Math.round(v*255);if(v>.5){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  ctx.putImageData(id,0,0);const m=6;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W-1,x1+m);y1=Math.min(H-1,y1+m);
+  const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(src,x0,y0,out.width,out.height,0,0,out.width,out.height);return out}
+async function editPromoArticle(id,type){
+  if(!canEdit())return;const cur=id?clone(state.promos.articles.find(r=>r.id===id)):null;
+  const a=cur||{id:'A-'+uuid().slice(0,8),type,nom:'',pub:null,cat:null,sils:[],pct:type==='BW'?(Math.abs(state.settings.remiseBW||50)):null,note:'',photo:null,addedAt:new Date().toISOString()};
+  let srcImg=null,tol=46,keepBg=false;const ch=(f,opts,v)=>chips(0,f,opts,v,'').replace(/<button /g,'<button type="button" ');
+  const photoBox=()=>`<div class="prmEdPh">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}<small>Pas encore de photo</small></span>`}</div>
+    <div class="prmPhBtns"><label class="btn primary">${ic('cam')} Prendre une photo<input type="file" accept="image/*" capture="environment" hidden data-ph="1"></label>
+      <label class="btn">${ic('folder')} Choisir une photo<input type="file" accept="image/*" hidden data-ph="1"></label>${a.photo?`<button type="button" class="btn" data-f="phdel">${ic('trash')} Retirer</button>`:''}</div>
+    ${srcImg?`<div class="prmTune"><span>Détourage</span><input type="range" min="12" max="110" value="${tol}" id="pmTol"><label class="inl" style="gap:6px"><input type="checkbox" id="pmKeep" ${keepBg?'checked':''}> Garder le fond</label></div>`:''}
+    <p class="hint" style="font-size:12px;color:var(--muted);margin:6px 0 0">Astuce : photographie l'article sur un fond uni (mur, table, sol), bien à plat ou sur cintre.</p>`;
+  const body=()=>`${photoBox()}<div class="lbl">Désignation / référence (facultatif)</div><input type="text" id="pmNom" maxlength="60" value="${esc(a.nom||'')}" placeholder="ex. Tee Club noir">
+    <div class="lbl">Remise</div>${pctChips(a.pct,true)}
+    <div class="lbl">Genre</div>${ch('pub',PUBLICS,a.pub)}<div class="lbl">Catégorie</div>${ch('cat',CATS,catsOf(a))}<div class="lbl">Silhouette(s)</div>${ch('sil',SILS,a.sils)}
+    <div class="lbl">Précision (facultatif)</div><input type="text" id="pmNote" maxlength="80" value="${esc(a.note||'')}" placeholder="ex. taille M seulement, emplacement…">`;
+  const keep=d=>({nom:d.querySelector('#pmNom').value,p:d.querySelector('#pmPct').value,n:d.querySelector('#pmNote').value});
+  const put=(d,k)=>{d.querySelector('#pmNom').value=k.nom;d.querySelector('#pmPct').value=k.p;d.querySelector('#pmNote').value=k.n};
+  const process=()=>{const c=imgCanvas(srcImg,620);if(keepBg){a.photo=c.toDataURL('image/jpeg',.82);return}
+    const o=cutoutCanvas(c,tol);if(!o){a.photo=c.toDataURL('image/jpeg',.82);toast('Fond trop chargé : photo gardée telle quelle');return}a.photo=o.toDataURL('image/png')};
+  const{value,dlg}=await dialog({title:(cur?'Modifier':'Ajouter')+' · '+type,body:body(),wide:true,
+    buttons:[{label:'Annuler',value:null},{label:cur?'Enregistrer':'Ajouter',value:'ok',cls:'primary'}],
+    onOpen:d=>{const box=d.querySelector('.dbody');const rer=()=>{const k=keep(d);box.innerHTML=body();put(d,k)};
+      box.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();const k=keep(d);
+        const f=b.dataset.f,v=b.dataset.v;if(f==='phdel'){a.photo=null;srcImg=null}else if(f==='pct'){a.pct=v?+v:null;k.p=''}else if(f==='sil')a.sils=a.sils.includes(v)?a.sils.filter(x=>x!==v):sortSils(a.sils.concat(v));else if(f==='cat')a.cat=catToggle(a.cat,v);else a[f]=a[f]===v?null:v;
+        box.innerHTML=body();put(d,k)});
+      box.addEventListener('change',async e=>{if(e.target.matches('[data-ph]')&&e.target.files[0]){try{srcImg=await loadImageFile(e.target.files[0]);process();rer()}catch(err){toast(err.message)}}
+        else if(e.target.id==='pmKeep'){keepBg=e.target.checked;process();rer()}
+        else if(e.target.id==='pmTol'){tol=+e.target.value;process();rer()}})}});
+  if(value!=='ok')return;
+  const o=dlg.querySelector('#pmPct').value.trim();if(o){const n=Math.round(+o);if(!(n>0&&n<100)){toast('Remise invalide');return}a.pct=n}
+  a.nom=dlg.querySelector('#pmNom').value.trim();a.note=dlg.querySelector('#pmNote').value.trim();
+  if(!a.photo&&!a.nom&&!a.pub&&!a.cat&&!a.sils.length){toast('Article vide : rien enregistré');return}
+  promoCommit(`${type} : ${cur?'modifié':'ajouté'} ${a.nom||itemLabel(a)}`,p=>{const i=p.articles.findIndex(x=>x.id===a.id);if(i>=0)p.articles[i]=a;else p.articles.push(a)});
+}
+async function viewPromoArticle(id){const a=state.promos.articles.find(r=>r.id===id);if(!a)return;
+  const det=[a.pub&&PUB[a.pub]?PUB[a.pub].l:'',catLong(a),silsLong(a)].filter(Boolean).join(' · ');
+  const r=await dialog({title:a.nom||itemLabel(a),wide:true,body:`<div class="prmBig">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}<small>Pas de photo</small></span>`}${a.pct?`<span class="prmPct big">-${a.pct} %</span>`:''}</div>
+    <div class="prmInfo"><span class="tag">${esc(a.type)}</span>${det?`<b>${esc(det)}</b>`:''}${a.note?`<span>${esc(a.note)}</span>`:''}<small>Ajouté le ${esc(fmtD(a.addedAt))}</small></div>`,
+    buttons:[{label:'Fermer',value:null},...(canEdit(true)?[{label:'Retirer',value:'del',cls:'danger'},{label:'Modifier',value:'edit',cls:'primary'}]:[])]});
+  if(r.value==='edit')editPromoArticle(id);else if(r.value==='del')delPromo('articles',id)}
+
 /* Transition plein écran entre les menus */
 let navDepth=0,wiping=false;
-const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process'};
+const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions'};
 function go(m,fromHash){
   if(m===mode||wiping||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.classList.contains('ready')){setMode(m,fromHash);return}
   wiping=true;const w=$('#wipe');w.querySelector('b').textContent=MODE_LABEL[m]||'';
@@ -2701,7 +2872,7 @@ if(t.dataset.act!=='remise')return;const s=slotById(sel);if(!s)return;const i=+t
 function updateHeader(){
   if(mode==='home'){updateStatus();return}
   if(mode==='stats'||mode==='process'){updateStatus();return}
-  if(mode==='bins'){$('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;updateStatus();return}
+  if(mode==='bins'||mode==='promos'){$('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;updateStatus();return}
   $('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;
   $('#btnSwap').disabled=!sel;$('#btnSwap').classList.toggle('on',!!swapFrom);
   updateStatus();
