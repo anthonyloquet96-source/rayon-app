@@ -857,7 +857,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v3.0</div>
+<div id="appVer">v3.1</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2150,6 +2150,13 @@ function pRack(ox,oy,k,w,o){o=o||{};const op=o.op!=null?o.op:1;
   s+=`<rect x="-26" y="96" width="${w+52}" height="9" rx="4.5" fill="url(#gRail)"/>`;
   return s+'</g>'}
 const RAIL=100; // hauteur de la penderie dans le repère du portant
+/* Portant du magasin (barre simple) : une penderie sur deux montants, socles plats, sans roulettes */
+function pBar(ox,oy,k,w,o){o=o||{};const op=o.op!=null?o.op:1;
+  let s=`<g transform="translate(${ox} ${oy}) scale(${k})" opacity="${op}">`;
+  s+=`<ellipse cx="${w/2}" cy="346" rx="${w*.58}" ry="14" fill="url(#gShadow)"/>`;
+  for(const x of[18,w-18]){s+=`<rect x="${x-5}" y="${RAIL}" width="10" height="242" fill="url(#gMetal)"/><rect x="${x-34}" y="340" width="68" height="7" rx="2" fill="#151515"/><rect x="${x-34}" y="340" width="68" height="2" fill="#fff" opacity=".12"/>`}
+  s+=`<rect x="-14" y="${RAIL-4}" width="${w+28}" height="9" rx="4.5" fill="url(#gRail)"/><rect x="-18" y="${RAIL-6}" width="7" height="13" rx="2" fill="#111"/><rect x="${w+11}" y="${RAIL-6}" width="7" height="13" rx="2" fill="#111"/>`;
+  return s+'</g>'}
 /* Vêtements : tee, hoodie, short, pant, cintre blanc translucide comme en réserve */
 function pGarment(x,y,type,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,op=o.op!=null?o.op:1,rot=o.rot||0;
   const top=type==='tee'||type==='hoodie';
@@ -2188,8 +2195,8 @@ const MERCH_SCENES=[
    const bad=[2,4,6],slot={2:0,6:1,4:2},good=it.map((_,i)=>i).filter(i=>!bad.includes(i));
    let s=pDefs()+pStudio();
    const shift=pseg(t,3.2,5.4);
-   s+=pRack(A.ox,A.oy,A.k,A.w)+pRack(B.ox,B.oy,B.k,B.w,{op:pfade(t,2.6,3.4)});
-   s+=pK(A.ox-10,A.oy-22,'PORTANT · TEE NSW HOMME','#111',{a:'start'});
+   s+=pBar(A.ox,A.oy,A.k,A.w)+pRack(B.ox,B.oy,B.k,B.w,{op:pfade(t,2.6,3.4)});
+   s+=pK(A.ox-10,A.oy+A.k*RAIL-36,'PORTANT · TEE NSW HOMME','#111',{a:'start'});
    s+=pK(B.ox-10,B.oy-18,'BARRE À CÔTÉ','#111',{a:'start',op:pfade(t,2.6,3.4)});
    const focus=pseg(t,1.4,2.2)*(1-pseg(t,5.6,6.4));
    const close=pseg(t,5.8,7.2);
@@ -2212,7 +2219,7 @@ const MERCH_SCENES=[
    const it=[['bleu','M'],['gris','XS'],['noir','L'],['vert','S'],['blanc','XL'],['rouge','M',1],['jaune','XXL'],['violet','S'],['orange','L'],['marine','XS']];
    const ord=it.map((x,i)=>i).sort((a,b)=>SIZES.indexOf(it[a][1])-SIZES.indexOf(it[b][1])||a-b),pos={};ord.forEach((i,j)=>pos[i]=j);
    const lx=i=>50+i*87;
-   let s=pDefs()+pStudio()+pRack(R.ox,R.oy,R.k,R.w);
+   let s=pDefs()+pStudio()+pBar(R.ox,R.oy,R.k,R.w);
    const focus=pseg(t,1,1.6)*(1-pseg(t,4,4.6)),gone=pseg(t,3.4,4.2),sp=pseg(t,4.6,8.6);
    it.forEach((x,i)=>{const X=plerp(lx(i),lx(pos[i]),sp),dir=Math.sign(lx(pos[i])-lx(i));
      const dy=pos[i]!==i?-26*Math.sin(Math.PI*sp):0,fin=pfade(t,.1+i*.06,.7+i*.06);
@@ -2236,7 +2243,7 @@ const MERCH_SCENES=[
   draw(t){
    const R={ox:44,oy:40,k:.68,w:1060};
    const groups=[['S',['noir','jaune','bleu','blanc']],['M',['vert','rouge','blanc','gris','orange']],['L',['rose','noir','jaune','violet']]];
-   let s=pDefs()+pStudio()+pRack(R.ox,R.oy,R.k,R.w);let x=70;const sp=66,gap=60;
+   let s=pDefs()+pStudio()+pBar(R.ox,R.oy,R.k,R.w);let x=70;const sp=66,gap=60;
    groups.forEach(([z,cols],gi)=>{const sorted=cols.slice().sort((a,b)=>RAINBOW.indexOf(a)-RAINBOW.indexOf(b)),x0=x,a=1.4+gi*.4,b=5.2+gi*.4;const p=pseg(t,a,b);
      cols.forEach((c,i)=>{const j=sorted.indexOf(c),X=plerp(x0+i*sp,x0+j*sp,p),dy=i!==j?-24*Math.sin(Math.PI*p):0,fin=pfade(t,.1+(gi*5+i)*.05,.7+(gi*5+i)*.05);
        s+=pGarment(R.ox+R.k*X,R.oy+R.k*(RAIL+dy)-12*(1-fin),'tee',c,{k:R.k,op:fin,rot:pSwing(t,a,b,Math.sign(j-i))})});
@@ -2254,7 +2261,7 @@ const MERCH_SCENES=[
   draw(t){
    const R={ox:40,oy:44,k:.62,w:1150};
    const g=[['XS',['blanc','bleu']],['S',['jaune','rouge','noir']],['M',['blanc','vert','gris']],['L',['orange','violet','noir']],['XL',['bleu','gris']]];
-   let s=pDefs()+pStudio()+pRack(R.ox,R.oy,R.k,R.w);let x=96,n=0;const sp=62,gap=66,starts=[],tot=13;
+   let s=pDefs()+pStudio()+pBar(R.ox,R.oy,R.k,R.w);let x=96,n=0;const sp=62,gap=66,starts=[],tot=13;
    g.forEach(([z,cols])=>{starts.push([x-gap/2-4,z]);cols.forEach(c=>{const a=.8+n*(5.2/tot),ap=pseg(t,a,a+.5);
      s+=pGarment(R.ox+R.k*x,R.oy+R.k*RAIL,'tee',c,{k:R.k,cube:ap>0?z:null,cubeY:-46*(1-ap),cubeOp:ap,rot:ap>0&&ap<1?0:pSwing(t,a+.5,a+.5,1)*.5});x+=sp;n++});x+=gap});
    starts.forEach(([dx,z],i)=>{const p=pfade(t,6.4+i*.4,7+i*.4);if(p<=0)return;const X=R.ox+R.k*dx,Y=R.oy+R.k*(RAIL+4.5),r=21*p;
