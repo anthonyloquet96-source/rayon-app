@@ -664,6 +664,17 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 #btnSave .svDot{display:none;position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#FA5400;border:2px solid #fff}
 #btnSave.pending{border-color:#FA5400;color:#FA5400}
 #btnSave.pending .svDot{display:block;animation:brPulse 1.6s infinite}
+.sec.legend{display:block!important}
+.sec.legend h3{margin-bottom:6px}
+.prioCount{color:#111!important}
+.legend .lgRow{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13.5px}
+.legend .lgRow b{font-size:13px;min-width:22px;text-align:right}
+.lgSw{width:22px;height:16px;border-radius:4px;border:2.5px solid;flex:none;box-sizing:border-box}
+.lgP{position:absolute;top:-7px;right:-9px;font-style:normal;font-size:7px;font-weight:800;background:#111;color:#fff;border-radius:6px;padding:0 3px;line-height:10px}
+.lgDot{width:12px;height:12px;border-radius:50%;background:#2563eb;border:2px solid #fff;box-shadow:0 0 0 1px #2563eb;margin:0 5px;flex:none}
+.prioBox{background:#f4f4f5!important;border-left-color:#111!important}
+.prioTag{background:#111!important;outline:2px dashed #111;outline-offset:2px}
+.mdate.ok.age-warn b{color:#fb923c}.mdate.ok.age-old b{color:#f87171}
 #status[hidden]{display:none!important}
 @media (max-width:1366px){html.touch body:not(.mode-home) #btnUser span,html.touch body:not(.mode-home) #btnUndo .lbl-hide,html.touch body:not(.mode-home) #btnRedo .lbl-hide{display:none}}
 body:not(.mode-home):not(.locked) #appVer{display:none}
@@ -771,7 +782,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.5</div>
+<div id="appVer">v2.6</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -992,8 +1003,10 @@ function drawMerchLayer(root){
     const ring=(o,c,w,op,extra)=>sh.t==='c'?E('circle',Object.assign({cx:sh.cx,cy:sh.cy,r:sh.r+o,fill:'none',stroke:c,'stroke-width':w,opacity:op},extra||{}),hg)
       :E('rect',Object.assign({x:sh.x-o,y:sh.y-o,width:sh.w+o*2,height:sh.h+o*2,rx:sh.rx+o,fill:'none',stroke:c,'stroke-width':w,opacity:op},extra||{}),hg);
     let o=1.5;
-    if(prio&&sc.st!=='done'){ring(o+1,'#fa5400',8,.16);ring(o+1,'#fa5400',3,1,{class:'prioR'});o+=4.5}
-    if(sc.st==='done'){ring(o,'#16a34a',6,.15);ring(o,'#16a34a',2.6,1)}
+    const age=sc.st==='done'?mAge(m):null,AC=age?AGE[age]:null;
+    // Zone teintée selon la fraîcheur du merch (vert / orange / rouge)
+    if(AC){E('rect',{x:s.x+.6,y:s.y+.6,width:s.w-1.2,height:s.h-1.2,rx:4,fill:AC.bg,opacity:age==='old'?.9:.75,style:'mix-blend-mode:multiply','pointer-events':'none'},g);g.appendChild(hg);
+      ring(o,AC.c,age==='old'?8:6,.18);ring(o,AC.c,age==='old'?3.4:2.6,1)}
     else if(sc.st==='part')ring(o,MCOL.part,2.2,1);
     // Point d'ancrage des pastilles : contre le portant
     let ax,ay,bx;
@@ -1002,21 +1015,21 @@ function drawMerchLayer(root){
     else{ax=s.x+s.w/2;ay=s.y+(small?4:6);bx=null}
     const fs=small?5:6.6;
     // Avancement : discret tant que rien n'est fait
-    if(sc.st==='done')pill(ax,ay,'✓','#16a34a','#fff','#fff',fs+1.5);
+    if(sc.st==='done')pill(ax,ay,'✓',AGE[mAge(m)||'fresh'].c,'#fff','#fff',fs+1.5);
     else if(sc.st==='part')pill(ax,ay,`${sc.n}/3`,MCOL.part,'#fff','#fff',fs);
     else pill(ax,ay,'0/3','#fff','#9ca3af','#e5e7eb',fs);
-    // Priorité
-    if(prio&&sc.st!=='done'){const px=bx!=null?bx:ax,py=bx!=null?ay:(s.y+s.h-(small?4:7));
-      E('circle',{cx:px,cy:py,r:small?4.8:7,fill:sc.st==='done'?'#fff':'#fa5400',stroke:sc.st==='done'?'#fa5400':'#fff','stroke-width':1.5},g);
-      T(g,px,py+.3,'!',{'font-size':small?6.5:9.5,'font-weight':900,fill:sc.st==='done'?'#fa5400':'#fff'})}
+    // Priorité : cadre noir en pointillés autour de la cellule + étiquette PRIO
+    if(prio&&sc.st!=='done'){
+      E('rect',{x:s.x-1.6,y:s.y-1.6,width:s.w+3.2,height:s.h+3.2,rx:5,fill:'none',stroke:PRIO_C,'stroke-width':2.4,'stroke-dasharray':'5 3',class:'prioR','pointer-events':'none'},g);
+      const tx=s.x+s.w-(small?8:13),ty=s.y-1.6;pill(tx,ty,small?'P':'PRIO',PRIO_C,'#fff','#fff',small?4.6:5.6)}
     // Ronds de taille
     if(sc.rond&&!vert){const rx=ax+(small?11:15);E('circle',{cx:rx,cy:ay,r:small?3.8:5.5,fill:'#2563eb',stroke:'#fff','stroke-width':1.3},g);
       E('circle',{cx:rx,cy:ay,r:small?1.6:2.4,fill:'none',stroke:'#fff','stroke-width':1.1},g)}
     // Date du merch
     const dt=sc.st==='done'?m.doneAt:null;
-    if(dt&&!vert){const txt=fmtD(dt),old=daysAgo(dt)>0,f2=small?5:6.2;
+    if(dt&&!vert){const txt=fmtD(dt),old=true,f2=small?5:6.2,ac=AGE[mAge(m)].c;
       const dx=sh.t==='c'?s.x+sh.cx+sh.r*.62:s.x+sh.x+sh.w-14,dy=sh.t==='c'?s.y+sh.cy+sh.r*.78:s.y+sh.y+sh.h;
-      pill(dx,dy,txt,old?'#fff':'#16a34a',old?'#16a34a':'#fff',old?'#16a34a':'#fff',f2)}
+      pill(dx,dy,txt,ac,'#fff','#fff',f2)}
   }
 }
 function fitText(g,x,y,str,maxW,font,attrs){
@@ -1322,7 +1335,14 @@ const MCHECKS=[{k:'tri',l:'Trié taille / couleur',d:'Les produits sont rangés 
   {k:'cube',l:'Size cube en place',d:'Le size cube est posé'},
   {k:'sig',l:'Signalétique OK',d:'La signalétique est présente et à jour'}];
 const MBONUS={k:'rond',l:'Ronds de taille mis',d:'Bonus : ne compte pas dans la complétion'};
-const MCOL={done:'#16a34a',part:'#f59e0b',todo:'#94a3b8'};
+const MCOL={done:'#16a34a',part:'#6366f1',todo:'#94a3b8'};
+// Fraîcheur du merch : vert < 2 jours, orange 2–3 jours, rouge à partir de 4 jours.
+const AGE={fresh:{c:'#16a34a',bg:'#dcfce7',l:'Merché il y a moins de 2 jours'},warn:{c:'#f97316',bg:'#ffedd5',l:'Merché il y a 2 ou 3 jours'},old:{c:'#dc2626',bg:'#fee2e2',l:'Merché il y a 4 jours ou plus'}};
+function mAge(m){const d=m&&m.doneAt?daysAgo(m.doneAt):null;return d==null?null:d>=4?'old':d>=2?'warn':'fresh'}
+const PRIO_C='#111';
+// Libellé d'un portant pour la liste des priorités : « Manches longues NSW Homme »
+function rackName(c){if(!c)return'';const one=a=>a?[silsLong(a),catShort(a)&&catsOf(a).map(x=>(CAT[x]||{s:x}).s).join('/'),a.pub&&PUB[a.pub]&&PUB[a.pub].l].filter(Boolean).join(' '):'';
+  const t=[one(c.a[0]),c.equip==='double'?one(c.a[1]):''].filter(Boolean).join(' | ');return t||(c.equip&&EQ[c.equip]?EQ[c.equip].l:'Support mural')}
 const merchEligible=s=>{const c=state.content[s.id];return s.kind==='wall'?!isEmptyA(c.a[0]):!!c.equip};
 const pidOf=sid=>(state.content[sid]||{}).pid;
 const mGet=sid=>state.merchP[pidOf(sid)]||null;
@@ -2115,6 +2135,18 @@ function assignForm(i,a,title,dis){
     ${a.st==='BW'?`<div class="lbl">Remise ${esc(statLabel('BW'))}</div><div class="remise"><input type="number" inputmode="numeric" min="0" max="100" step="5" data-act="remise" data-i="${i}" value="${a.remise!=null?Math.abs(a.remise):''}" placeholder="ex. 50" ${dis}><span>%</span></div>`:''}
   </div>`;
 }
+function merchLegend(el){const cnt={fresh:0,warn:0,old:0,part:0,todo:0};
+  for(const s of el){const m=mGet(s.id),sc=mScore(m);if(sc.st==='done')cnt[mAge(m)||'fresh']++;else cnt[sc.st]++}
+  const sw=(c,bg,dash)=>`<span class="lgSw" style="border-color:${c};background:${bg||'transparent'}${dash?';border-style:dashed':''}"></span>`;
+  const li=(swatch,t,n)=>`<div class="lgRow">${swatch}<span class="grow">${t}</span>${n!=null?`<b>${n}</b>`:''}</div>`;
+  return`<div class="sec legend"><h3>Légende</h3>
+    ${li(sw(AGE.fresh.c,AGE.fresh.bg),'Merché · moins de 2 jours',cnt.fresh)}
+    ${li(sw(AGE.warn.c,AGE.warn.bg),'Merché · 2 à 3 jours',cnt.warn)}
+    ${li(sw(AGE.old.c,AGE.old.bg),'Merché · 4 jours et plus (à refaire)',cnt.old)}
+    ${li(sw(MCOL.part),'En cours (1 ou 2 points sur 3)',cnt.part)}
+    ${li(sw('#cbd5e1'),'Pas encore merché',cnt.todo)}
+    ${li(`<span class="lgSw" style="border:2px dashed ${PRIO_C};position:relative"><i class="lgP">PRIO</i></span>`,'Priorité fixée par un manager')}
+    ${li('<span class="lgDot"></span>','Ronds de taille posés')}</div>`}
 function merchPanel(grab){
   const dis=canEdit(true)?'':'disabled';
   const s=sel&&slotById(sel);
@@ -2127,24 +2159,25 @@ function merchPanel(grab){
       <div class="mprog"><span style="width:${m.pct}%;background:#16a34a"></span></div>
       ${pend.length?'':'<p style="font-weight:600;color:#166534">Tout le rayon est terminé ✓</p>'}
       ${ps.length?`<div class="prioBox"><div class="inl"><h3>À faire en priorité</h3><b class="prioCount">${pdone}/${ps.length}</b></div>
-        ${ptodo.length?`<div class="mlist">${ptodo.map(o=>`<button class="mrow" data-act="goto" data-id="${o.id}"><span class="dot" style="background:#fa5400"></span>
-          <span class="grow"><b>${esc(o.zone)} · ${esc(o.name)}</b><small>${esc(oneLineC(state.content[o.id]))}</small></span><span class="pct">${mScore(mGet(o.id)).n}/3</span></button>`).join('')}</div>`
+        ${ptodo.length?`<div class="mlist">${ptodo.map(o=>`<button class="mrow" data-act="goto" data-id="${o.id}"><span class="dot" style="background:${PRIO_C}"></span>
+          <span class="grow"><b>${esc(rackName(state.content[o.id]))}</b></span><span class="pct">${mScore(mGet(o.id)).n}/3</span></button>`).join('')}</div>`
           :'<p style="font-weight:600;color:#166534;margin:6px 0 0">Toutes les priorités sont faites ✓</p>'}</div>`:''}
       ${adm?`<div class="sec"><div class="inl"><h3>Priorités (admin)</h3></div>
         <div class="actions" style="margin-top:6px"><button class="btn${prioEdit?' on':''}" data-act="prioedit" ${dis}>${prioEdit?'✓ Terminer':'🎯 Choisir les priorités'}</button></div>
         ${prioEdit?`<div class="lbl" style="margin-top:12px">Zones entières</div><div class="chips">${zonesList().map(z=>{const el=state.layout.slots.filter(sl=>sl.zone===z&&merchEligible(sl));const on=el.length&&el.every(sl=>isPrio(sl.id));
             return`<button class="chip${on?' on prioOn':''}" data-act="priozone" data-z="${esc(z)}" ${el.length?'':'disabled'}>${esc(z)}</button>`}).join('')}</div>
           ${ps.length?`<div class="actions"><button class="btn danger" data-act="prioclear">Effacer toutes les priorités</button></div>`:''}`:''}</div>`:''}
+      ${merchLegend(m.el)}
       <div class="actions"><button class="btn danger" data-act="mreset" ${dis}>Nouveau merch</button></div>`;
     return;
   }
-  const c=state.content[s.id],m=mGet(s.id),sc=mScore(m);const prioTag=isPrio(s.id)&&sc.st!=='done'?'<div class="prioTag">! À faire en priorité</div>':'';
+  const c=state.content[s.id],m=mGet(s.id),sc=mScore(m);const prioTag=isPrio(s.id)&&sc.st!=='done'?'<div class="prioTag">PRIO · À faire en priorité</div>':'';
   const row=(x,bonus)=>{const on=m&&m[x.k],lg=on&&m.log&&m.log[x.k];
     return`<button class="check${bonus?' bonus':''}${on?' on':''}" data-act="mchk" data-k="${x.k}" ${dis}><span class="box">${on?'✓':''}</span><span>${esc(x.l)}${lg?`<small>${esc(fmtD(lg.at))} ${esc(fmtT(Date.parse(lg.at)))} · ${esc(lg.by)}</small>`:''}</span></button>`};
   const da=m&&m.doneAt;
   panel.innerHTML=`${grab}${phead(s)}${prioTag}
     ${recapHTML(s,c)}
-    ${da?`<div class="mdate ok"><b>Merch fait le ${esc(fmtDL(da))}</b><span>${esc(agoTxt(daysAgo(da)))} · ${esc(m.doneBy||'?')}</span></div>`:''}
+    ${da?`<div class="mdate ok age-${mAge(m)}"><b>Merch fait le ${esc(fmtDL(da))}</b><span>${esc(agoTxt(daysAgo(da)))} · ${esc(m.doneBy||'?')}</span></div>`:''}
     <div class="sec"><h3>${sc.pct} %</h3>
       <div class="mprog"><span style="width:${sc.pct}%;background:${MCOL[sc.st]}"></span></div>
       <div class="checks">${MCHECKS.map(x=>row(x)).join('')}</div>
