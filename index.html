@@ -708,7 +708,7 @@ body.mode-process #btnSwap,body.mode-process #btnUndo,body.mode-process #btnRedo
 .prKick{font-size:13px;font-weight:800;color:#FA5400;text-transform:uppercase;letter-spacing:.06em}
 .prTitle{font-family:var(--disp);text-transform:uppercase;font-size:34px;line-height:1.05;margin:6px 0 16px}
 .prBody{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
-.prArt{background:#fff;border-radius:6px;position:relative;overflow:hidden}
+.prArt{background:#ececec;border-radius:4px;position:relative;overflow:hidden}
 .prArt svg{display:block;width:100%;height:auto}
 .prReplay{position:absolute;right:10px;bottom:10px;border:0;border-radius:999px;background:rgba(17,17,17,.75);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer}
 .prText{background:#fff;border-radius:6px;padding:18px 20px;font-size:17px;line-height:1.5}
@@ -729,7 +729,7 @@ body.mode-process #btnSwap,body.mode-process #btnUndo,body.mode-process #btnRedo
 .prVTop{display:flex;align-items:center;gap:14px;font-size:15px}.prVTop span{color:#aaa;margin-left:auto;font-weight:600;text-align:right}
 .prVClose{width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#1a1a1a;color:#fff;font-size:18px;cursor:pointer}
 .prVStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 0}
-.prVStage svg{width:100%;height:100%;max-height:100%;background:#fff;border-radius:10px}
+.prVStage svg{width:100%;height:100%;max-height:100%;background:#0b0b0b;border-radius:4px}
 .prVCap{text-align:center;font-size:22px;font-weight:800;min-height:62px;display:flex;align-items:center;justify-content:center;padding:0 10px}
 .prVCap.in{animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both}
 .prVBar{display:flex;gap:4px;margin:8px 0 12px}
@@ -857,7 +857,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.9</div>
+<div id="appVer">v3.0</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2114,166 +2114,233 @@ function updateHome(){
 const ICONS={"save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21v-7h8v7\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "folder": "<path d=\"M3 6h6l2 2h10v11H3z\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "action": "<path d=\"M12 4v12M7 9l5-5 5 5M5 20h14\"/>", "bins": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1\"/><path d=\"M3 9h18M3 14h18\"/>", "play": "<path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/>", "stats": "<path d=\"M5 20V11M11 20V5M17 20v-6M3 20h18\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"1.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "up": "<path d=\"M12 16V5M7 10l5-5 5 5M5 20h14\"/>", "print": "<path d=\"M7 9V3h10v6M7 17H4V9h16v8h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1\"/>", "warn": "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "prev": "<path d=\"M6 5v14\"/><path d=\"M19 5 9 12l10 7z\" fill=\"currentColor\"/>", "next": "<path d=\"M18 5v14\"/><path d=\"M5 5l10 7-10 7z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3.6\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M4 16V4h12\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"1.5\"/><path d=\"M9 4V2h6v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5\"/>", "doc": "<path d=\"M5 3h14v18H5z\"/><path d=\"M9 8h6M9 12h6M9 16h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "logout": "<path d=\"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11\"/>"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 /* ===================== PROCESS : formations pas à pas ===================== */
-const PC={blanc:'#f8fafc',jaune:'#facc15',orange:'#fb923c',rouge:'#ef4444',rose:'#f472b6',violet:'#a855f7',bleu:'#3b82f6',vert:'#22c55e',marron:'#92400e',gris:'#9ca3af',noir:'#111827'};
+const PC={blanc:'#f4f4f2',jaune:'#f5d63d',orange:'#f58a3c',rouge:'#d93a35',rose:'#ee8fb6',violet:'#8e5bd1',bleu:'#2f6fd6',vert:'#2f9e5b',marron:'#7a4a2a',gris:'#9a9da3',noir:'#1b1c1f',marine:'#1f2a44',anthra:'#45484f'};
 const RAINBOW=['blanc','jaune','orange','rouge','rose','violet','bleu','vert','marron','gris','noir'];
 const SIZES=['XS','S','M','L','XL','XXL'];
 const pcl=(x,a,b)=>Math.max(a,Math.min(b,x)),plerp=(a,b,p)=>a+(b-a)*p;
 const pease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const pout=p=>1-Math.pow(1-p,3);
 const pseg=(t,a,b)=>pease(pcl((t-a)/(b-a),0,1));
-const ptxt=(x,y,s,o)=>{o=o||{};return`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||'#111'}"${o.op!=null?` opacity="${o.op}"`:''}${o.ls?` letter-spacing="${o.ls}"`:''} font-family="Inter,system-ui,sans-serif">${s}</text>`};
-const ppill=(x,y,s,bg,fg,fs,op)=>{fs=fs||12;const w=Math.max(fs*2,s.length*fs*.62+14),h=fs+10;
-  return`<g${op!=null?` opacity="${op}"`:''}><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${bg}"/>${ptxt(x,y+fs*.36,s,{fs,c:fg||'#fff',fw:800})}</g>`};
-/* Un vêtement sur cintre, crochet sur la barre (y = hauteur de la barre) */
-function pGarment(x,y,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,st=col==='blanc'?'#cbd5e1':'rgba(0,0,0,.18)';
-  let body=o.pant?`<path d="M-16 16 h32 l5 68 h-15 l-6 -46 l-6 46 h-15 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/>`
-    :`<path d="M-14 16 L-27 26 L-20 37 L-15 33 L-15 86 L15 86 L15 33 L20 37 L27 26 L14 16 Q0 24 -14 16 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/>`;
-  let s=`<g transform="translate(${x} ${y}) scale(${k})"${o.op!=null?` opacity="${o.op}"`:''}>`;
-  s+=`<path d="M0 10 V2 a5 5 0 1 0 -5 -5" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/><path d="M-23 19 L0 9 L23 19" fill="none" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/>`;
-  s+=body;
-  if(o.size){const dark=['jaune','blanc','orange','rose','gris'].includes(col)?'#111':'#fff';s+=`<rect x="-13" y="${o.pant?30:50}" width="26" height="17" rx="4" fill="#fff" opacity=".92"/>`+ptxt(0,(o.pant?30:50)+13,o.size,{fs:11,fw:800,c:'#111'})}
-  if(o.badge)s+=ppill(0,o.pant?70:74,o.badge,'#111','#fff',10);
-  if(o.cube){s+=`<g transform="translate(0 ${-24+(o.cubeY||0)})"${o.cubeOp!=null?` opacity="${o.cubeOp}"`:''}><rect x="-11" y="-9" width="22" height="16" rx="3" fill="${o.cubeBad?'#dc2626':'#111'}"/>${ptxt(0,3,o.cube,{fs:10,fw:800,c:'#fff'})}</g>`}
-  if(o.hl)s+=`<rect x="-30" y="-12" width="60" height="104" rx="10" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 4" opacity="${o.hl}"/>`;
-  if(o.ok)s+=`<rect x="-30" y="-12" width="60" height="104" rx="10" fill="none" stroke="#16a34a" stroke-width="3" opacity="${o.ok}"/>`;
+const pfade=(t,a,b)=>pout(pcl((t-a)/(b-a),0,1));
+/* Typo : capitales condensées, comme une campagne */
+const ptxt=(x,y,s,o)=>{o=o||{};return`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||'#111'}"${o.op!=null?` opacity="${o.op}"`:''} letter-spacing="${o.ls!=null?o.ls:(o.d?'.02em':'.08em')}" style="font-family:${o.d?'var(--disp)':'Inter,system-ui,sans-serif'}">${s}</text>`};
+const pD=(x,y,s,fs,c,o)=>ptxt(x,y,s,Object.assign({fs,c,d:true,fw:700},o||{}));
+const pK=(x,y,s,c,o)=>ptxt(x,y,s,Object.assign({fs:11,c:c||'#6b6b6b',fw:700,ls:'.16em'},o||{}));
+const pDefs=()=>`<defs>
+<linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".20"/></linearGradient>
+<linearGradient id="gSide" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<linearGradient id="gStudio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f6f6"/><stop offset=".66" stop-color="#ececec"/><stop offset=".66" stop-color="#e2e2e2"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient>
+<radialGradient id="gShadow"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="gMetal" x1="0" x2="1"><stop offset="0" stop-color="#2b2b2b"/><stop offset=".5" stop-color="#0f0f0f"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient>
+<linearGradient id="gRail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a5a"/><stop offset=".45" stop-color="#151515"/><stop offset="1" stop-color="#000"/></linearGradient>
+</defs>`;
+const pStudio=()=>`<rect width="800" height="450" fill="url(#gStudio)"/>`;
+/* Portant roulant (comme en réserve) : 2 montants, barre haute, barre de penderie plus basse, pieds en biais à roulettes */
+function pRack(ox,oy,k,w,o){o=o||{};const op=o.op!=null?o.op:1;
+  let s=`<g transform="translate(${ox} ${oy}) scale(${k})" opacity="${op}">`;
+  s+=`<ellipse cx="${w/2}" cy="352" rx="${w*.62}" ry="16" fill="url(#gShadow)"/>`;
+  // pieds + barre basse arrière
+  s+=`<line x1="40" y1="318" x2="${w+40}" y2="318" stroke="#1a1a1a" stroke-width="7"/>`;
+  for(const x of[0,w]){s+=`<line x1="${x-42}" y1="350" x2="${x+40}" y2="318" stroke="url(#gMetal)" stroke-width="11" stroke-linecap="square"/>`;
+    s+=`<circle cx="${x+40}" cy="327" r="6" fill="#3a3a3a"/><circle cx="${x-42}" cy="361" r="9" fill="#4a4a4a" stroke="#222" stroke-width="2.5"/><circle cx="${x-42}" cy="361" r="3" fill="#888"/>`}
+  // montants + barre haute
+  s+=`<rect x="-6" y="-8" width="12" height="350" fill="url(#gMetal)"/><rect x="${w-6}" y="-8" width="12" height="335" fill="url(#gMetal)"/>`;
+  s+=`<rect x="-6" y="-8" width="${w+12}" height="11" rx="2" fill="url(#gRail)"/>`;
+  // barre de penderie (dépasse des montants)
+  s+=`<rect x="-26" y="96" width="${w+52}" height="9" rx="4.5" fill="url(#gRail)"/>`;
   return s+'</g>'}
-const pRail=(x1,x2,y,lab)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#334155" stroke-width="5" stroke-linecap="round"/><line x1="${x1}" y1="${y}" x2="${x1}" y2="${y+130}" stroke="#94a3b8" stroke-width="3"/><line x1="${x2}" y1="${y}" x2="${x2}" y2="${y+130}" stroke="#94a3b8" stroke-width="3"/>${lab?ptxt(x1,y-14,lab,{a:'start',fs:12,c:'#64748b',fw:700,ls:'.06em'}):''}`;
-const pCross=(x,y,r,op)=>`<g opacity="${op}"><circle cx="${x}" cy="${y}" r="${r}" fill="#dc2626"/><path d="M${x-r*.4} ${y-r*.4} L${x+r*.4} ${y+r*.4} M${x+r*.4} ${y-r*.4} L${x-r*.4} ${y+r*.4}" stroke="#fff" stroke-width="${r*.22}" stroke-linecap="round"/></g>`;
-const pCheck=(x,y,r,op)=>`<g opacity="${op}"><circle cx="${x}" cy="${y}" r="${r}" fill="#16a34a"/><path d="M${x-r*.45} ${y} L${x-r*.1} ${y+r*.35} L${x+r*.48} ${y-r*.35}" fill="none" stroke="#fff" stroke-width="${r*.24}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-/* Déplacement d'une liste : de l'ordre de départ à l'ordre final, avec un petit saut */
-function pMove(n,from,to,t,a,b,lift){const p=pseg(t,a,b);return i=>{const x0=from(i),x1=to(i);const moving=Math.abs(x1-x0)>1;return{x:plerp(x0,x1,p),dy:moving?-(lift||26)*Math.sin(Math.PI*p):0}}}
+const RAIL=100; // hauteur de la penderie dans le repère du portant
+/* Vêtements : tee, hoodie, short, pant, cintre blanc translucide comme en réserve */
+function pGarment(x,y,type,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,op=o.op!=null?o.op:1,rot=o.rot||0;
+  const top=type==='tee'||type==='hoodie';
+  let s=`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})" opacity="${op}">`;
+  s+=`<path d="M0 6 V-2 a6 6 0 1 0 -6 -6" fill="none" stroke="#9a9a9a" stroke-width="2.4" stroke-linecap="round"/>`;
+  let body;
+  if(type==='tee')body='M-14 13 Q0 24 14 13 L33 19 Q40 34 44 50 L31 55 L28 43 L28 128 Q0 133 -28 128 L-28 43 L-31 55 L-44 50 Q-40 34 -33 19 Z';
+  else if(type==='hoodie')body='M-15 13 Q0 24 15 13 L34 20 Q43 66 44 118 L32 120 L29 52 L29 136 Q0 141 -29 136 L-29 52 L-32 120 L-44 118 Q-43 66 -34 20 Z';
+  else if(type==='short')body='M-30 16 H30 L35 82 H6 L0 58 L-6 82 H-35 Z';
+  else body='M-28 16 H28 L31 150 H8 L0 66 L-8 150 H-31 Z';
+  if(type==='hoodie')s+=`<path d="M-17 14 Q-21 -1 0 -3 Q21 -1 17 14 Q0 24 -17 14 Z" fill="${c}"/><path d="M-17 14 Q-21 -1 0 -3 Q21 -1 17 14 Q0 24 -17 14 Z" fill="#000" opacity=".22"/>`;
+  s+=`<path d="${body}" fill="${c}"/><path d="${body}" fill="url(#gSh)"/><path d="${body}" fill="url(#gSide)"/>`;
+  if(col==='blanc')s+=`<path d="${body}" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="1"/>`;
+  if(top){s+=`<path d="M-14 13 Q0 24 14 13 Q0 17 -14 13 Z" fill="#000" opacity=".28"/><path d="M-11 66 q4 30 -2 58 M13 78 q-3 22 3 46" fill="none" stroke="#000" stroke-opacity=".07" stroke-width="2.5"/>`}
+  if(type==='hoodie')s+=`<path d="M-19 98 H19 L23 122 H-23 Z" fill="#000" opacity=".12"/><path d="M-5 20 v20 M5 20 v20" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>`;
+  if(type==='short'||type==='pant')s+=`<rect x="-30" y="16" width="60" height="9" fill="#000" opacity=".22"/>`;
+  if(type==='pant')s+=`<rect x="-31" y="140" width="23" height="10" fill="#000" opacity=".2"/><rect x="8" y="140" width="23" height="10" fill="#000" opacity=".2"/>`;
+  // cintre
+  if(top)s+=`<path d="M-33 21 Q-17 9 0 5 Q17 9 33 21" fill="none" stroke="#c8c8c8" stroke-width="5" stroke-linecap="round"/><path d="M-33 21 Q-17 9 0 5 Q17 9 33 21" fill="none" stroke="#fbfbfb" stroke-width="3" stroke-linecap="round"/>`;
+  else s+=`<path d="M0 5 V12" stroke="#c8c8c8" stroke-width="3"/><rect x="-34" y="11" width="68" height="6" rx="3" fill="#f4f4f4" stroke="#c8c8c8" stroke-width="1.2"/>`;
+  if(o.cube){const cy=-1+(o.cubeY||0);s+=`<g opacity="${o.cubeOp!=null?o.cubeOp:1}"><rect x="-11" y="${cy}" width="22" height="17" rx="2.5" fill="${o.cubeBad?'#FA5400':'#111'}"/>${ptxt(0,cy+12.5,o.cube,{fs:10,fw:800,c:'#fff',ls:0})}</g>`}
+  if(o.size)s+=pD(0,(type==='short'?104:type==='pant'?172:type==='hoodie'?160:152),o.size,o.sizeFs||17,'#111',{op:o.sizeOp!=null?o.sizeOp:1});
+  return s+'</g>'}
+/* Déplacement le long de la barre, avec un léger balancement du cintre */
+function pSwing(t,a,b,dir){if(t<a)return 0;if(t<=b){const p=(t-a)/(b-a);return -dir*7*Math.sin(Math.PI*p)}const d=t-b;return dir*3.5*Math.exp(-d*3.2)*Math.sin(d*11)}
+const pUnder=(x1,x2,y,op)=>`<rect x="${x1}" y="${y}" width="${Math.max(0,x2-x1)}" height="3" fill="#FA5400" opacity="${op}"/>`;
 
 const MERCH_SCENES=[
- {part:'Un portant',title:'Retirer ce qui n\'a rien à faire là',dur:10,
-  text:`<p>Prends le portant et <b>retire tous les articles qui n'ont rien à faire dessus</b> : autre genre, autre catégorie, autre silhouette.</p>`,
+ {part:'Un portant',title:'Retirer ce qui n\'a rien à faire là',card:'Retire les intrus',dur:10,
+  text:`<p>Prends le portant et <b>retire tous les articles qui n'ont rien à faire dessus</b> : autre silhouette, autre catégorie, autre genre.</p>`,
   tip:{k:'Astuce',t:'Trie-les déjà <b>par genre et par taille</b> sur une barre à côté : ils seront beaucoup plus rapides à remettre à leur place.'},
-  caps:[[0,'Étape 1 · Retire les articles qui n\'ont rien à faire sur le portant'],[6,'Astuce : trie-les déjà par genre et par taille sur une barre à côté']],
+  caps:[[0,'Un portant de tee NSW Homme : retire tout ce qui n\'est pas un tee NSW Homme'],[3.2,'Les intrus partent sur une barre à côté'],[6.6,'Astuce : trie-les déjà par genre et par taille']],
   draw(t){
-   const items=[['bleu','S'],['gris','M'],['rose','M','F',0],['noir','L'],['vert','XS','',1],['blanc','S'],['jaune','L','K',0],['rouge','XL'],['marron','M']];
-   const bad=[2,4,6],good=items.map((_,i)=>i).filter(i=>!bad.includes(i));
-   let s=pRail(70,730,70,'PORTANT · TEE NSW HOMME')+pRail(250,560,300,'BARRE À CÔTÉ');
-   const fin=pseg(t,0,.8),hl=pseg(t,1.2,2)*(1-pseg(t,3,3.4));
-   const outP=pseg(t,3.2,5.4),close=pseg(t,5.6,7);
-   good.forEach((i,j)=>{const x0=110+i*72,x1=400-(good.length-1)*36+j*72;s+=pGarment(plerp(x0,x1,close),70,items[i][0],{size:items[i][1],op:fin,ok:pseg(t,7,7.6)*(1-pseg(t,9,9.6))})});
-   // les intrus, triés par genre puis taille sur la barre du bas
-   const dest={4:315,2:405,6:495};
-   bad.forEach(i=>{const it=items[i],x0=110+i*72,x1=dest[i],x=plerp(x0,x1,outP),y=plerp(70,300,outP)-60*Math.sin(Math.PI*outP);
-     s+=pGarment(x,y,it[0],{size:it[1],pant:it[3]===1,badge:it[2]||(it[3]===1?'PANT':''),op:fin,hl:hl});
-     s+=pCross(x+26,y+2,11,hl)});
-   s+=ppill(405,428,'Triés : genre, puis taille',  '#111','#fff',12,pseg(t,7.2,7.8));
+   const A={ox:52,oy:58,k:.7,w:620},B={ox:560,oy:160,k:.45,w:380};
+   const it=[['tee','noir','L'],['tee','blanc','M'],['hoodie','gris','M','HOODIE · HOMME'],['tee','bleu','S'],['short','noir','S','SHORT · FEMME'],['tee','rouge','M'],['pant','marine','L','PANT · HOMME'],['tee','vert','XL'],['tee','gris','S']];
+   const bad=[2,4,6],slot={2:0,6:1,4:2},good=it.map((_,i)=>i).filter(i=>!bad.includes(i));
+   let s=pDefs()+pStudio();
+   const shift=pseg(t,3.2,5.4);
+   s+=pRack(A.ox,A.oy,A.k,A.w)+pRack(B.ox,B.oy,B.k,B.w,{op:pfade(t,2.6,3.4)});
+   s+=pK(A.ox-10,A.oy-22,'PORTANT · TEE NSW HOMME','#111',{a:'start'});
+   s+=pK(B.ox-10,B.oy-18,'BARRE À CÔTÉ','#111',{a:'start',op:pfade(t,2.6,3.4)});
+   const focus=pseg(t,1.4,2.2)*(1-pseg(t,5.6,6.4));
+   const close=pseg(t,5.8,7.2);
+   good.forEach((i,j)=>{const x0=60+i*62,x1=310-(good.length-1)*31+j*62,lx=plerp(x0,x1,close);
+     const fin=pfade(t,.1+i*.08,.7+i*.08);
+     s+=pGarment(A.ox+A.k*lx,A.oy+A.k*RAIL-12*(1-fin),it[i][0],it[i][1],{k:A.k,size:it[i][2],op:fin*(1-.75*focus),rot:pSwing(t,5.8,7.2,Math.sign(x1-x0))})});
+   bad.forEach(i=>{const x0=A.ox+A.k*(60+i*62),y0=A.oy+A.k*RAIL,x1=B.ox+B.k*(70+slot[i]*120),y1=B.oy+B.k*RAIL;
+     const p=shift,x=plerp(x0,x1,p),y=plerp(y0,y1,p)-70*Math.sin(Math.PI*p),k=plerp(A.k,B.k,p),fin=pfade(t,.1+i*.08,.7+i*.08);
+     s+=pGarment(x,y-12*(1-fin),it[i][0],it[i][1],{k,size:p<.5?it[i][2]:'',op:fin,rot:pSwing(t,3.2,5.4,1)});
+     s+=pK(x0,y0-30,it[i][3].split(' · ')[0],'#FA5400',{op:focus*(1-p*3)});
+     s+=pUnder(x0-20,x0+20,y0+A.k*(it[i][0]==='pant'?180:it[i][0]==='short'?112:166),focus*(1-p*3));
+     const lab=pfade(t,6.6+slot[i]*.2,7.2+slot[i]*.2);s+=pK(x1,y1+B.k*(it[i][0]==='pant'?178:it[i][0]==='short'?112:166),it[i][3].split(' · ')[1]+' · '+it[i][2],'#111',{op:lab,fs:10})});
    return s}},
- {part:'Un portant',title:'Trier par taille, du XS au XXL',dur:11,
+ {part:'Un portant',title:'Trier par taille, du XS au XXL',card:'Trie par taille',dur:11,
   text:`<p>Range tout le portant <b>de la plus petite à la plus grande taille</b> : XS, S, M, L, XL, XXL.</p>`,
   warn:{k:'Attention',t:'Regarde bien <b>l\'étiquette du vêtement</b>, pas juste le size cube. Si le size cube n\'est pas le bon, <b>retire-le directement</b>.'},
-  caps:[[0,'Étape 2 · Trie le portant par taille, du XS au XXL'],[1.2,'Lis l\'étiquette, pas le size cube : ici le cube dit L mais le vêtement est un M'],[3.6,'Size cube faux : on le retire tout de suite'],[4.6,'On range du plus petit au plus grand']],
+  caps:[[0,'Trie le portant par taille, du XS au XXL'],[1,'Lis l\'étiquette, pas le size cube : ici le cube dit L, le vêtement est un M'],[3.4,'Size cube faux : retire-le tout de suite'],[4.6,'Puis range du plus petit au plus grand']],
   draw(t){
-   const it=[['bleu','M'],['gris','XS'],['noir','L'],['vert','S'],['blanc','XL'],['rouge','M',1],['jaune','XXL'],['violet','S'],['orange','L'],['rose','XS']];
+   const R={ox:70,oy:52,k:.72,w:880};
+   const it=[['bleu','M'],['gris','XS'],['noir','L'],['vert','S'],['blanc','XL'],['rouge','M',1],['jaune','XXL'],['violet','S'],['orange','L'],['marine','XS']];
    const ord=it.map((x,i)=>i).sort((a,b)=>SIZES.indexOf(it[a][1])-SIZES.indexOf(it[b][1])||a-b),pos={};ord.forEach((i,j)=>pos[i]=j);
-   const mv=pMove(it.length,i=>95+i*68,i=>95+pos[i]*68,t,4.6,8.6);
-   let s=pRail(55,745,90,'PORTANT');
-   const bad=pseg(t,1.2,1.8)*(1-pseg(t,3.6,4.2)),gone=pseg(t,3.6,4.4);
-   it.forEach((x,i)=>{const m=mv(i);s+=pGarment(m.x,90+m.dy,x[0],{size:x[1],cube:x[2]?'L':null,cubeBad:x[2]&&bad>0,cubeY:-60*gone,cubeOp:1-gone,hl:x[2]?bad:0})});
-   const tx=95+5*68;s+=`<g opacity="${bad}"><circle cx="${tx+44}" cy="${150}" r="30" fill="rgba(255,255,255,.4)" stroke="#111" stroke-width="4"/><line x1="${tx+66}" y1="${172}" x2="${tx+88}" y2="${196}" stroke="#111" stroke-width="7" stroke-linecap="round"/></g>`;
-   s+=ppill(tx,268,'Étiquette : M  ≠  cube : L','#dc2626','#fff',13,bad);
+   const lx=i=>50+i*87;
+   let s=pDefs()+pStudio()+pRack(R.ox,R.oy,R.k,R.w);
+   const focus=pseg(t,1,1.6)*(1-pseg(t,4,4.6)),gone=pseg(t,3.4,4.2),sp=pseg(t,4.6,8.6);
+   it.forEach((x,i)=>{const X=plerp(lx(i),lx(pos[i]),sp),dir=Math.sign(lx(pos[i])-lx(i));
+     const dy=pos[i]!==i?-26*Math.sin(Math.PI*sp):0,fin=pfade(t,.1+i*.06,.7+i*.06);
+     s+=pGarment(R.ox+R.k*X,R.oy+R.k*RAIL+dy*R.k-12*(1-fin),'tee',x[0],{k:R.k,size:x[1],op:fin*(x[2]?1:1-.78*focus),rot:pSwing(t,4.6,8.6,dir),
+       cube:x[2]?'L':null,cubeBad:x[2]&&focus>0,cubeY:-70*gone,cubeOp:1-gone})});
+   // encart : étiquette vs size cube
+   const cx=R.ox+R.k*lx(5);
+   s+=`<g opacity="${focus}"><line x1="${cx}" y1="${R.oy+R.k*RAIL+120}" x2="${cx}" y2="338" stroke="#111" stroke-width="1.2"/>
+     ${pK(cx-70,352,'ÉTIQUETTE','#6b6b6b')}${pD(cx-70,392,'M',38,'#111')}${pK(cx+70,352,'SIZE CUBE','#6b6b6b')}${pD(cx+70,392,'L',38,'#FA5400')}
+     <line x1="${cx+50}" y1="379" x2="${cx+90}" y2="379" stroke="#111" stroke-width="3.5"/><line x1="${cx}" y1="345" x2="${cx}" y2="400" stroke="#d4d4d4"/></g>`;
    // groupes de tailles
-   const gp=pseg(t,8.8,9.6);if(gp>0){let j=0;for(const z of SIZES){const n=it.filter(x=>x[1]===z).length;if(!n)continue;const x1=95+j*68-28,x2=95+(j+n-1)*68+28;
-     s+=`<g opacity="${gp}"><path d="M${x1} 300 v10 H${x2} v-10" fill="none" stroke="#111" stroke-width="2.5"/>${ptxt((x1+x2)/2,334,z,{fs:18,fw:900})}</g>`;j+=n}}
-   s+=ppill(400,400,'XS  →  S  →  M  →  L  →  XL  →  XXL','#FA5400','#fff',15,gp);
+   const gp=pfade(t,8.8,9.6);if(gp>0){let j=0;for(const z of SIZES){const n=it.filter(x=>x[1]===z).length;if(!n)continue;const x1=R.ox+R.k*(lx(j)-34),x2=R.ox+R.k*(lx(j+n-1)+34);
+     s+=pUnder(x1,x2,R.oy+R.k*RAIL+124,gp);j+=n}
+     s+=pD(400,410,'XS · S · M · L · XL · XXL',30,'#111',{op:gp,ls:'.06em'})}
    return s}},
- {part:'Un portant',title:'Dans chaque taille, trier par couleur',dur:12,
+ {part:'Un portant',title:'Dans chaque taille, trier par couleur',card:'Trie par couleur',dur:12,
   text:`<p>Dans une même taille, range les couleurs dans l'ordre de l'arc-en-ciel :</p>`,
   rainbow:true,
   tip:{k:'À retenir',t:'À chaque nouvelle taille, <b>la couleur reprend au blanc</b>.'},
-  caps:[[0,'Étape 3 · Dans chaque taille, trie par couleur'],[1.5,'Blanc, jaune, orange, rouge, rose, violet, bleu, vert, marron, gris, noir'],[6.4,'À chaque nouvelle taille, la couleur reprend au blanc']],
+  caps:[[0,'Dans chaque taille, trie par couleur'],[1.4,'Blanc, jaune, orange, rouge, rose, violet, bleu, vert, marron, gris, noir'],[6.4,'Nouvelle taille : on repart au blanc']],
   draw(t){
+   const R={ox:44,oy:40,k:.68,w:1060};
    const groups=[['S',['noir','jaune','bleu','blanc']],['M',['vert','rouge','blanc','gris','orange']],['L',['rose','noir','jaune','violet']]];
-   let s=pRail(40,760,70);let x=80;const sp=50,gap=26,k=.86;
-   groups.forEach(([z,cols],gi)=>{const sorted=cols.slice().sort((a,b)=>RAINBOW.indexOf(a)-RAINBOW.indexOf(b));
-     const x0=x;const mv=pMove(cols.length,i=>x0+i*sp,i=>x0+sorted.indexOf(cols[i])*sp,t,1.5+gi*.35,5.2+gi*.35,22);
-     cols.forEach((c,i)=>{const m=mv(i);s+=pGarment(m.x,70+m.dy,c,{k,size:z})});
-     const st=pseg(t,6.4+gi*.5,6.9+gi*.5);
-     s+=`<g opacity="${st}"><path d="M${x0-4} 176 q0 22 22 22 h40" fill="none" stroke="#FA5400" stroke-width="3"/><path d="M${x0+52} 191 l10 7 l-10 7" fill="none" stroke="#FA5400" stroke-width="3"/>${ptxt(x0+12,226,'on repart au blanc',{a:'start',fs:12,c:'#FA5400'})}</g>`;
-     s+=ptxt(x0+(cols.length-1)*sp/2,-6+40,'Taille '+z,{fs:13,fw:800,c:'#334155'});
+   let s=pDefs()+pStudio()+pRack(R.ox,R.oy,R.k,R.w);let x=70;const sp=66,gap=60;
+   groups.forEach(([z,cols],gi)=>{const sorted=cols.slice().sort((a,b)=>RAINBOW.indexOf(a)-RAINBOW.indexOf(b)),x0=x,a=1.4+gi*.4,b=5.2+gi*.4;const p=pseg(t,a,b);
+     cols.forEach((c,i)=>{const j=sorted.indexOf(c),X=plerp(x0+i*sp,x0+j*sp,p),dy=i!==j?-24*Math.sin(Math.PI*p):0,fin=pfade(t,.1+(gi*5+i)*.05,.7+(gi*5+i)*.05);
+       s+=pGarment(R.ox+R.k*X,R.oy+R.k*(RAIL+dy)-12*(1-fin),'tee',c,{k:R.k,op:fin,rot:pSwing(t,a,b,Math.sign(j-i))})});
+     const gx1=R.ox+R.k*(x0-34),gx2=R.ox+R.k*(x0+(cols.length-1)*sp+34),gy=R.oy+R.k*(RAIL+140);
+     s+=pUnder(gx1,gx2,gy,1)+pD((gx1+gx2)/2,gy+30,'TAILLE '+z,20,'#111');
+     const st=pfade(t,6.4+gi*.45,7+gi*.45);s+=`<g opacity="${st}"><line x1="${gx1+4}" y1="${R.oy+R.k*RAIL+4}" x2="${gx1+4}" y2="${gy-4}" stroke="#FA5400" stroke-width="2"/>${pK(gx1+10,R.oy+R.k*RAIL-8,'BLANC',  '#FA5400',{a:'start',fs:9.5})}</g>`;
      x+=cols.length*sp+gap});
-   // arc-en-ciel de référence
-   const w=62;RAINBOW.forEach((c,i)=>{const cx=400-(RAINBOW.length-1)*w/2+i*w,p=pseg(t,.4+i*.08,.8+i*.08);
-     s+=`<g opacity="${p}"><circle cx="${cx}" cy="300" r="17" fill="${PC[c]}" stroke="${c==='blanc'?'#cbd5e1':'#fff'}" stroke-width="2"/>${ptxt(cx,336,c,{fs:11,fw:700,c:'#334155'})}${i<RAINBOW.length-1?`<path d="M${cx+21} 300 l7 0" stroke="#94a3b8" stroke-width="2"/>`:''}</g>`});
-   s+=ptxt(400,380,'L\'ordre des couleurs',{fs:13,c:'#64748b',fw:700,op:pseg(t,.4,1)});
+   // nuancier
+   const w=60;RAINBOW.forEach((c,i)=>{const cx=400-(RAINBOW.length-1)*w/2+i*w,p=pfade(t,.3+i*.06,.8+i*.06);
+     s+=`<g opacity="${p}"><rect x="${cx-27}" y="${372+(1-p)*8}" width="54" height="14" fill="${PC[c]}"${c==='blanc'?' stroke="#cfcfcf"':''}/>${pK(cx,404,c.toUpperCase(),'#333',{fs:9,ls:'.1em'})}</g>`});
    return s}},
- {part:'Un portant',title:'Size cubes, puis le donut',dur:11,
+ {part:'Un portant',title:'Size cubes, puis le donut',card:'Size cubes + donut',dur:11,
   text:`<p>Place les <b>size cubes sur les cintres, taille par taille</b>.</p><p>Termine en posant le <b>donut</b> : le rond de taille qu'on met sur le portant pour bien délimiter chaque taille.</p>`,
-  caps:[[0,'Étape 4 · Les size cubes sur les cintres, taille par taille'],[6.6,'Pour finir : le donut, le rond de taille qui délimite chaque taille']],
+  caps:[[0,'Un size cube sur chaque cintre, taille par taille'],[6.4,'Pour finir : le donut, au début de chaque taille']],
   draw(t){
+   const R={ox:40,oy:44,k:.62,w:1150};
    const g=[['XS',['blanc','bleu']],['S',['jaune','rouge','noir']],['M',['blanc','vert','gris']],['L',['orange','violet','noir']],['XL',['bleu','gris']]];
-   let s=pRail(30,770,110);let x=78,n=0;const sp=44,gap=40,k=.8,starts=[];
-   const total=g.reduce((a,b)=>a+b[1].length,0);
-   g.forEach(([z,cols])=>{starts.push([x-gap/2-26,z]);cols.forEach(c=>{const ap=pseg(t,.8+n*(5.2/total),1.3+n*(5.2/total));s+=pGarment(x,110,c,{k,cube:ap>0?z:null,cubeY:-40*(1-ap),cubeOp:ap});x+=sp;n++});x+=gap});
-   starts.forEach(([dx,z],i)=>{const p=pseg(t,6.6+i*.45,7.2+i*.45);if(p<=0)return;const y=plerp(30,110,p);
-     s+=`<g opacity="${p}"><ellipse cx="${dx+8}" cy="${y}" rx="11" ry="24" fill="#111"/><ellipse cx="${dx+8}" cy="${y}" rx="4" ry="9" fill="#e2e8f0"/>${ppill(dx+8,y+48,z,'#FA5400','#fff',13)}</g>`});
-   s+=ppill(400,330,'Size cube sur chaque cintre','#111','#fff',14,pseg(t,1,1.6)*(1-pseg(t,6.2,6.6)));
-   s+=ppill(400,330,'Un donut au début de chaque taille','#111','#fff',14,pseg(t,6.8,7.4));
+   let s=pDefs()+pStudio()+pRack(R.ox,R.oy,R.k,R.w);let x=96,n=0;const sp=62,gap=66,starts=[],tot=13;
+   g.forEach(([z,cols])=>{starts.push([x-gap/2-4,z]);cols.forEach(c=>{const a=.8+n*(5.2/tot),ap=pseg(t,a,a+.5);
+     s+=pGarment(R.ox+R.k*x,R.oy+R.k*RAIL,'tee',c,{k:R.k,cube:ap>0?z:null,cubeY:-46*(1-ap),cubeOp:ap,rot:ap>0&&ap<1?0:pSwing(t,a+.5,a+.5,1)*.5});x+=sp;n++});x+=gap});
+   starts.forEach(([dx,z],i)=>{const p=pfade(t,6.4+i*.4,7+i*.4);if(p<=0)return;const X=R.ox+R.k*dx,Y=R.oy+R.k*(RAIL+4.5),r=21*p;
+     s+=`<g><circle cx="${X}" cy="${Y}" r="${r}" fill="#111"/><circle cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/><circle cx="${X}" cy="${Y}" r="${4*p}" fill="#bdbdbd"/>${p>.7?pD(X,Y+15,z,10,'#fff',{ls:'.04em'}):''}</g>`});
+   s+=pK(400,400,'UN SIZE CUBE SUR CHAQUE CINTRE','#111',{fs:13,op:pfade(t,1,1.6)*(1-pfade(t,6,6.4))});
+   s+=pK(400,400,'UN DONUT AU DÉBUT DE CHAQUE TAILLE','#111',{fs:13,op:pfade(t,6.6,7.2)});
    return s}},
- {part:'Plusieurs portants',title:'Plusieurs portants : les tailles en continuité',dur:15,
+ {part:'Plusieurs portants',title:'Plusieurs portants : les tailles en continuité',card:'Tailles en continuité',dur:15,
   text:`<p>Ne fais pas <b>un portant avec toutes les tailles</b>. Répartis-les <b>du plus petit au plus grand</b>, d'un portant à l'autre.</p><p>On part de <b>l'allée centrale</b> (XS) et on avance <b>vers le mur</b> (XXL) : de l'intérieur du magasin vers l'extérieur.</p>`,
   warn:{k:'Attention',t:'Si le mur présente aussi ces articles, <b>le mur est la continuité des portants</b>.'},
   note:'Un portant, c\'est un rounder ou une barre.',
-  caps:[[0,'Étape 5 · Plusieurs portants ? Pas un portant avec toutes les tailles'],[4.6,'Du plus petit au plus grand, de l\'allée centrale vers le mur'],[9.6,'Le mur présente aussi ces articles ? Il continue les tailles'],[12.4,'Un portant = un rounder ou une barre']],
+  caps:[[0,'Plusieurs portants ? Pas un portant avec toutes les tailles'],[4.6,'Du plus petit au plus grand, de l\'allée centrale vers le mur'],[9.6,'Le mur présente aussi ces articles ? Il continue les tailles'],[12.4,'Un portant, c\'est un rounder ou une barre']],
   draw(t){
-   let s=`<rect x="20" y="20" width="760" height="410" rx="14" fill="#f8fafc"/>`;
-   s+=`<rect x="30" y="30" width="96" height="390" rx="8" fill="#e2e8f0"/>`+`<text transform="translate(84 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="800" fill="#475569" letter-spacing=".12em" font-family="Inter,system-ui,sans-serif">ALLÉE CENTRALE</text>`;
-   const wallOn=pseg(t,9.6,10.4);
-   s+=`<rect x="700" y="30" width="70" height="390" rx="8" fill="${wallOn>0?'#ffedd5':'#cbd5e1'}"/><text transform="translate(742 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="800" fill="#475569" letter-spacing=".12em" font-family="Inter,system-ui,sans-serif">MUR</text>`;
-   const P=[{t:'c',x:235,lab:'XS · S'},{t:'b',x:400,lab:'M'},{t:'c',x:565,lab:'L'}];
-   const bad=pseg(t,.5,1.2)*(1-pseg(t,4,4.5)),good=pseg(t,4.6,5);
-   const sizeCol={XS:'#fde68a',S:'#fcd34d','XS · S':'#fde68a',M:'#93c5fd',L:'#86efac',XL:'#f9a8d4'};
-   P.forEach((p,i)=>{const lp=pseg(t,5.2+i*1.2,5.8+i*1.2),fill=lp>0?sizeCol[p.lab]:'#fff';
-     if(p.t==='c')s+=`<circle cx="${p.x}" cy="200" r="58" fill="${fill}" stroke="#334155" stroke-width="3"/><circle cx="${p.x}" cy="200" r="6" fill="#334155"/>`;
-     else s+=`<rect x="${p.x-62}" y="178" width="124" height="44" rx="6" fill="${fill}" stroke="#334155" stroke-width="3"/>`;
-     s+=ptxt(p.x,206,'XS→XXL',{fs:14,fw:800,c:'#dc2626',op:bad});s+=pCross(p.x+46,152,14,bad);
-     s+=ppill(p.x,290,p.lab,'#111','#fff',16,lp)});
-   s+=ppill(735,120,'XL · XXL','#FA5400','#fff',15,wallOn);
-   s+=ppill(420,395,'Le mur continue les tailles','#FA5400','#fff',13,pseg(t,10,10.6));
-   const ar=pseg(t,4.6,9);s+=`<g opacity="${good}"><line x1="140" y1="350" x2="${plerp(140,690,ar)}" y2="350" stroke="#FA5400" stroke-width="5" stroke-linecap="round"/><path d="M${plerp(140,690,ar)-2} 340 l14 10 l-14 10" fill="#FA5400"/>${ptxt(260,340,'du plus petit au plus grand',{a:'start',fs:13,c:'#FA5400',fw:800})}</g>`;
-   const nb=pseg(t,12.4,13);s+=`<g opacity="${nb}"><rect x="210" y="40" width="380" height="52" rx="12" fill="#111"/><circle cx="262" cy="66" r="16" fill="none" stroke="#fff" stroke-width="3"/>${ptxt(300,72,'rounder',{a:'start',fs:15,c:'#fff'})}<rect x="400" y="56" width="40" height="20" rx="3" fill="none" stroke="#fff" stroke-width="3"/>${ptxt(452,72,'barre',{a:'start',fs:15,c:'#fff'})}${ptxt(520,72,'= portant',{a:'start',fs:15,c:'#FA5400'})}</g>`;
+   let s=pDefs()+`<rect width="800" height="450" fill="#0e0e0e"/>`;
+   for(let gx=0;gx<800;gx+=40)s+=`<line x1="${gx}" y1="0" x2="${gx}" y2="450" stroke="#fff" stroke-opacity=".03"/>`;
+   s+=`<rect x="24" y="24" width="98" height="402" fill="#1b1b1b"/><text transform="translate(80 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="#8a8a8a" letter-spacing=".3em" style="font-family:Inter,system-ui,sans-serif">ALLÉE CENTRALE</text>`;
+   const wallOn=pfade(t,9.6,10.4);
+   s+=`<rect x="716" y="24" width="60" height="402" fill="#1b1b1b"/><rect x="716" y="24" width="6" height="402" fill="${wallOn>0?'#FA5400':'#3a3a3a'}"/><text transform="translate(756 225) rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="#8a8a8a" letter-spacing=".3em" style="font-family:Inter,system-ui,sans-serif">MUR</text>`;
+   const P=[{t:'c',x:245,lab:'XS–S',c:'#ffd1b0'},{t:'b',x:420,lab:'M',c:'#ffa66b'},{t:'c',x:595,lab:'L',c:'#FA5400'}];
+   const bad=pfade(t,.4,1.2)*(1-pfade(t,4,4.5)),good=pfade(t,4.6,5);
+   const multi=['#f4f4f2','#f5d63d','#d93a35','#2f6fd6','#2f9e5b','#1b1c1f'];
+   P.forEach((p,i)=>{const lp=pfade(t,5.2+i*1.2,5.9+i*1.2);
+     const tick=(x1,y1,x2,y2,j)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${lp>0?p.c:multi[j%multi.length]}" stroke-width="5" stroke-linecap="round" opacity="${Math.max(bad,lp,.35)}"/>`;
+     if(p.t==='c'){s+=`<circle cx="${p.x}" cy="200" r="66" fill="none" stroke="#3a3a3a" stroke-width="2"/><circle cx="${p.x}" cy="200" r="4" fill="#555"/>`;
+       for(let j=0;j<30;j++){const a=j/30*Math.PI*2;s+=tick(p.x+Math.cos(a)*48,200+Math.sin(a)*48,p.x+Math.cos(a)*64,200+Math.sin(a)*64,j)}}
+     else{s+=`<rect x="${p.x-78}" y="196" width="156" height="8" fill="#3a3a3a"/>`;for(let j=0;j<16;j++){const xx=p.x-70+j*9.3;s+=tick(xx,186,xx,214,j)}}
+     s+=pD(p.x,322,'XS → XXL',22,'#d93a35',{op:bad});
+     s+=`<line x1="${p.x-52}" y1="314" x2="${p.x+52}" y2="314" stroke="#d93a35" stroke-width="3" opacity="${bad*pfade(t,1.6,2.2)}"/>`;
+     s+=pD(p.x,330,p.lab,40,'#fff',{op:lp})});
+   s+=pK(420,60,'PAS TOUTES LES TAILLES SUR UN PORTANT','#d93a35',{fs:13,op:bad*pfade(t,1.6,2.2)});
+   const ar=pseg(t,4.6,9);s+=`<g opacity="${good}"><line x1="132" y1="384" x2="${plerp(132,700,ar)}" y2="384" stroke="#FA5400" stroke-width="3"/><path d="M${plerp(132,700,ar)} 377 l12 7 l-12 7 z" fill="#FA5400"/>${pK(140,370,'DU PLUS PETIT AU PLUS GRAND','#FA5400',{a:'start'})}</g>`;
+   for(let j=0;j<18;j++)s+=`<line x1="704" y1="${60+j*19}" x2="714" y2="${60+j*19}" stroke="#ff7a2e" stroke-width="5" stroke-linecap="round" opacity="${wallOn}"/>`;
+   s+=`<g opacity="${wallOn}">${pD(690,92,'XL–XXL',30,'#fff',{a:'end'})}${pK(690,112,'LE MUR CONTINUE','#FA5400',{a:'end'})}</g>`;
+   const nb=pfade(t,12.4,13);s+=`<g opacity="${nb}"><circle cx="160" cy="60" r="13" fill="none" stroke="#fff" stroke-width="2"/>${pK(182,64,'ROUNDER','#fff',{a:'start'})}<rect x="270" y="56" width="34" height="8" fill="#fff"/>${pK(314,64,'BARRE','#fff',{a:'start'})}${pK(372,64,'= UN PORTANT','#FA5400',{a:'start'})}</g>`;
    return s}},
- {part:'Valider',title:'Valider le merch sur la tablette',dur:9,
+ {part:'Valider',title:'Valider le merch sur la tablette',card:'Valide sur la tablette',dur:9,
   text:`<p>Ouvre <b>Merch</b> sur la tablette, touche le portant et coche les trois points : <b>trié taille / couleur</b>, <b>size cube en place</b>, <b>signalétique OK</b>.</p><p>Le portant passe au <b>vert</b> avec la date du jour.</p>`,
   tip:{k:'Bonus',t:'Tu as posé les ronds de taille (donuts) ? Coche aussi « Ronds de taille mis ».'},
-  caps:[[0,'Étape 6 · Valide le merch sur la tablette'],[1.2,'Touche le portant, puis coche les trois points'],[6,'Le portant passe au vert, avec la date du jour']],
+  caps:[[0,'Valide le merch sur la tablette'],[1.2,'Touche le portant, puis coche les trois points'],[6,'Le portant passe au vert, avec la date du jour']],
   draw(t){
-   let s=`<rect x="110" y="25" width="580" height="400" rx="30" fill="#111"/><rect x="128" y="43" width="544" height="364" rx="16" fill="#f1f5f9"/>`;
-   s+=`<rect x="128" y="43" width="544" height="36" rx="16" fill="#fff"/>`+ptxt(150,67,'MERCH',{a:'start',fs:14,fw:900});
-   const done=pseg(t,5.8,6.4),tap=pseg(t,.6,1.1);
-   s+=`<rect x="160" y="110" width="210" height="150" rx="8" fill="${done>0?'#dcfce7':'#fff'}" stroke="#e2e8f0"/>`;
-   s+=`<circle cx="265" cy="185" r="${46}" fill="#bfdbfe" stroke="${done>0?'#16a34a':'#3b82f6'}" stroke-width="${done>0?6:2}"/>`+ptxt(265,182,'ML NSW',{fs:13,fw:800})+ptxt(265,199,'Homme',{fs:11,fw:600,c:'#334155'});
-   s+=`<circle cx="265" cy="185" r="${20+30*tap}" fill="none" stroke="#FA5400" stroke-width="3" opacity="${tap*(1-pseg(t,1.1,1.6))}"/>`;
+   let s=pDefs()+pStudio()+`<ellipse cx="400" cy="425" rx="300" ry="14" fill="url(#gShadow)"/>`;
+   s+=`<rect x="128" y="26" width="544" height="392" rx="30" fill="#0b0b0b"/><rect x="132" y="30" width="536" height="384" rx="27" fill="none" stroke="#333" stroke-width="1.5"/><rect x="146" y="44" width="508" height="356" rx="14" fill="#ececec"/>`;
+   s+=`<rect x="146" y="44" width="508" height="40" rx="14" fill="#f7f7f7"/><rect x="146" y="70" width="508" height="14" fill="#f7f7f7"/><rect x="146" y="83" width="508" height="2" fill="#FA5400"/>`+pD(170,71,'MERCH',18,'#111',{a:'start'});
+   const done=pfade(t,5.8,6.4),tap=pcl((t-.6)/.6,0,1);
+   s+=`<rect x="164" y="104" width="214" height="276" fill="#fff"/>`+pK(176,124,'PLAN DE MASSE','#9a9a9a',{a:'start',fs:9});
+   s+=`<rect x="196" y="160" width="150" height="150" fill="${done>0?'#dcfce7':'#f6f6f6'}"/>`;
+   s+=`<circle cx="271" cy="235" r="52" fill="#c9daf8" stroke="${done>0?'#16a34a':'#2f6fd6'}" stroke-width="${done>0?6:2}"/>`+pD(271,233,'ML NSW',17,'#111')+pK(271,252,'HOMME','#333',{fs:9});
+   s+=`<circle cx="271" cy="235" r="${18+40*tap}" fill="#FA5400" opacity="${.35*(1-tap)*(t>.6?1:0)}"/>`;
    const d=new Date(),dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
-   s+=ppill(305,232,dd,'#16a34a','#fff',11,done)+pCheck(222,146,12,done);
-   const rows=['Trié taille / couleur','Size cube en place','Signalétique OK'];
-   s+=`<rect x="395" y="95" width="255" height="290" rx="10" fill="#fff"/>`+ptxt(415,130,`${Math.round(rows.filter((_,i)=>t>1.6+i*1.4).length/3*100)} %`,{a:'start',fs:26,fw:900});
-   rows.forEach((r,i)=>{const p=pseg(t,1.6+i*1.4,1.9+i*1.4),y=165+i*56;
-     s+=`<rect x="410" y="${y}" width="225" height="44" rx="8" fill="${p>0?'#111':'#f8fafc'}" stroke="#e2e8f0"/><rect x="422" y="${y+11}" width="22" height="22" rx="5" fill="${p>0?'#FA5400':'#fff'}" stroke="#cbd5e1"/>`;
-     if(p>0)s+=`<path d="M427 ${y+22} l5 5 l9 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="${p}"/>`;
-     s+=ptxt(454,y+27,r,{a:'start',fs:13,fw:700,c:p>0?'#fff':'#111'})});
+   s+=`<g opacity="${done}"><rect x="290" y="282" width="46" height="18" rx="9" fill="#16a34a"/>${ptxt(313,295,dd,{fs:10,fw:800,c:'#fff',ls:0})}</g>`;
+   const rows=['Trié taille / couleur','Size cube en place','Signalétique OK'],nOk=rows.filter((_,i)=>t>1.6+i*1.4).length;
+   s+=`<rect x="394" y="104" width="244" height="276" fill="#fff"/>`+pD(412,150,`${Math.round(nOk/3*100)} %`,40,'#111',{a:'start'});
+   s+=`<rect x="412" y="160" width="208" height="4" fill="#eee"/><rect x="412" y="160" width="${208*nOk/3}" height="4" fill="#FA5400"/>`;
+   rows.forEach((r,i)=>{const p=pfade(t,1.6+i*1.4,1.9+i*1.4),y=184+i*58;
+     s+=`<rect x="412" y="${y}" width="208" height="46" fill="${p>0?'#111':'#f6f6f6'}"/><rect x="424" y="${y+13}" width="20" height="20" fill="${p>0?'#FA5400':'#fff'}" stroke="${p>0?'#FA5400':'#cfcfcf'}"/>`;
+     if(p>0)s+=`<path d="M428 ${y+23} l5 5 l8 -10" fill="none" stroke="#fff" stroke-width="2.6" opacity="${p}"/>`;
+     s+=ptxt(456,y+28,r,{a:'start',fs:12.5,fw:700,c:p>0?'#fff':'#111',ls:0});
+     const tp=pcl((t-(1.3+i*1.4))/.5,0,1);if(tp>0&&tp<1)s+=`<circle cx="516" cy="${y+23}" r="${12+26*tp}" fill="#FA5400" opacity="${.3*(1-tp)}"/>`});
    return s}},
- {part:'Bonus',title:'Bonus : quoi merch en premier ?',dur:13,
+ {part:'Bonus',title:'Bonus : quoi merch en premier ?',card:'Quoi merch en premier',dur:13,
   text:`<p>Dans cet ordre :</p><ol class="prOl"><li>Les <b>priorités du manager</b> : cadre rouge <b>PRIO</b> sur la tablette.</li><li>Les zones <b>en préparation</b> ou qui vont être <b>livrées prochainement</b>.</li><li>Sinon, les <b>zones rouges</b> sur la tablette (merch de 4 jours et plus).</li></ol>`,
   tip:{k:'Temps creux ?',t:'N\'hésite pas à <b>missionner l\'équipe</b> sur une zone à merch.'},
-  caps:[[0,'Bonus · Quoi merch en premier ?'],[1.2,'1. Les priorités du manager (cadre rouge PRIO)'],[3.6,'2. Les zones en préparation ou livrées prochainement'],[6,'3. Sinon, les zones rouges sur la tablette'],[9,'Temps creux ? Missionne l\'équipe sur une zone']],
+  caps:[[0,'Quoi merch en premier ?'],[1.2,'1. Les priorités du manager : cadre rouge PRIO'],[3.6,'2. Les zones en préparation ou livrées prochainement'],[6,'3. Sinon, les zones rouges sur la tablette'],[9,'Temps creux ? Missionne l\'équipe sur une zone']],
   draw(t){
-   let s=`<rect x="60" y="25" width="460" height="400" rx="30" fill="#111"/><rect x="78" y="43" width="424" height="364" rx="16" fill="#f1f5f9"/>`;
-   const cells=[{st:'prio'},{st:'livr'},{st:'old'},{st:'ok'},{st:'ok'},{st:'old'},{st:'warn'},{st:'ok'}];
-   const bg={old:'#fee2e2',ok:'#dcfce7',warn:'#ffedd5',prio:'#fff',livr:'#fff'},bd={old:'#dc2626',ok:'#16a34a',warn:'#f97316',prio:'#94a3b8',livr:'#94a3b8'};
-   cells.forEach((c,i)=>{const x=100+(i%4)*98,y=70+Math.floor(i/4)*160;
-     s+=`<rect x="${x}" y="${y}" width="84" height="130" rx="8" fill="${bg[c.st]}" stroke="${bd[c.st]}" stroke-width="2.5"/><circle cx="${x+42}" cy="${y+65}" r="28" fill="#fff" stroke="${bd[c.st]}" stroke-width="2"/>`;
-     if(c.st==='prio')s+=`<rect x="${x-5}" y="${y-5}" width="94" height="140" rx="10" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 4"/>${ppill(x+60,y-4,'PRIO','#dc2626','#fff',11)}`;
-     if(c.st==='livr')s+=`<g transform="translate(${x+42} ${y+65})"><rect x="-15" y="-10" width="30" height="22" rx="2" fill="#d6a46b" stroke="#92400e" stroke-width="2"/><path d="M-15 -4 h30 M0 -10 v8" stroke="#92400e" stroke-width="2"/></g>`;
-     const num=c.st==='prio'?1:c.st==='livr'?2:c.st==='old'?3:0;
-     if(num){const p=pseg(t,[0,1.2,3.6,6][num],[0,1.8,4.2,6.6][num]);s+=`<g opacity="${p}"><circle cx="${x+18}" cy="${y+112}" r="15" fill="#FA5400"/>${ptxt(x+18,y+118,num,{fs:16,fw:900,c:'#fff'})}</g>`}});
-   const L=[['1','Priorité manager',1.2],['2','En préparation / livraison',3.6],['3','Zones rouges',6]];
-   L.forEach(([n,l,a],i)=>{const p=pseg(t,a,a+.6),y=110+i*62;s+=`<g opacity="${p}"><circle cx="566" cy="${y}" r="17" fill="#FA5400"/>${ptxt(566,y+6,n,{fs:17,fw:900,c:'#fff'})}${ptxt(594,y+6,l,{a:'start',fs:15,fw:800})}</g>`});
-   const tm=pseg(t,9,9.7);s+=`<g opacity="${tm}" transform="translate(640 300)">${[-38,0,38].map(dx=>`<circle cx="${dx}" cy="-14" r="13" fill="#111"/><path d="M${dx-20} 22 q20 -34 40 0 z" fill="#111"/>`).join('')}${ppill(0,52,'Missionne l\'équipe','#111','#fff',13)}</g>`;
+   let s=pDefs()+pStudio()+`<ellipse cx="250" cy="428" rx="210" ry="12" fill="url(#gShadow)"/>`;
+   s+=`<rect x="40" y="30" width="420" height="388" rx="28" fill="#0b0b0b"/><rect x="58" y="48" width="384" height="352" rx="13" fill="#ececec"/><rect x="58" y="48" width="384" height="34" rx="13" fill="#f7f7f7"/><rect x="58" y="70" width="384" height="12" fill="#f7f7f7"/><rect x="58" y="81" width="384" height="2" fill="#FA5400"/>`+pD(78,72,'MERCH',16,'#111',{a:'start'});
+   const cells=['prio','livr','old','ok','ok','old','warn','ok'];
+   const bg={old:'#fde2e1',ok:'#dcfce7',warn:'#ffedd5',prio:'#fff',livr:'#fff'},bd={old:'#dc2626',ok:'#16a34a',warn:'#f97316',prio:'#c4c4c4',livr:'#c4c4c4'};
+   cells.forEach((c,i)=>{const x=76+(i%4)*90,y=100+Math.floor(i/4)*148;
+     s+=`<rect x="${x}" y="${y}" width="78" height="128" fill="${bg[c]}"/><circle cx="${x+39}" cy="${y+64}" r="26" fill="#fff" stroke="${bd[c]}" stroke-width="${c==='old'?4:2}"/>`;
+     if(c==='prio')s+=`<rect x="${x-4}" y="${y-4}" width="86" height="136" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 4"/><rect x="${x+44}" y="${y-11}" width="40" height="15" rx="7.5" fill="#dc2626"/>${ptxt(x+64,y+.5,'PRIO',{fs:9,fw:800,c:'#fff',ls:'.06em'})}`;
+     if(c==='livr')s+=`<g transform="translate(${x+39} ${y+64})"><path d="M-13 -6 L0 -12 L13 -6 L13 9 L0 15 L-13 9 Z" fill="#c9965f"/><path d="M-13 -6 L0 0 L13 -6 M0 0 V15" fill="none" stroke="#7a4a2a" stroke-width="1.6"/></g>`;
+     const num=c==='prio'?1:c==='livr'?2:c==='old'?3:0;
+     if(num){const a=[0,1.2,3.6,6][num],p=pfade(t,a,a+.5);s+=`<g opacity="${p}"><rect x="${x}" y="${y+100}" width="30" height="28" fill="#FA5400"/>${pD(x+15,y+121,'0'+num,17,'#fff')}</g>`}});
+   const L=[['01','PRIORITÉ MANAGER',1.2],['02','EN PRÉPARATION / LIVRAISON',3.6],['03','ZONES ROUGES',6]];
+   L.forEach(([n,l,a],i)=>{const p=pfade(t,a,a+.6),y=104+i*62;s+=`<g opacity="${p}" transform="translate(${(1-p)*16} 0)">${pD(498,y+14,n,46,'#FA5400',{a:'start'})}${ptxt(566,y+6,l,{a:'start',fs:13,fw:800,ls:'.06em'})}<rect x="566" y="${y+14}" width="${l.length*8.6}" height="2" fill="#111" opacity=".12"/></g>`});
+   const tm=pfade(t,9,9.7);s+=`<g opacity="${tm}" transform="translate(0 ${(1-tm)*12})">${[0,1,2].map(j=>`<circle cx="${516+j*34}" cy="318" r="10" fill="#111"/><path d="M${501+j*34} 352 q15 -30 30 0 z" fill="#111"/>`).join('')}${pK(498,292,'TEMPS CREUX ?','#6b6b6b',{a:'start'})}${pD(618,326,'MISSIONNE',22,'#111',{a:'start'})}${pD(618,350,'L\'ÉQUIPE',22,'#FA5400',{a:'start'})}</g>`;
    return s}}
 ];
+/* Carton titre de la vidéo (style campagne) */
+const PCARD=1.7;
+function pCard(i,lt){const sc=MERCH_SCENES[i],out=pfade(lt,PCARD-.45,PCARD),inn=pfade(lt,0,.5),inn2=pfade(lt,.15,.7);
+  return`<g opacity="${1-out}"><rect width="800" height="450" fill="#0b0b0b"/>
+   <g transform="translate(0 ${(1-inn)*30})" opacity="${inn}">${pD(64,250,String(i+1).padStart(2,'0'),150,'#FA5400',{a:'start',ls:'-.02em'})}</g>
+   <g transform="translate(0 ${(1-inn2)*22})" opacity="${inn2}">${pD(68,330,sc.card.toUpperCase(),54,'#fff',{a:'start'})}${pK(70,362,(sc.part+' · process merch').toUpperCase(),'#8a8a8a',{a:'start'})}</g>
+   <rect x="68" y="380" width="${120*inn2}" height="4" fill="#FA5400"/></g>`}
 
 /* --- Écran Process --- */
 let procHist=[];
@@ -2283,7 +2350,7 @@ function procGo(v){if(v===procView)return;if(procHist.length&&procHist[procHist.
 let procView='menu',procStep=0,procRaf=0,procT0=0,procPlay=true,procVT=0,procLastTs=0;
 const PROCESSES=[{id:'merch',t:'Merch',d:'Ranger un portant : taille, couleur, size cubes, donut',n:MERCH_SCENES.length,ok:true},
   {id:'refill',t:'Refill',d:'Bientôt'},{id:'reception',t:'Réception',d:'Bientôt'},{id:'bins',t:'Bins',d:'Bientôt'}];
-function procTotal(){return MERCH_SCENES.reduce((a,s)=>a+s.dur,0)}
+function procTotal(){return MERCH_SCENES.reduce((a,s)=>a+s.dur+PCARD,0)}
 function renderProcess(){
   cancelAnimationFrame(procRaf);const el=$('#processIn');document.body.classList.toggle('prvideo',procView==='video'&&mode==='process');
   if(procView==='menu'){
@@ -2293,7 +2360,7 @@ function renderProcess(){
   }else if(procView==='merch'){
     el.innerHTML=`<button class="prBack" data-pv="menu">← Process</button><div class="bhead"><h1>Merch</h1></div>
       <div class="prGrid two"><button class="homeCard prCard" data-pv="steps"><span class="hcIcon">${ic('list')}</span><span class="hcTitle">Étape par étape</span><span class="hcMeta">${MERCH_SCENES.length} étapes à suivre à ton rythme, avec les astuces</span></button>
-      <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">${ic('play')}</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/60)} min ${procTotal()%60} s</span></button></div>
+      <button class="homeCard prCard dark" data-pv="video"><span class="hcIcon">${ic('play')}</span><span class="hcTitle">Vidéo</span><span class="hcMeta">Toutes les étapes en animation · ${Math.floor(procTotal()/60)} min ${Math.round(procTotal()%60)} s</span></button></div>
       <div class="prSum">${MERCH_SCENES.map((s,i)=>`<button class="prSumRow" data-step="${i}"><b>${i+1}</b><span><small>${esc(s.part)}</small>${esc(s.title)}</span></button>`).join('')}</div>`;
   }else if(procView==='steps'){
     const s=MERCH_SCENES[procStep],last=procStep===MERCH_SCENES.length-1;
@@ -2309,26 +2376,26 @@ function renderProcess(){
     procT0=performance.now();const svg=$('#prSvg');
     const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000;const d=s.dur+2;t=t%d;svg.innerHTML=s.draw(Math.min(t,s.dur));procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
   }else if(procView==='video'){
-    const tot=procTotal();let acc=0;const marks=MERCH_SCENES.map(s=>{const a=acc;acc+=s.dur;return a});
+    const tot=procTotal();let acc=0;const marks=MERCH_SCENES.map(s=>{const a=acc;acc+=s.dur+PCARD;return a});
     el.innerHTML=`<div class="prVideo"><div class="prVTop"><button class="prVClose" data-pv="merch">✕</button><b>Process Merch</b><span id="prVScene"></span></div>
       <div class="prVStage"><svg id="prVSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg></div>
       <div class="prVCap" id="prVCap"></div>
-      <div class="prVBar" id="prVBar">${MERCH_SCENES.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur}"><i></i></button>`).join('')}</div>
+      <div class="prVBar" id="prVBar">${MERCH_SCENES.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur+PCARD}"><i></i></button>`).join('')}</div>
       <div class="prVCtl"><button data-v="prev">${ic('prev')}</button><button data-v="play" id="prVPlay" class="big">${ic('pause')}</button><button data-v="next">${ic('next')}</button></div>
       <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process Merch ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
     procLastTs=performance.now();const svg=$('#prVSvg'),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
     const loop=now=>{if(mode!=='process'||procView!=='video')return;
       if(procPlay){procVT+=(now-procLastTs)/1000}procLastTs=now;
       if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').innerHTML=ic('play')}
-      let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=MERCH_SCENES[i],lt=Math.min(procVT-marks[i],sc.dur);
-      svg.innerHTML=sc.draw(lt);let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lt>=a)c=txt;
+      let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=MERCH_SCENES[i],lt=Math.min(procVT-marks[i],sc.dur+PCARD),lc=Math.max(0,lt-PCARD);
+      svg.innerHTML=sc.draw(lc)+(lt<PCARD?pCard(i,lt):'');let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lc>=a)c=txt;
       if(cap.dataset.c!==c){cap.dataset.c=c;cap.textContent=c;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
       $('#prVScene').textContent=`${i+1} / ${MERCH_SCENES.length} · ${sc.title}`;
-      bars.forEach((b,j)=>b.style.width=(j<i?100:j>i?0:lt/sc.dur*100)+'%');
+      bars.forEach((b,j)=>b.style.width=(j<i?100:j>i?0:lt/(sc.dur+PCARD)*100)+'%');
       procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
   }
 }
-function procSeek(i){let a=0;for(let j=0;j<i;j++)a+=MERCH_SCENES[j].dur;procVT=a+.001}
+function procSeek(i){let a=0;for(let j=0;j<i;j++)a+=MERCH_SCENES[j].dur+PCARD;procVT=a+.001}
 $('#processIn').addEventListener('click',e=>{
   const pr=e.target.closest('[data-pr]');if(pr){procGo(pr.dataset.pr);return}
   const pv=e.target.closest('[data-pv]');if(pv){const v=pv.dataset.pv;if(v==='video'){procVT=0;procPlay=true}if(pv.dataset.s0){procStep=0;procView='steps';renderProcess();return}procGo(v);return}
@@ -2336,9 +2403,9 @@ $('#processIn').addEventListener('click',e=>{
   if(e.target.closest('[data-act=replay]')){procT0=performance.now();return}
   const vs=e.target.closest('[data-vs]');if(vs){procSeek(+vs.dataset.vs);$('#prVEnd').hidden=true;return}
   const v=e.target.closest('[data-v]');if(!v)return;const a=v.dataset.v;
-  let a0=0,cur=0;for(let j=0;j<MERCH_SCENES.length;j++){if(procVT>=a0)cur=j;a0+=MERCH_SCENES[j].dur}
+  let a0=0,cur=0;for(let j=0;j<MERCH_SCENES.length;j++){if(procVT>=a0)cur=j;a0+=MERCH_SCENES[j].dur+PCARD}
   if(a==='play'){if(procVT>=procTotal())procVT=0;procPlay=!procPlay;v.innerHTML=procPlay?ic('pause'):ic('play');$('#prVEnd').hidden=true}
-  else if(a==='prev'){let s0=0;for(let j=0;j<cur;j++)s0+=MERCH_SCENES[j].dur;procSeek(procVT-s0>1.5?cur:Math.max(0,cur-1));$('#prVEnd').hidden=true}
+  else if(a==='prev'){let s0=0;for(let j=0;j<cur;j++)s0+=MERCH_SCENES[j].dur+PCARD;procSeek(procVT-s0>1.5?cur:Math.max(0,cur-1));$('#prVEnd').hidden=true}
   else if(a==='next'){if(cur<MERCH_SCENES.length-1)procSeek(cur+1)}
   else if(a==='again'){procVT=0;procPlay=true;$('#prVPlay').innerHTML=ic('pause');$('#prVEnd').hidden=true}
 });
