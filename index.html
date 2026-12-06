@@ -666,14 +666,14 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 #btnSave.pending .svDot{display:block;animation:brPulse 1.6s infinite}
 .sec.legend{display:block!important}
 .sec.legend h3{margin-bottom:6px}
-.prioCount{color:#111!important}
+.prioCount{color:#dc2626!important}
 .legend .lgRow{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13.5px}
 .legend .lgRow b{font-size:13px;min-width:22px;text-align:right}
 .lgSw{width:22px;height:16px;border-radius:4px;border:2.5px solid;flex:none;box-sizing:border-box}
-.lgP{position:absolute;top:-7px;right:-9px;font-style:normal;font-size:7px;font-weight:800;background:#111;color:#fff;border-radius:6px;padding:0 3px;line-height:10px}
+.lgP{position:absolute;top:-7px;right:-9px;font-style:normal;font-size:7px;font-weight:800;background:#dc2626;color:#fff;border-radius:6px;padding:0 3px;line-height:10px}
 .lgDot{width:12px;height:12px;border-radius:50%;background:#2563eb;border:2px solid #fff;box-shadow:0 0 0 1px #2563eb;margin:0 5px;flex:none}
-.prioBox{background:#f4f4f5!important;border-left-color:#111!important}
-.prioTag{background:#111!important;outline:2px dashed #111;outline-offset:2px}
+.prioBox{background:#fef2f2!important;border-left-color:#dc2626!important}
+.prioTag{background:#dc2626!important;outline:2px dashed #dc2626;outline-offset:2px}
 .mdate.ok.age-warn b{color:#fb923c}.mdate.ok.age-old b{color:#f87171}
 #status[hidden]{display:none!important}
 @media (max-width:1366px){html.touch body:not(.mode-home) #btnUser span,html.touch body:not(.mode-home) #btnUndo .lbl-hide,html.touch body:not(.mode-home) #btnRedo .lbl-hide{display:none}}
@@ -782,7 +782,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar">🎓 Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v2.6</div>
+<div id="appVer">v2.7</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1021,7 +1021,7 @@ function drawMerchLayer(root){
     // Priorité : cadre noir en pointillés autour de la cellule + étiquette PRIO
     if(prio&&sc.st!=='done'){
       E('rect',{x:s.x-1.6,y:s.y-1.6,width:s.w+3.2,height:s.h+3.2,rx:5,fill:'none',stroke:PRIO_C,'stroke-width':2.4,'stroke-dasharray':'5 3',class:'prioR','pointer-events':'none'},g);
-      const tx=s.x+s.w-(small?8:13),ty=s.y-1.6;pill(tx,ty,small?'P':'PRIO',PRIO_C,'#fff','#fff',small?4.6:5.6)}
+      const tx=s.x+s.w-(small?10:17),ty=s.y-1.6;pill(tx,ty,small?'PRIO':'PRIO',PRIO_C,'#fff','#fff',small?6.4:8.4)}
     // Ronds de taille
     if(sc.rond&&!vert){const rx=ax+(small?11:15);E('circle',{cx:rx,cy:ay,r:small?3.8:5.5,fill:'#2563eb',stroke:'#fff','stroke-width':1.3},g);
       E('circle',{cx:rx,cy:ay,r:small?1.6:2.4,fill:'none',stroke:'#fff','stroke-width':1.1},g)}
@@ -1339,7 +1339,7 @@ const MCOL={done:'#16a34a',part:'#6366f1',todo:'#94a3b8'};
 // Fraîcheur du merch : vert < 2 jours, orange 2–3 jours, rouge à partir de 4 jours.
 const AGE={fresh:{c:'#16a34a',bg:'#dcfce7',l:'Merché il y a moins de 2 jours'},warn:{c:'#f97316',bg:'#ffedd5',l:'Merché il y a 2 ou 3 jours'},old:{c:'#dc2626',bg:'#fee2e2',l:'Merché il y a 4 jours ou plus'}};
 function mAge(m){const d=m&&m.doneAt?daysAgo(m.doneAt):null;return d==null?null:d>=4?'old':d>=2?'warn':'fresh'}
-const PRIO_C='#111';
+const PRIO_C='#dc2626';
 // Libellé d'un portant pour la liste des priorités : « Manches longues NSW Homme »
 function rackName(c){if(!c)return'';const one=a=>a?[silsLong(a),catShort(a)&&catsOf(a).map(x=>(CAT[x]||{s:x}).s).join('/'),a.pub&&PUB[a.pub]&&PUB[a.pub].l].filter(Boolean).join(' '):'';
   const t=[one(c.a[0]),c.equip==='double'?one(c.a[1]):''].filter(Boolean).join(' | ');return t||(c.equip&&EQ[c.equip]?EQ[c.equip].l:'Support mural')}
