@@ -921,7 +921,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.3</div>
+<div id="appVer">v4.4</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2287,7 +2287,7 @@ const PRNG=seed=>()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
 const TAG_BARS=(()=>{const r=PRNG(7),a=[];let x=0;while(x<226){const w=1+Math.floor(r()*3.2),g=1+Math.floor(r()*2.6);a.push([x,w]);x+=w+g}return a})();
 const TAG_BARS2=(()=>{const r=PRNG(19),a=[];let x=0;while(x<64){const w=1+Math.floor(r()*2.8),g=1+Math.floor(r()*2.2);a.push([x,w]);x+=w+g}return a})();
 const TAG_QR=(()=>{const r=PRNG(3),a=[];for(let y=0;y<15;y++)for(let x=0;x<15;x++){const f=(x<5&&y<5)||(x>9&&y<5)||(x<5&&y>9);if(!f&&r()<.5)a.push([x,y])}return a})();
-const ZONES={sku:[22,116,118,24],genre:[22,142,140,52],cat:[146,116,138,22],taille:[218,140,66,56],code:[30,278,240,76]};
+const ZONES={sku:[22,116,118,24],genre:[22,142,140,52],cat:[146,116,138,22],taille:[218,140,66,56],tailleL:[186,140,98,56],code:[30,278,240,76]};
 const pTagLine=(r,c,o)=>`<rect x="${r[0]-4}" y="${r[1]-4}" width="${r[2]+8}" height="${r[3]+8}" rx="8" fill="none" stroke="${c||'#FA5400'}" stroke-width="${o&&o.w||3.5}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-(o&&o.p!=null?o.p:1))}"/>`;
 /* o : x,y,k, band, sku, g1, g2, cat, t1, t2, rfid, build (0..1), dim (0..1 hors zone), zone, zp (tracé du cercle) */
 function pTag(o){const b=o.build!=null?o.build:1,ph=(a,c)=>pfade(b,a,c),k=o.k||1,tt=o.t||0;
@@ -2544,6 +2544,22 @@ priorites(t,L,C){
       s+=`<g opacity="${p}" transform="translate(${x} ${262+(1-p)*16})"><rect width="64" height="90" rx="4" fill="#fff" stroke="#000" stroke-opacity=".12"/><rect x="6" y="18" width="52" height="22" rx="3" fill="${c}"/><rect x="6" y="50" width="52" height="30" fill="#fbfbf8" stroke="#000" stroke-opacity=".15"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(j=>`<rect x="${10+j*4}" y="62" width="${j%3?1.4:2.4}" height="14" fill="#111"/>`).join('')}</g>`});
     const ep=pfade(t,m0+1.4,m0+1.9);s+=`<g opacity="${ep}"><path d="M612 307 h22" stroke="#FA5400" stroke-width="3"/><path d="M630 300 l9 7 l-9 7" fill="#FA5400"/>${pD(648,302,L('meme1'),20,'#111',{a:'start'})}${pK(648,322,L('meme2'),'#FA5400',{a:'start',fs:10})}</g>`}
   else{const ep=pfade(t,sc0+3.6,sc0+4.1);s+=`<g opacity="${ep}">${pK(330,330,L('note'),'#111',{a:'start',fs:12})}</g>`}
+  return s},
+'etq-pant'(t,L,C){
+  let s=pDefs()+pStudio(t);const zp=pseg(t,.8,1.6);
+  s+=pTag(pTagFrom(L,{t,x:30,y:40,k:.84,zone:'tailleL',zp,dim:pseg(t,.8,1.3)*(1-pseg(t,5.6,6.2))}));
+  s+=pK(330,56,L('kicker'),'#FA5400',{a:'start',op:pfade(t,.6,1.1)})+pD(330,94,L('titre'),30,'#111',{a:'start',op:pfade(t,.7,1.2)});
+  const w=L('w'),l=L('l'),big=pfade(t,1.8,2.4),split=pseg(t,2.6,3.4),cw=w.length*30,x0=340,gap=28+40*split;
+  s+=`<g opacity="${big}">${pD(x0,176,w,52,'#111',{a:'start'})}${pD(x0+cw+gap*.32,176,'-',52,'#9a9a9a',{a:'start'})}${pD(x0+cw+gap,176,l,52,'#FA5400',{a:'start'})}</g>`;
+  const b1=pfade(t,3.6,4.1),b2=pfade(t,4.4,4.9),lx=x0+cw+gap,lw=l.length*30;
+  s+=`<g opacity="${b1}"><path d="M${x0} 192 v9 H${x0+cw-4} v-9" fill="none" stroke="#111" stroke-width="2.5"/>${pD(x0,228,L('lab_w'),19,'#111',{a:'start'})}${pK(x0,244,L('sub_w'),'#6b6b6b',{a:'start',fs:9.5})}</g>`;
+  s+=`<g opacity="${b2}"><path d="M${lx} 192 v9 H${lx+lw-4} v-9" fill="none" stroke="#FA5400" stroke-width="2.5"/>${pD(lx+lw,270,L('lab_l'),19,'#FA5400',{a:'end'})}${pK(lx+lw,286,L('sub_l'),'#6b6b6b',{a:'end',fs:9.5})}<line x1="${lx+lw/2}" y1="204" x2="${lx+lw/2}" y2="252" stroke="#FA5400" stroke-width="1.4"/></g>`;
+  // correspondance lettres / tour de taille
+  const R=[];for(let i=1;i<=9;i++){const v=L('t'+i);if(v)R.push([...pSplit(v),L('c'+i)||'#eee'])}
+  const cwid=Math.min(64,440/Math.max(1,R.length)),hp=pfade(t,5.4,5.9);
+  s+=pK(330,302,L('corresp'),'#111',{a:'start',fs:11,op:hp});
+  R.forEach(([a,b,c],i)=>{const st=5.8+i*.22,p=pfade(t,st,st+.4),x=330+i*cwid,dk=lum(c)<.35?'#fff':'#111',pop=1+.1*Math.sin(Math.PI*pcl((t-st)/.4,0,1));
+    s+=`<g opacity="${p}" transform="translate(${x+cwid/2-2} 346) scale(${pop}) translate(${-(x+cwid/2-2)} -346)"><rect x="${x}" y="314" width="${cwid-6}" height="32" rx="4" fill="${c}" stroke="#000" stroke-opacity=".12"/>${pD(x+(cwid-6)/2,336,a,a.length>2?14:17,dk)}${pD(x+(cwid-6)/2,374,b,24,'#111')}</g>`});
   return s}};
 
 /* Carton titre de la vidéo (style campagne) */
