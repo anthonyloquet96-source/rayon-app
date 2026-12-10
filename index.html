@@ -921,7 +921,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.2</div>
+<div id="appVer">v4.3</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2180,7 +2180,7 @@ function setMode(m,fromHash){
   const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos'];
   if(m==='stats'&&!isAdmin())m='home';
   if(!MODES.includes(m))m='home';
-  mode=m;document.body.classList.remove('prvideo');if(typeof VO!=='undefined')VO.stop();MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
+  mode=m;document.body.classList.remove('prvideo');MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
   if(m==='home')updateBoxRemind();
   paForm=false;paPick=null;paAddOpen=false;paMove=false;prioEdit=false;
   if(m==='pa-create'&&!paCreateDate)paCreateDate=addDays(dayStr(),1);
@@ -2550,21 +2550,7 @@ priorites(t,L,C){
 const PCARD=1.3;
 // Vitesse de lecture : plus lent pour laisser le temps de lire les sous-titres
 const PSPEED=1,PSPEED_STEP=.9;
-/* Voix off française (synthèse vocale de l'iPad) : choisit la voix française la plus naturelle installée */
-const VO={on:false,voice:null,speaking:false,scene:-1,
-  // Voix de synthèse désactivée : trop robotique et mauvaise prononciation des mots anglais
-  ok(){return false},
-  pick(){if(!this.ok())return null;const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));if(!vs.length)return null;
-    const sc=v=>(/premium/i.test(v.name)?100:0)+(/enhanced|amélior/i.test(v.name)?60:0)+(/siri/i.test(v.name)?50:0)+(/audrey|aurélie|thomas|amélie|marie|daniel|hortense|julie|paul/i.test(v.name)?12:0)+(v.lang==='fr-FR'?6:0)+(v.localService?2:0)-(/compact|eloquence|grandma|grandpa|jacques|flo|eddy|reed|rocko|sandy|shelley|bubbles|bad news|good news|bells|boing|cellos|organ|superstar|trinoids|whisper|wobble|zarvox|albert|jester/i.test(v.name)?80:0);
-    return vs.sort((a,b)=>sc(b)-sc(a))[0]},
-  unlock(){if(!this.ok())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(_){}},
-  say(text){if(!this.ok()||!this.on||!text)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';
-    const v=this.voice||(this.voice=this.pick());if(v)u.voice=v;u.rate=1.02;u.pitch=1;this.speaking=true;this.deadline=performance.now()+(text.length/11+4)*1000;const me=u;this.cur=u;
-    u.onend=u.onerror=()=>{if(this.cur===me)this.speaking=false};speechSynthesis.speak(u)}catch(_){this.speaking=false}},
-  stop(){if(this.ok())try{speechSynthesis.cancel()}catch(_){}this.speaking=false;this.scene=-1},
-  pause(){if(this.ok()&&this.speaking)try{speechSynthesis.pause()}catch(_){}},resume(){if(this.ok())try{speechSynthesis.resume()}catch(_){}}};
-if(VO.ok())try{speechSynthesis.addEventListener('voiceschanged',()=>{VO.voice=VO.pick()})}catch(_){}
-const voText=sc=>sc.voix||sc.caps.map(c=>c[1]).join('. ');
+
 function pCard(i,lt){const sc=SC[i],f=curForm(),out=pfade(lt,PCARD-.45,PCARD),inn=pfade(lt,0,.5),inn2=pfade(lt,.15,.7);
   return`<g opacity="${1-out}"><rect width="800" height="450" fill="#0b0b0b"/>
    <g transform="translate(0 ${(1-inn)*30})" opacity="${inn}">${pD(64,250,String(i+1).padStart(2,'0'),150,'#FA5400',{a:'start',ls:'-.02em'})}</g>
@@ -2587,7 +2573,6 @@ function normFormation(f){
       texte:safeHTML(txt(e.texte,3000)),arcEnCiel:!!e.arcEnCiel,note:e.note?txt(e.note,200):undefined,
       astuce:e.astuce?{titre:txt(e.astuce.titre,30),texte:safeHTML(txt(e.astuce.texte,600))}:undefined,
       attention:e.attention?{titre:txt(e.attention.titre,30),texte:safeHTML(txt(e.attention.texte,600))}:undefined,
-      voix:e.voix?txt(e.voix,1500):undefined,
       sousTitres:(Array.isArray(e.sousTitres)?e.sousTitres:[]).slice(0,12).map(c=>[+c[0]||0,txt(c[1],140)]),
       libelles:Object.fromEntries(Object.entries(e.libelles||{}).slice(0,120).map(([k,v])=>[txt(k,20),txt(v,60)]))}))}}
 const formList=()=>Object.values(state.formations||{});
@@ -2598,7 +2583,7 @@ function loadSC(){const f=curForm();procColors={};SC=[];if(!f)return;
   for(const c of f.couleurs)if(c.hex)procColors[c.nom]=c.hex;
   const C=f.couleurs.map(c=>c.nom);
   SC=f.etapes.map(e=>{const L=k=>esc((e.libelles||{})[k]||'');
-    return{part:e.partie,title:e.titre,card:e.carton,dur:e.duree,text:e.texte,voix:e.voix,rainbow:e.arcEnCiel,note:e.note,
+    return{part:e.partie,title:e.titre,card:e.carton,dur:e.duree,text:e.texte,rainbow:e.arcEnCiel,note:e.note,
       tip:e.astuce?{k:e.astuce.titre,t:e.astuce.texte}:null,warn:e.attention?{k:e.attention.titre,t:e.attention.texte}:null,
       caps:e.sousTitres.length?e.sousTitres:[[0,e.titre]],draw:t=>ANIMS[e.anim]?ANIMS[e.anim](t,L,C):pDefs()+pStudio()}})}
 // Import d'un fichier de formation (admin). Sur iPad, le champ fichier doit rester dans la page pour que le choix soit bien reçu.
@@ -2636,7 +2621,7 @@ function procGo(v){if(v===procView)return;if(procHist.length&&procHist[procHist.
 let procView='menu',procStep=0,procRaf=0,procT0=0,procPlay=true,procVT=0,procLastTs=0;
 function procTotal(){return SC.reduce((a,s)=>a+s.dur+PCARD,0)}
 function renderProcess(){
-  cancelAnimationFrame(procRaf);if(procView!=='video')VO.stop();const el=$('#processIn');
+  cancelAnimationFrame(procRaf);const el=$('#processIn');
   if(procView!=='menu'){loadSC();if(!SC.length){procView='menu';procHist=[]}}
   document.body.classList.toggle('prvideo',procView==='video'&&mode==='process');
   const f=curForm(),adm=isAdmin();
@@ -2664,10 +2649,10 @@ function renderProcess(){
       <div class="prNav"><button class="btn" data-step="${procStep-1}" ${procStep?'':'disabled'}>← Précédent</button>
         ${last?`<button class="btn primary" data-pv="form">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
     procT0=performance.now();const svg=svgStage($('#prSvg'));
-    const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000*PSPEED_STEP;const d=s.dur+2;t=t%d;svg.innerHTML=s.draw(Math.min(t,s.dur));procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
+    const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000*PSPEED_STEP;const d=s.dur+2;t=t%d;const f=Math.min(pcl(t/.35,0,1),pcl((d-t)/.6,0,1));svg.innerHTML=s.draw(Math.min(t,s.dur))+(f<1?`<rect width="800" height="450" fill="#ececec" opacity="${1-pease(f)}"/>`:'');procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
   }else if(procView==='video'){
     const tot=procTotal();let acc=0;const marks=SC.map(s=>{const a=acc;acc+=s.dur+PCARD;return a});
-    el.innerHTML=`<div class="prVideo"><div class="prVTop"><button class="prVClose" data-pv="form">✕</button><b>Process ${esc(f.titre)}</b><span id="prVScene"></span>${VO.ok()?`<button class="prVClose" data-v="voice" title="Voix off">${ic(VO.on?'vol':'mute')}</button>`:''}</div>
+    el.innerHTML=`<div class="prVideo"><div class="prVTop"><button class="prVClose" data-pv="form">✕</button><b>Process ${esc(f.titre)}</b><span id="prVScene"></span></div>
       <div class="prVStage"><svg id="prVSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg></div>
       <div class="prVCap" id="prVCap"></div>
       <div class="prVBar" id="prVBar">${SC.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur+PCARD}"><i></i></button>`).join('')}</div>
@@ -2675,14 +2660,12 @@ function renderProcess(){
       <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process ${esc(f.titre)} ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
     procLastTs=performance.now();const svg=svgStage($('#prVSvg')),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
     const loop=now=>{if(mode!=='process'||procView!=='video')return;
-      if(procPlay){let nv=procVT+(now-procLastTs)/1000*PSPEED;
-        // on attend la fin de la voix off avant de passer à l'étape suivante
-        let ci=marks.length-1;while(ci>0&&procVT<marks[ci])ci--;const end=marks[ci]+SC[ci].dur+PCARD;
-        if(VO.on&&VO.speaking&&VO.scene===ci&&performance.now()<VO.deadline&&nv>=end-.03)nv=Math.max(procVT,end-.03);procVT=nv}procLastTs=now;
-      if(procVT>=tot){procVT=tot;if(procPlay)VO.stop();procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').innerHTML=ic('play')}
+      if(procPlay)procVT+=Math.min(.1,(now-procLastTs)/1000)*PSPEED;procLastTs=now;
+      if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').innerHTML=ic('play')}
       let i=marks.length-1;while(i>0&&procVT<marks[i])i--;const sc=SC[i],lt=Math.min(procVT-marks[i],sc.dur+PCARD),lc=Math.max(0,lt-PCARD);
-      if(procPlay&&VO.scene!==i&&lt>=PCARD-.25){VO.scene=i;VO.say(voText(sc))}
-      svg.innerHTML=sc.draw(lc)+(lt<PCARD?pCard(i,lt):'');let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lc>=a)c=txt;
+      // fondu vers le carton suivant pendant les derniers instants de l'étape
+      const tail=pcl((lt-(sc.dur+PCARD-.35))/.35,0,1);
+      svg.innerHTML=sc.draw(lc)+(lt<PCARD?pCard(i,lt):'')+(tail>0&&i<SC.length-1?`<rect width="800" height="450" fill="#0b0b0b" opacity="${pease(tail)}"/>`:'');let c=sc.caps[0][1];for(const[a,txt]of sc.caps)if(lc>=a)c=txt;
       if(cap.dataset.c!==c){cap.dataset.c=c;cap.textContent=c;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
       $('#prVScene').textContent=`${i+1} / ${SC.length} · ${sc.title}`;
       bars.forEach((b,j)=>b.style.width=(j<i?100:j>i?0:lt/(sc.dur+PCARD)*100)+'%');
@@ -2693,20 +2676,16 @@ function procSeek(i){let a=0;for(let j=0;j<i;j++)a+=SC[j].dur+PCARD;procVT=a+.00
 $('#processIn').addEventListener('click',e=>{
   if(e.target.closest('[data-act=fremove]')){removeFormation();return}
   const pr=e.target.closest('[data-pr]');if(pr){procForm=pr.dataset.pr;procStep=0;procGo('form');return}
-  const pv=e.target.closest('[data-pv]');if(pv){const v=pv.dataset.pv;if(v==='video'){procVT=0;procPlay=true;VO.unlock();VO.scene=-1}else VO.stop();if(pv.dataset.s0){procStep=0;procView='steps';renderProcess();return}procGo(v);return}
+  const pv=e.target.closest('[data-pv]');if(pv){const v=pv.dataset.pv;if(v==='video'){procVT=0;procPlay=true}if(pv.dataset.s0){procStep=0;procView='steps';renderProcess();return}procGo(v);return}
   const st=e.target.closest('[data-step]');if(st){const n=+st.dataset.step;if(n<0||n>=SC.length)return;procStep=n;if(procView==='steps'){renderProcess();$('#processPage').scrollTop=0}else procGo('steps');return}
   if(e.target.closest('[data-act=replay]')){procT0=performance.now();return}
-  const vs=e.target.closest('[data-vs]');if(vs){VO.stop();procSeek(+vs.dataset.vs);$('#prVEnd').hidden=true;return}
+  const vs=e.target.closest('[data-vs]');if(vs){procSeek(+vs.dataset.vs);$('#prVEnd').hidden=true;return}
   const v=e.target.closest('[data-v]');if(!v)return;const a=v.dataset.v;
   let a0=0,cur=0;for(let j=0;j<SC.length;j++){if(procVT>=a0)cur=j;a0+=SC[j].dur+PCARD}
-  if(a==='voice'){VO.on=!VO.on;if(VO.on){VO.unlock();VO.scene=-1}else VO.stop();v.innerHTML=ic(VO.on?'vol':'mute');return}
-  if(a==='play'){if(procVT>=procTotal())procVT=0;procPlay=!procPlay;v.innerHTML=procPlay?ic('pause'):ic('play');$('#prVEnd').hidden=true;
-    if(procPlay){if(VO.speaking)VO.resume();else VO.scene=-1}else VO.pause()}
-  else{VO.stop()}
-  if(a==='play'||a==='voice'){}
+  if(a==='play'){if(procVT>=procTotal())procVT=0;procPlay=!procPlay;v.innerHTML=procPlay?ic('pause'):ic('play');$('#prVEnd').hidden=true}
   else if(a==='prev'){let s0=0;for(let j=0;j<cur;j++)s0+=SC[j].dur+PCARD;procSeek(procVT-s0>1.5?cur:Math.max(0,cur-1));$('#prVEnd').hidden=true}
   else if(a==='next'){if(cur<SC.length-1)procSeek(cur+1)}
-  else if(a==='again'){VO.unlock();procVT=0;procPlay=true;$('#prVPlay').innerHTML=ic('pause');$('#prVEnd').hidden=true}
+  else if(a==='again'){procVT=0;procPlay=true;$('#prVPlay').innerHTML=ic('pause');$('#prVEnd').hidden=true}
 });
 $('#processIn').addEventListener('change',e=>{const i=e.target.closest('[data-fimport]');if(!i)return;const f=i.files&&i.files[0];i.value='';importFormationFile(f)});
 /* Balayage gauche / droite entre les étapes */
