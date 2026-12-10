@@ -731,6 +731,9 @@ body.mode-promos #btnSwap{display:none}
 .prmInfo{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:15px}.prmInfo small{color:#777}
 .prmInfo .tag{align-self:flex-start;background:#111;color:#fff;font-weight:800;font-size:12px;padding:3px 8px;border-radius:2px}
 /* ===== Process ===== */
+.prBubs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.prBub{flex:1 1 180px;background:#f4f4f5;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.35;animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both}
+.prBub>b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#FA5400}
 #processIn{position:relative}
 .prLoad{position:fixed;inset:0;z-index:150;background:rgba(236,236,236,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;animation:fadeUp .25s both}
 .prLoadIn{display:flex;flex-direction:column;align-items:center;gap:12px;background:#111;color:#fff;padding:28px 36px;border-radius:6px}
@@ -921,7 +924,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.5</div>
+<div id="appVer">v4.6</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2612,6 +2615,7 @@ function normFormation(f){
       texte:safeHTML(txt(e.texte,3000)),arcEnCiel:!!e.arcEnCiel,note:e.note?txt(e.note,200):undefined,
       astuce:e.astuce?{titre:txt(e.astuce.titre,30),texte:safeHTML(txt(e.astuce.texte,600))}:undefined,
       attention:e.attention?{titre:txt(e.attention.titre,30),texte:safeHTML(txt(e.attention.texte,600))}:undefined,
+      bulles:(Array.isArray(e.bulles)?e.bulles:[]).slice(0,8).map(b=>({titre:txt(b&&b.titre,40),texte:safeHTML(txt(b&&b.texte,400))})),
       sousTitres:(Array.isArray(e.sousTitres)?e.sousTitres:[]).slice(0,12).map(c=>[+c[0]||0,txt(c[1],140)]),
       libelles:Object.fromEntries(Object.entries(e.libelles||{}).slice(0,120).map(([k,v])=>[txt(k,20),txt(v,60)]))}))}}
 const formList=()=>Object.values(state.formations||{});
@@ -2622,7 +2626,7 @@ function loadSC(){const f=curForm();procColors={};SC=[];if(!f)return;
   for(const c of f.couleurs)if(c.hex)procColors[c.nom]=c.hex;
   const C=f.couleurs.map(c=>c.nom);
   SC=f.etapes.map(e=>{const L=k=>esc((e.libelles||{})[k]||'');
-    return{part:e.partie,title:e.titre,card:e.carton,dur:e.duree,text:e.texte,rainbow:e.arcEnCiel,note:e.note,
+    return{part:e.partie,title:e.titre,card:e.carton,dur:e.duree,text:e.texte,bulles:e.bulles||[],rainbow:e.arcEnCiel,note:e.note,
       tip:e.astuce?{k:e.astuce.titre,t:e.astuce.texte}:null,warn:e.attention?{k:e.attention.titre,t:e.attention.texte}:null,
       caps:e.sousTitres.length?e.sousTitres:[[0,e.titre]],draw:t=>ANIMS[e.anim]?ANIMS[e.anim](t,L,C):pDefs()+pStudio()}})}
 // Import d'un fichier de formation (admin). Sur iPad, le champ fichier doit rester dans la page pour que le choix soit bien reçu.
@@ -2684,7 +2688,8 @@ function renderProcess(){
       <div class="prBody"><div class="prArt"><svg id="prSvg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet"></svg><button class="prReplay" data-act="replay">↻ Revoir</button></div>
       <div class="prText">${s.text}${s.rainbow?`<div class="prRain">${f.couleurs.map(c=>`<span><i style="background:${colHex(c.nom)}"></i>${esc(c.nom)}</span>`).join('')}</div>`:''}
         ${s.warn?`<div class="prCall warn"><b>${ic('warn')} ${esc(s.warn.k)}</b><span>${s.warn.t}</span></div>`:''}${s.tip?`<div class="prCall tip"><b>${ic('bulb')} ${esc(s.tip.k)}</b><span>${s.tip.t}</span></div>`:''}
-        ${s.note?`<p class="prNote">${esc(s.note)}</p>`:''}</div></div>
+        ${s.note?`<p class="prNote">${esc(s.note)}</p>`:''}
+        ${s.bulles&&s.bulles.length?`<div class="prBubs">${s.bulles.map((b,i)=>`<div class="prBub" style="animation-delay:${.15+i*.08}s"><b>${esc(b.titre)}</b><span>${b.texte}</span></div>`).join('')}</div>`:''}</div></div>
       <div class="prNav"><button class="btn" data-step="${procStep-1}" ${procStep?'':'disabled'}>← Précédent</button>
         ${last?`<button class="btn primary" data-pv="form">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
     procT0=performance.now();const svg=svgStage($('#prSvg'));
