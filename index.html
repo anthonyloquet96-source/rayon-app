@@ -921,7 +921,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.4</div>
+<div id="appVer">v4.5</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2560,6 +2560,29 @@ priorites(t,L,C){
   s+=pK(330,302,L('corresp'),'#111',{a:'start',fs:11,op:hp});
   R.forEach(([a,b,c],i)=>{const st=5.8+i*.22,p=pfade(t,st,st+.4),x=330+i*cwid,dk=lum(c)<.35?'#fff':'#111',pop=1+.1*Math.sin(Math.PI*pcl((t-st)/.4,0,1));
     s+=`<g opacity="${p}" transform="translate(${x+cwid/2-2} 346) scale(${pop}) translate(${-(x+cwid/2-2)} -346)"><rect x="${x}" y="314" width="${cwid-6}" height="32" rx="4" fill="${c}" stroke="#000" stroke-opacity=".12"/>${pD(x+(cwid-6)/2,336,a,a.length>2?14:17,dk)}${pD(x+(cwid-6)/2,374,b,24,'#111')}</g>`});
+  return s},
+'etq-coupe'(t,L,C){
+  let s=pDefs()+pStudio(t);
+  const pant=(cx,y0,wW,hW,len,hem,fill,o)=>`<path d="M${cx-wW} ${y0} H${cx+wW} L${cx+hW} ${y0+50} L${cx+hW-hem} ${y0+len} H${cx+5} L${cx} ${y0+92} L${cx-5} ${y0+len} H${cx-hW+hem} L${cx-hW} ${y0+50} Z" ${fill}${o?` opacity="${o}"`:''}/>`;
+  const base={wW:30,hW:40,len:215,hem:10},Y=124;
+  const P=[{x:150,to:{wW:36,hW:47,len:250,hem:10},a:2.2,lab:L('g1'),sub:L('s1')},{x:330,to:{wW:44,hW:60,len:215,hem:4},a:3.4,lab:L('g2'),sub:L('s2')}];
+  s+=pK(60,44,L('kicker'),'#FA5400',{a:'start',op:pfade(t,.3,.8)});
+  P.forEach((q,i)=>{const p=pseg(t,q.a,q.a+1.1),k=v=>plerp(base[v],q.to[v],p),ap=pfade(t,.4+i*.2,.9+i*.2);
+    s+=`<g opacity="${ap}"><ellipse cx="${q.x}" cy="${Y+k('len')+12}" rx="70" ry="8" fill="url(#gShadow)"/>`;
+    s+=pant(q.x,Y,k('wW'),k('hW'),k('len'),k('hem'),`fill="${i?'#2b2b2b':'#4b5563'}"`);
+    s+=pant(q.x,Y,base.wW,base.hW,base.len,base.hem,'fill="none" stroke="#FA5400" stroke-width="2" stroke-dasharray="5 4"',p>0?Math.min(1,p*2):0);
+    s+=`<rect x="${q.x-k('wW')}" y="${Y}" width="${2*k('wW')}" height="9" fill="#000" opacity=".25"/></g>`;
+    // flèches : plus long / plus large
+    const ar=pfade(t,q.a+.9,q.a+1.4);
+    if(!i)s+=`<g opacity="${ar}"><line x1="${q.x+70}" y1="${Y+base.len}" x2="${q.x+70}" y2="${Y+k('len')}" stroke="#FA5400" stroke-width="3"/><path d="M${q.x+63} ${Y+k('len')-8} l7 10 l7 -10" fill="#FA5400"/></g>`;
+    else s+=`<g opacity="${ar}"><path d="M${q.x-k('hW')-22} ${Y+70} h14 M${q.x+k('hW')+8} ${Y+70} h14" stroke="#FA5400" stroke-width="3"/><path d="M${q.x-k('hW')-26} ${Y+70} l9 -6 v12 z M${q.x+k('hW')+26} ${Y+70} l-9 -6 v12 z" fill="#FA5400"/></g>`;
+    s+=`<g opacity="${ap}">${pD(q.x,Y-34,q.lab,24,'#111')}</g>${pK(q.x,Y-16,q.sub,'#FA5400',{fs:9.5,op:ar})}`});
+  // explications + tours de hanches
+  const R=[];for(let i=1;i<=8;i++){const v=L('r'+i);if(v)R.push(pSplit(v))}
+  s+=pD(470,98,L('titre'),26,'#111',{a:'start',op:pfade(t,.5,1)});
+  R.forEach(([a,b],i)=>{const st=4.8+i*.35,p=pfade(t,st,st+.45),y=150+i*38,plus=/X$/.test(a)&&!/XL$/.test(a);
+    s+=`<g opacity="${p}" transform="translate(${(1-p)*20} 0)"><rect x="470" y="${y-22}" width="74" height="30" rx="4" fill="${plus?'#2b2b2b':'#4b5563'}"/>${pD(507,y,a,18,'#fff')}${pD(560,y,b,22,'#111',{a:'start'})}</g>`});
+  const np=pfade(t,4.8+R.length*.35+.3,5.3+R.length*.35+.3);s+=pK(470,150+R.length*38,L('note'),'#6b6b6b',{a:'start',fs:10,op:np});
   return s}};
 
 /* Carton titre de la vidéo (style campagne) */
