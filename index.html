@@ -920,7 +920,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v3.6</div>
+<div id="appVer">v3.7</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2280,6 +2280,37 @@ function pGarment(x,y,type,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,op=o.op!
 function pSwing(t,a,b,dir){if(t<a)return 0;if(t<=b){const p=(t-a)/(b-a);return -dir*7*Math.sin(Math.PI*p)}const d=t-b;return dir*3.5*Math.exp(-d*3.2)*Math.sin(d*11)}
 const pUnder=(x1,x2,y,op)=>`<rect x="${x1}" y="${y}" width="${Math.max(0,x2-x1)}" height="3" fill="#FA5400" opacity="${op}"/>`;
 
+/* --- Étiquette générique : tous les textes viennent du fichier de formation --- */
+const PRNG=seed=>()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const TAG_BARS=(()=>{const r=PRNG(7),a=[];let x=0;while(x<226){const w=1+Math.floor(r()*3.2),g=1+Math.floor(r()*2.6);a.push([x,w]);x+=w+g}return a})();
+const TAG_BARS2=(()=>{const r=PRNG(19),a=[];let x=0;while(x<64){const w=1+Math.floor(r()*2.8),g=1+Math.floor(r()*2.2);a.push([x,w]);x+=w+g}return a})();
+const TAG_QR=(()=>{const r=PRNG(3),a=[];for(let y=0;y<15;y++)for(let x=0;x<15;x++){const f=(x<5&&y<5)||(x>9&&y<5)||(x<5&&y>9);if(!f&&r()<.5)a.push([x,y])}return a})();
+const ZONES={sku:[22,116,118,24],genre:[22,142,140,52],cat:[146,116,138,22],taille:[218,140,66,56]};
+const pTagLine=(r,c,o)=>`<rect x="${r[0]-4}" y="${r[1]-4}" width="${r[2]+8}" height="${r[3]+8}" rx="8" fill="none" stroke="${c||'#FA5400'}" stroke-width="${o&&o.w||3.5}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-(o&&o.p!=null?o.p:1))}"/>`;
+/* o : x,y,k, band, sku, g1, g2, cat, t1, t2, rfid, build (0..1), dim (0..1 hors zone), zone, zp (tracé du cercle) */
+function pTag(o){const b=o.build!=null?o.build:1,ph=(a,c)=>pfade(b,a,c),k=o.k||1;
+  let s=`<g transform="translate(${o.x} ${o.y}) scale(${k})" opacity="${ph(0,.12)}">`;
+  s+=`<ellipse cx="150" cy="418" rx="150" ry="14" fill="url(#gShadow)"/>`;
+  s+=`<line x1="150" y1="-60" x2="150" y2="26" stroke="#111" stroke-width="1.6"/>`;
+  s+=`<rect x="0" y="0" width="300" height="400" rx="6" fill="#fff"/><rect x="0" y="0" width="300" height="400" rx="6" fill="none" stroke="#000" stroke-opacity=".08"/><circle cx="150" cy="26" r="5.5" fill="#2a2a2a"/>`;
+  const bw=264*ph(.12,.32),dark=o.bandDark;
+  s+=`<rect x="18" y="104" width="264" height="252" rx="8" fill="#fff" stroke="#000" stroke-opacity=".10" opacity="${ph(.1,.3)}"/>`;
+  s+=`<rect x="18" y="104" width="${bw}" height="98" rx="8" fill="${o.band||'#e5e5e5'}"/><rect x="18" y="194" width="${bw}" height="8" fill="${o.band||'#e5e5e5'}"/>`;
+  const tc=dark?'#fff':'#111',T=(x,y,v,fs,fw,a,p)=>v?`<text x="${x}" y="${y}" text-anchor="${a||'start'}" font-size="${fs}" font-weight="${fw}" fill="${tc}" opacity="${ph(p,p+.12)}" style="font-family:Inter,system-ui,sans-serif">${v}</text>`:'';
+  s+=T(30,132,o.sku,17,400,'start',.3)+T(30,160,o.g1,20,800,'start',.36)+T(30,184,o.g2,20,800,'start',.4)+T(274,130,o.cat,12,500,'end',.44)+T(274,162,o.t1,26,800,'end',.48)+T(274,190,o.t2,26,800,'end',.52);
+  // RFID, QR, codes-barres
+  const p2=ph(.55,.68);s+=`<g opacity="${p2}"><rect x="44" y="222" width="104" height="38" fill="none" stroke="#111" stroke-width="1.6"/><rect x="54" y="232" width="20" height="18" rx="2" fill="none" stroke="#111" stroke-width="1.4"/><text x="64" y="244" text-anchor="middle" font-size="6" font-weight="800" style="font-family:Inter,system-ui,sans-serif">RFID</text><text x="86" y="248" font-size="15" style="font-family:Inter,system-ui,sans-serif">${o.rfid||''}</text></g>`;
+  s+=`<g transform="translate(206 214)" opacity="${p2}">${[[0,0],[10,0],[0,10]].map(([x,y])=>`<rect x="${x*4}" y="${y*4}" width="20" height="20" fill="none" stroke="#111" stroke-width="4"/><rect x="${x*4+6}" y="${y*4+6}" width="8" height="8" fill="#111"/>`).join('')}${TAG_QR.map(([x,y])=>`<rect x="${x*4}" y="${y*4}" width="4" height="4" fill="#111"/>`).join('')}</g>`;
+  const nb=Math.floor(TAG_BARS.length*ph(.62,.95)),nb2=Math.floor(TAG_BARS2.length*ph(.7,.98));
+  s+=`<g transform="translate(36 282)">${TAG_BARS.slice(0,nb).map(([x,w])=>`<rect x="${x*.62}" y="0" width="${w*.62}" height="52" fill="#111"/>`).join('')}</g>`;
+  s+=`<g transform="translate(200 288)">${TAG_BARS2.slice(0,nb2).map(([x,w])=>`<rect x="${x*.9}" y="0" width="${w*.9}" height="46" fill="#111"/>`).join('')}</g>`;
+  s+=`<text x="36" y="348" font-size="10" letter-spacing=".3em" opacity="${ph(.9,1)}" style="font-family:Inter,system-ui,sans-serif">1 98960 82354 5</text>`;
+  if(o.dim)s+=`<path d="M0 0H300V400H0Z${o.zone&&ZONES[o.zone]?(()=>{const[x,y,w,h]=ZONES[o.zone];return`M${x-4} ${y-4}v${h+8}h${w+8}v${-h-8}Z`})():''}" fill="#fff" fill-opacity="${.72*o.dim}" fill-rule="evenodd"/>`;
+  if(o.zone&&ZONES[o.zone]&&o.zp>0)s+=pTagLine(ZONES[o.zone],'#FA5400',{p:o.zp});
+  return s+'</g>'}
+const pTagFrom=(L,extra)=>Object.assign({sku:L('sku'),g1:L('g1'),g2:L('g2'),cat:L('cat'),t1:L('taille1'),t2:L('taille2'),rfid:L('rfid'),band:L('bande')||'#f5d63d'},extra||{});
+const pSplit=v=>{const i=v.indexOf('|');return i<0?[v,'']:[v.slice(0,i),v.slice(i+1)]};
+const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255};
 /* Animations génériques : aucun contenu métier ici. Textes, libellés, couleurs et étapes viennent du fichier de formation. */
 const ANIMS={
 intrus(t,L,C){
@@ -2407,7 +2438,71 @@ priorites(t,L,C){
    const RL=[['01',L('r1'),1.2],['02',L('r2'),3.6],['03',L('r3'),6]];
    RL.forEach(([n,l,a],i)=>{const p=pfade(t,a,a+.6),y=104+i*62;s+=`<g opacity="${p}" transform="translate(${(1-p)*16} 0)">${pD(498,y+14,n,46,'#FA5400',{a:'start'})}${ptxt(566,y+6,l,{a:'start',fs:13,fw:800,ls:'.06em'})}<rect x="566" y="${y+14}" width="${l.length*8.6}" height="2" fill="#111" opacity=".12"/></g>`});
    const tm=pfade(t,9,9.7);s+=`<g opacity="${tm}" transform="translate(0 ${(1-tm)*12})">${[0,1,2].map(j=>`<circle cx="${516+j*34}" cy="318" r="10" fill="#111"/><path d="M${501+j*34} 352 q15 -30 30 0 z" fill="#111"/>`).join('')}${pK(498,292,L('creux'),'#6b6b6b',{a:'start'})}${pD(618,326,L('mission1'),22,'#111',{a:'start'})}${pD(618,350,L('mission2'),22,'#FA5400',{a:'start'})}</g>`;
-   return s}};
+   return s},
+'etq-vue'(t,L,C){
+  let s=pDefs()+pStudio();const build=pseg(t,.2,4.2);
+  s+=pTag(pTagFrom(L,{x:70,y:30,k:.95,build}));
+  const Z=[['genre',L('z1')],['sku',L('z2')],['cat',L('z3')],['taille',L('z4')]];
+  Z.forEach(([z,lab],i)=>{const a=4.6+i*1.4,p=pseg(t,a,a+.7),off=pfade(t,a+1.3,a+1.6);
+    if(p<=0)return;const r=ZONES[z],k=.95,X=70+k*(r[0]+r[2]/2),Y=30+k*(r[1]+r[3]/2);
+    s+=`<g opacity="${1-off*.55}"><g transform="translate(70 30) scale(${k})">${pTagLine(r,'#FA5400',{p})}</g></g>`;
+    const ly=96+i*74,lp=pfade(t,a+.3,a+.8);
+    s+=`<g opacity="${lp}"><line x1="${X+8}" y1="${Y}" x2="452" y2="${ly-8}" stroke="#FA5400" stroke-width="1.4" opacity="${(1-off)*.9}"/><circle cx="452" cy="${ly-8}" r="4" fill="#FA5400"/>
+      ${pD(476,ly,'0'+(i+1),34,'#FA5400',{a:'start'})}${pD(530,ly,lab,30,'#111',{a:'start'})}</g>`});
+  return s},
+'etq-zone'(t,L,C){
+  let s=pDefs()+pStudio();const zp=pseg(t,.8,1.8);
+  s+=pTag(pTagFrom(L,{x:40,y:34,k:.92,zone:L('zone'),zp,dim:pseg(t,.8,1.4)}));
+  s+=pK(400,70,L('kicker'),'#FA5400',{a:'start',op:pfade(t,1.2,1.7)})+pD(400,112,L('titre'),40,'#111',{a:'start',op:pfade(t,1.3,1.9)});
+  for(let i=1;i<=8;i++){const v=L('i'+i);if(!v)continue;const[a,b]=pSplit(v),st=2.2+(i-1)*.55,p=pfade(t,st,st+.5),y=150+(i-1)*44;
+    s+=`<g opacity="${p}" transform="translate(${(1-p)*18} 0)"><rect x="400" y="${y-24}" width="4" height="32" fill="#FA5400"/>${pD(416,y,a,24,'#111',{a:'start'})}${b?pK(416,y+15,b,'#6b6b6b',{a:'start',fs:10.5}):''}</g>`}
+  return s},
+'etq-sku'(t,L,C){
+  let s=pDefs()+pStudio();const zp=pseg(t,.8,1.8);
+  s+=pTag(pTagFrom(L,{x:40,y:34,k:.92,zone:'sku',zp,dim:pseg(t,.8,1.4)}));
+  s+=pK(400,70,L('kicker'),'#FA5400',{a:'start',op:pfade(t,1.2,1.7)})+pD(400,112,L('titre'),30,'#111',{a:'start',op:pfade(t,1.3,1.9)});
+  const pr=L('produit'),co=L('couleur'),big=pfade(t,2.2,2.9),split=pseg(t,3.4,4.4);
+  const w1=pr.length*32,x0=400,gap=22+30*split;
+  s+=`<g opacity="${big}">${pD(x0,232,pr,54,'#111',{a:'start',ls:'.02em'})}${pD(x0+w1+gap*.35,232,'-',54,'#9a9a9a',{a:'start'})}${pD(x0+w1+gap,232,co,54,'#FA5400',{a:'start',ls:'.02em'})}</g>`;
+  const b1=pfade(t,4.6,5.2),b2=pfade(t,6,6.6);
+  s+=`<g opacity="${b1}"><path d="M${x0} 252 v10 H${x0+w1-6} v-10" fill="none" stroke="#111" stroke-width="2.5"/>${pD(x0,296,L('lab_produit'),22,'#111',{a:'start'})}${L('sub_produit')?pK(x0,316,L('sub_produit'),'#6b6b6b',{a:'start',fs:10}):''}</g>`;
+  const cx=x0+w1+gap,cw=co.length*32;
+  s+=`<g opacity="${b2}"><path d="M${cx} 252 v10 H${cx+cw-4} v-10" fill="none" stroke="#FA5400" stroke-width="2.5"/>${pD(cx+cw,350,L('lab_couleur'),22,'#FA5400',{a:'end'})}${L('sub_couleur')?pK(cx+cw,370,L('sub_couleur'),'#6b6b6b',{a:'end',fs:10}):''}<line x1="${cx+cw/2}" y1="266" x2="${cx+cw/2}" y2="328" stroke="#FA5400" stroke-width="1.4"/></g>`;
+  return s},
+'etq-cat'(t,L,C){
+  let s=pDefs()+pStudio();const zp=pseg(t,.6,1.5);
+  s+=pTag(pTagFrom(L,{x:28,y:48,k:.82,zone:'cat',zp,dim:pseg(t,.6,1.2)}));
+  s+=pK(296,46,L('kicker'),'#FA5400',{a:'start',op:pfade(t,1,1.5)});
+  const G=[['a',L('f1'),296],['b',L('f2'),548]].map(g=>{const items=[];for(let i=1;i<=8;i++){const v=L(g[0]+i);if(v)items.push(pSplit(v))}return g.concat([items])});
+  G.forEach(([pre,title,x,items],gi)=>{
+    const g0=gi?1.6+G[0][3].length*.3+1.6:1.6;
+    const hp=pfade(t,g0,g0+.4);
+    s+=`<g opacity="${hp}">${pD(x,92,String(gi+1),44,'#FA5400',{a:'start'})}<rect x="${x+34}" y="62" width="2" height="34" fill="#d4d4d4"/></g>`;
+    items.forEach(([a,b],i)=>{const st=g0+.4+i*.3,p=pfade(t,st,st+.28),y=132+i*36;
+      s+=`<g opacity="${p}" transform="translate(${(1-p)*14} 0)">${pD(x,y,a,19,'#111',{a:'start'})}${b?pK(x,y+13,b,'#6b6b6b',{a:'start',fs:9.5}):''}</g>`});
+    const sp=pfade(t,g0+.6+items.length*.3,g0+1+items.length*.3);const by=132+items.length*36+4;
+    s+=`<g opacity="${sp}"><rect x="${x}" y="${by-14}" width="232" height="34" fill="#111"/>${pK(x+12,by+7,title,'#fff',{a:'start',fs:10,ls:'.1em'})}</g>`});
+  return s},
+'etq-taille'(t,L,C){
+  let s=pDefs()+pStudio();const N=[];for(let i=1;i<=8;i++){const v=L('t'+i);if(v)N.push([...pSplit(v),L('c'+i)||'#ddd'])}
+  const zp=pseg(t,.6,1.5),cy=t>4.2?Math.floor((t-4.2)/1.3)%N.length:-1,cur=cy>=0?N[cy]:null;
+  s+=pTag(pTagFrom(L,Object.assign({x:28,y:34,k:.86,zone:'taille',zp,dim:pseg(t,.6,1.2)*(cy>=0?.0:1)},cur?{band:cur[2],t1:cur[0],t2:cur[1],bandDark:lum(cur[2])<.35}:{})));
+  s+=pK(320,60,L('kicker'),'#FA5400',{a:'start',op:pfade(t,1,1.5)})+pD(320,100,L('titre'),30,'#111',{a:'start',op:pfade(t,1.1,1.6)});
+  N.forEach(([a,b,c],i)=>{const st=1.8+i*.35,p=pfade(t,st,st+.4),x=320+i*76,on=i===cy;
+    s+=`<g opacity="${p}" transform="translate(0 ${(1-p)*16-(on?8:0)})"><rect x="${x}" y="150" width="66" height="84" rx="6" fill="${c}" stroke="${on?'#111':'#000'}" stroke-opacity="${on?1:.12}" stroke-width="${on?3:1}"/>
+      ${pD(x+33,200,a,a.length>2?22:28,lum(c)<.35?'#fff':'#111')}${b?pK(x+33,222,b,lum(c)<.35?'#fff':'#333',{fs:10,ls:'.06em'}):''}</g>`});
+  const cp=pfade(t,4.2,4.8);s+=`<g opacity="${cp}">${pK(320,290,L('note1'),'#333',{a:'start',fs:12})}${pK(320,312,L('note2'),'#6b6b6b',{a:'start',fs:12})}</g>`;
+  return s},
+'etq-kids'(t,L,C){
+  let s=pDefs()+pStudio();
+  s+=pK(80,70,L('kicker'),'#FA5400',{a:'start',op:pfade(t,.3,.8)})+pD(80,116,L('titre'),44,'#111',{a:'start',op:pfade(t,.4,1)});
+  const R=[];for(let i=1;i<=8;i++){const v=L('t'+i);if(v)R.push([v,L('a'+i),L('c'+i)||'#ddd'])}
+  R.forEach(([z,a,c],i)=>{const st=1.2+i*.7,p=pfade(t,st,st+.5),y=150+i*56;
+    s+=`<g opacity="${p}" transform="translate(${(1-p)*24} 0)"><rect x="80" y="${y}" width="86" height="44" rx="6" fill="${c}" stroke="#000" stroke-opacity=".12"/>${pD(123,y+31,z,24,lum(c)<.35?'#fff':'#111')}
+      <rect x="180" y="${y+21}" width="${120*p}" height="2" fill="#d4d4d4"/>${pD(320,y+32,a,32,'#111',{a:'start'})}</g>`});
+  s+=pTag(pTagFrom(L,{x:560,y:80,k:.62,build:pseg(t,.2,2.2)}));
+  return s}
+};
 /* Carton titre de la vidéo (style campagne) */
 const PCARD=1.7;
 // Vitesse de lecture : plus lent pour laisser le temps de lire les sous-titres
