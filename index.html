@@ -920,7 +920,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v3.8</div>
+<div id="appVer">v3.9</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2222,15 +2222,16 @@ const pfade=(t,a,b)=>pout(pcl((t-a)/(b-a),0,1));
 const ptxt=(x,y,s,o)=>{o=o||{};return`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||'#111'}"${o.op!=null?` opacity="${o.op}"`:''} letter-spacing="${o.ls!=null?o.ls:(o.d?'.02em':'.08em')}" style="font-family:${o.d?'var(--disp)':'Inter,system-ui,sans-serif'}">${s}</text>`};
 const pD=(x,y,s,fs,c,o)=>ptxt(x,y,s,Object.assign({fs,c,d:true,fw:700},o||{}));
 const pK=(x,y,s,c,o)=>ptxt(x,y,s,Object.assign({fs:11,c:c||'#6b6b6b',fw:700,ls:'.16em'},o||{}));
-const pDefs=()=>`<defs>
+const PDEFS_GRAD=`
 <linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".20"/></linearGradient>
 <linearGradient id="gSide" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
 <linearGradient id="gStudio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f6f6"/><stop offset=".66" stop-color="#ececec"/><stop offset=".66" stop-color="#e2e2e2"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient>
 <radialGradient id="gShadow"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <linearGradient id="gMetal" x1="0" x2="1"><stop offset="0" stop-color="#2b2b2b"/><stop offset=".5" stop-color="#0f0f0f"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient>
 <linearGradient id="gRail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a5a"/><stop offset=".45" stop-color="#151515"/><stop offset="1" stop-color="#000"/></linearGradient>
-</defs>`;
-const pStudio=t=>`<rect width="800" height="450" fill="url(#gStudio)"/>${t!=null?`<ellipse cx="${400+170*Math.sin(t*.35)}" cy="120" rx="360" ry="200" fill="#fff" opacity=".55" style="filter:blur(30px)"/>`:''}`;
+`;
+const pDefs=()=>''; // les dégradés et motifs sont posés une seule fois (voir svgStage)
+const pStudio=t=>`<rect width="800" height="450" fill="url(#gStudio)"/><rect width="800" height="450" fill="url(#gGlow)"/>`;
 /* Portant roulant (comme en réserve) : 2 montants, barre haute, barre de penderie plus basse, pieds en biais à roulettes */
 function pRack(ox,oy,k,w,o){o=o||{};const op=o.op!=null?o.op:1;
   let s=`<g transform="translate(${ox} ${oy}) scale(${k})" opacity="${op}">`;
@@ -2301,10 +2302,10 @@ function pTag(o){const b=o.build!=null?o.build:1,ph=(a,c)=>pfade(b,a,c),k=o.k||1
   s+=T(30,132,o.sku,17,400,'start',.3)+T(30,160,o.g1,20,800,'start',.36)+T(30,184,o.g2,20,800,'start',.4)+T(274,130,o.cat,12,500,'end',.44)+T(274,162,o.t1,26,800,'end',.48)+T(274,190,o.t2,26,800,'end',.52);
   // RFID, QR, codes-barres
   const p2=ph(.55,.68);s+=`<g opacity="${p2}"><rect x="44" y="222" width="104" height="38" fill="none" stroke="#111" stroke-width="1.6"/><rect x="54" y="232" width="20" height="18" rx="2" fill="none" stroke="#111" stroke-width="1.4"/><text x="64" y="244" text-anchor="middle" font-size="6" font-weight="800" style="font-family:Inter,system-ui,sans-serif">RFID</text><text x="86" y="248" font-size="15" style="font-family:Inter,system-ui,sans-serif">${o.rfid||''}</text></g>`;
-  s+=`<g transform="translate(206 214)" opacity="${p2}">${[[0,0],[10,0],[0,10]].map(([x,y])=>`<rect x="${x*4}" y="${y*4}" width="20" height="20" fill="none" stroke="#111" stroke-width="4"/><rect x="${x*4+6}" y="${y*4+6}" width="8" height="8" fill="#111"/>`).join('')}${TAG_QR.map(([x,y])=>`<rect x="${x*4}" y="${y*4}" width="4" height="4" fill="#111"/>`).join('')}</g>`;
-  const nb=Math.floor(TAG_BARS.length*ph(.62,.95)),nb2=Math.floor(TAG_BARS2.length*ph(.7,.98));
-  s+=`<g transform="translate(36 282)">${TAG_BARS.slice(0,nb).map(([x,w])=>`<rect x="${x*.62}" y="0" width="${w*.62}" height="52" fill="#111"/>`).join('')}</g>`;
-  s+=`<g transform="translate(200 288)">${TAG_BARS2.slice(0,nb2).map(([x,w])=>`<rect x="${x*.9}" y="0" width="${w*.9}" height="46" fill="#111"/>`).join('')}</g>`;
+  s+=`<use href="#tagQR" transform="translate(206 214)" opacity="${p2}"/>`;
+  const b1=ph(.62,.95),b2=ph(.7,.98);
+  s+=`<clipPath id="tagC1"><rect x="36" y="280" width="${142*b1}" height="56"/></clipPath><clipPath id="tagC2"><rect x="200" y="286" width="${62*b2}" height="50"/></clipPath>`;
+  s+=`<use href="#tagB1" clip-path="url(#tagC1)"/><use href="#tagB2" clip-path="url(#tagC2)"/>`;
   s+=`<text x="36" y="348" font-size="10" letter-spacing=".3em" opacity="${ph(.9,1)}" style="font-family:Inter,system-ui,sans-serif">1 98960 82354 5</text>`;
   if(o.dim)s+=`<path d="M0 0H300V400H0Z${o.zone&&ZONES[o.zone]?(()=>{const[x,y,w,h]=ZONES[o.zone];return`M${x-4} ${y-4}v${h+8}h${w+8}v${-h-8}Z`})():''}" fill="#fff" fill-opacity="${.72*o.dim}" fill-rule="evenodd"/>`;
   if(o.zone&&ZONES[o.zone]&&o.zp>0){const[x,y,w,h]=ZONES[o.zone],g=o.zp>=1?.5+.5*Math.sin(tt*3.2):0;
@@ -2313,6 +2314,11 @@ function pTag(o){const b=o.build!=null?o.build:1,ph=(a,c)=>pfade(b,a,c),k=o.k||1
   return s+'</g>'}
 const pTagFrom=(L,extra)=>Object.assign({sku:L('sku'),g1:L('g1'),g2:L('g2'),cat:L('cat'),t1:L('taille1'),t2:L('taille2'),rfid:L('rfid'),band:L('bande')||'#f5d63d'},extra||{});
 const pSplit=v=>{const i=v.indexOf('|');return i<0?[v,'']:[v.slice(0,i),v.slice(i+1)]};
+const TAG_DEFS=`<g id="tagQR">${[[0,0],[10,0],[0,10]].map(([x,y])=>`<rect x="${x*4}" y="${y*4}" width="20" height="20" fill="none" stroke="#111" stroke-width="4"/><rect x="${x*4+6}" y="${y*4+6}" width="8" height="8" fill="#111"/>`).join('')}${TAG_QR.map(([x,y])=>`<rect x="${x*4}" y="${y*4}" width="4" height="4" fill="#111"/>`).join('')}</g>
+<g id="tagB1">${TAG_BARS.map(([x,w])=>`<rect x="${36+x*.62}" y="282" width="${w*.62}" height="52" fill="#111"/>`).join('')}</g>
+<g id="tagB2">${TAG_BARS2.map(([x,w])=>`<rect x="${200+x*.9}" y="288" width="${w*.9}" height="46" fill="#111"/>`).join('')}</g>`;
+// Scène SVG : décor statique posé une fois, seule la couche animée est redessinée à chaque image
+function svgStage(svg){svg.innerHTML=`<defs>${PDEFS_GRAD}<radialGradient id="gGlow" cx=".5" cy=".18" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>${TAG_DEFS}</defs><g class="prF"></g>`;return svg.querySelector('.prF')}
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255};
 /* Animations génériques : aucun contenu métier ici. Textes, libellés, couleurs et étapes viennent du fichier de formation. */
 const ANIMS={
@@ -2500,12 +2506,17 @@ priorites(t,L,C){
   return s},
 'etq-kids'(t,L,C){
   let s=pDefs()+pStudio(t);
-  s+=pK(80,70,L('kicker'),'#FA5400',{a:'start',op:pfade(t,.3,.8)})+pD(80,116,L('titre'),44,'#111',{a:'start',op:pfade(t,.4,1)});
-  const R=[];for(let i=1;i<=8;i++){const v=L('t'+i);if(v)R.push([v,L('a'+i),L('c'+i)||'#ddd'])}
-  R.forEach(([z,a,c],i)=>{const st=1.2+i*.7,p=pfade(t,st,st+.5),y=150+i*56;
-    const sc=1+.1*Math.sin(Math.PI*pcl((t-st)/.5,0,1));s+=`<g opacity="${p}" transform="translate(${(1-p)*24} 0)"><rect x="${123-43*sc}" y="${y+22-22*sc}" width="${86*sc}" height="${44*sc}" rx="6" fill="${c}" stroke="#000" stroke-opacity=".12"/>${pD(123,y+31,z,24,lum(c)<.35?'#fff':'#111')}
-      <rect x="180" y="${y+21}" width="${120*p}" height="2" fill="#d4d4d4"/>${pD(320,y+32,a,32,'#111',{a:'start'})}</g>`});
-  s+=pTag(pTagFrom(L,{t,x:560,y:80,k:.62,build:pseg(t,.2,2.2)}));
+  s+=pK(70,62,L('kicker'),'#FA5400',{a:'start',op:pfade(t,.3,.8)})+pD(70,104,L('titre'),40,'#111',{a:'start',op:pfade(t,.4,1)});
+  const R=[];for(let i=1;i<=8;i++){const v=L('t'+i);if(v)R.push([v,L('a'+i),L('b'+i),L('h'+i),L('c'+i)||'#ddd'])}
+  const X1=200,X2=470,h1=pfade(t,.9,1.4),h2=pfade(t,1.2+R.length*.45,1.7+R.length*.45);
+  s+=`<g opacity="${h1}">${pK(X1,150,L('col1'),'#111',{a:'start',fs:12})}${L('sub1')?pK(X1,166,L('sub1'),'#8a8a8a',{a:'start',fs:9}):''}</g>`;
+  s+=`<g opacity="${h2}">${pK(X2,150,L('col2'),'#111',{a:'start',fs:12})}${L('sub2')?pK(X2,166,L('sub2'),'#8a8a8a',{a:'start',fs:9}):''}</g>`;
+  s+=`<rect x="${X2-26}" y="138" width="1.5" height="${250*h2}" fill="#cfcfcf"/>`;
+  R.forEach(([z,a,b,h,c],i)=>{const y=196+i*48,st=1.1+i*.45,p=pfade(t,st,st+.5),st2=1.4+R.length*.45+i*.45,p2=pfade(t,st2,st2+.5),dk=lum(c)<.35?'#fff':'#111';
+    const pop=1+.08*Math.sin(Math.PI*pcl((t-st)/.5,0,1));
+    s+=`<g opacity="${p}"><g transform="translate(115 ${y+16}) scale(${pop}) translate(-115 ${-(y+16)})"><rect x="76" y="${y-2}" width="78" height="36" rx="5" fill="${c}" stroke="#000" stroke-opacity=".12"/>${pD(115,y+24,z,21,dk)}</g>
+      <g transform="translate(${(1-p)*20} 0)">${pD(X1,y+26,a,28,'#111',{a:'start'})}</g></g>`;
+    if(b)s+=`<g opacity="${p2}" transform="translate(${(1-p2)*20} 0)">${pD(X2,y+20,b,24,'#111',{a:'start'})}${h?pK(X2,y+34,h,'#FA5400',{a:'start',fs:10.5,ls:'.06em'}):''}</g>`});
   return s}
 };
 /* Carton titre de la vidéo (style campagne) */
@@ -2535,7 +2546,7 @@ function normFormation(f){
       astuce:e.astuce?{titre:txt(e.astuce.titre,30),texte:safeHTML(txt(e.astuce.texte,600))}:undefined,
       attention:e.attention?{titre:txt(e.attention.titre,30),texte:safeHTML(txt(e.attention.texte,600))}:undefined,
       sousTitres:(Array.isArray(e.sousTitres)?e.sousTitres:[]).slice(0,12).map(c=>[+c[0]||0,txt(c[1],140)]),
-      libelles:Object.fromEntries(Object.entries(e.libelles||{}).slice(0,30).map(([k,v])=>[txt(k,20),txt(v,60)]))}))}}
+      libelles:Object.fromEntries(Object.entries(e.libelles||{}).slice(0,120).map(([k,v])=>[txt(k,20),txt(v,60)]))}))}}
 const formList=()=>Object.values(state.formations||{});
 const curForm=()=>(state.formations||{})[procForm]||null;
 let procForm=null,SC=[],procColors={};
@@ -2609,7 +2620,7 @@ function renderProcess(){
         ${s.note?`<p class="prNote">${esc(s.note)}</p>`:''}</div></div>
       <div class="prNav"><button class="btn" data-step="${procStep-1}" ${procStep?'':'disabled'}>← Précédent</button>
         ${last?`<button class="btn primary" data-pv="form">Terminé ✓</button>`:`<button class="btn primary" data-step="${procStep+1}">Suivant →</button>`}</div></div>`;
-    procT0=performance.now();const svg=$('#prSvg');
+    procT0=performance.now();const svg=svgStage($('#prSvg'));
     const loop=now=>{if(mode!=='process'||procView!=='steps')return;let t=(now-procT0)/1000*PSPEED_STEP;const d=s.dur+2;t=t%d;svg.innerHTML=s.draw(Math.min(t,s.dur));procRaf=requestAnimationFrame(loop)};procRaf=requestAnimationFrame(loop);
   }else if(procView==='video'){
     const tot=procTotal();let acc=0;const marks=SC.map(s=>{const a=acc;acc+=s.dur+PCARD;return a});
@@ -2619,7 +2630,7 @@ function renderProcess(){
       <div class="prVBar" id="prVBar">${SC.map((s,i)=>`<button data-vs="${i}" style="flex:${s.dur+PCARD}"><i></i></button>`).join('')}</div>
       <div class="prVCtl"><button data-v="prev">${ic('prev')}</button><button data-v="play" id="prVPlay" class="big">${ic('pause')}</button><button data-v="next">${ic('next')}</button></div>
       <div class="prVEnd" id="prVEnd" hidden><b>Bravo, tu connais le process ${esc(f.titre)} ✓</b><div><button class="btn" data-v="again">↻ Revoir la vidéo</button><button class="btn primary" data-pv="steps" data-s0="1">Voir étape par étape</button></div></div></div>`;
-    procLastTs=performance.now();const svg=$('#prVSvg'),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
+    procLastTs=performance.now();const svg=svgStage($('#prVSvg')),cap=$('#prVCap'),bars=[...document.querySelectorAll('#prVBar i')];
     const loop=now=>{if(mode!=='process'||procView!=='video')return;
       if(procPlay){procVT+=(now-procLastTs)/1000*PSPEED}procLastTs=now;
       if(procVT>=tot){procVT=tot;procPlay=false;$('#prVEnd').hidden=false;$('#prVPlay').innerHTML=ic('play')}
