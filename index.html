@@ -921,7 +921,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.1</div>
+<div id="appVer">v4.2</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2551,8 +2551,9 @@ const PCARD=1.3;
 // Vitesse de lecture : plus lent pour laisser le temps de lire les sous-titres
 const PSPEED=1,PSPEED_STEP=.9;
 /* Voix off française (synthèse vocale de l'iPad) : choisit la voix française la plus naturelle installée */
-const VO={on:true,voice:null,speaking:false,scene:-1,
-  ok(){return typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'},
+const VO={on:false,voice:null,speaking:false,scene:-1,
+  // Voix de synthèse désactivée : trop robotique et mauvaise prononciation des mots anglais
+  ok(){return false},
   pick(){if(!this.ok())return null;const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));if(!vs.length)return null;
     const sc=v=>(/premium/i.test(v.name)?100:0)+(/enhanced|amélior/i.test(v.name)?60:0)+(/siri/i.test(v.name)?50:0)+(/audrey|aurélie|thomas|amélie|marie|daniel|hortense|julie|paul/i.test(v.name)?12:0)+(v.lang==='fr-FR'?6:0)+(v.localService?2:0)-(/compact|eloquence|grandma|grandpa|jacques|flo|eddy|reed|rocko|sandy|shelley|bubbles|bad news|good news|bells|boing|cellos|organ|superstar|trinoids|whisper|wobble|zarvox|albert|jester/i.test(v.name)?80:0);
     return vs.sort((a,b)=>sc(b)-sc(a))[0]},
