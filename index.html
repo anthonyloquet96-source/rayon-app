@@ -924,7 +924,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.0</div>
+<div id="appVer">v5.1</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2358,7 +2358,7 @@ function pMur(t,L,o){o=o||{};let s=`<rect width="800" height="450" fill="#ecebe8
   // bas : merch classique (D barres)
   const bf=o.botFill!=null?o.botFill:1,bfAt=o.botAt||(i=>pcl(bf*MUR.n-i,0,1)),split=o.split!=null?o.split:(+L('split')||0);
   for(let i=0;i<MUR.n;i++){const x=murX(i)+5,w=MUR.cw-10;
-    if(o.botFO===i){s+=`<g opacity="${o.botFOop!=null?o.botFOop:1}">${pFace(x+w/2,MUR.bot,'#9a9da3','hoodie',{k:.66})}</g>`;continue}
+    if(o.botFO===i){s+=`<g opacity="${o.botFOop!=null?o.botFOop:1}">${pFace(x+w/2,MUR.bot,o.botFOcol||'#9a9da3',o.botFOtype||'hoodie',{k:.66})}</g>`;continue}
     s+=`<rect x="${x-3}" y="${MUR.bot-3}" width="${w+6}" height="5" rx="2" fill="#111"/>`;
     if(bf>0)s+=`<g opacity="${bfAt(i)}">${pSide(x,x+w-6,MUR.bot,split&&i>=split?MUR.hBot*.6:MUR.hBot,(j)=>MIXC[(i*5+j*7)%MIXC.length],{gap:8.5})}</g>`}
   // haut : vitrine
@@ -2759,7 +2759,7 @@ priorites(t,L,C){
   return s},
 'mur-split'(t,L,C){
   const sp=+L('split')||4,f1=pseg(t,.3,1.6),f2=pseg(t,1.6,2.9);
-  let s=pMur(t,L,{split:sp,topAt:c=>pout(pcl((c.i<sp?f1*sp:f2*(MUR.n-sp))-(c.i<sp?c.i:c.i-sp),0,1)),botAt:i=>pcl((i<sp?f1*sp:f2*(MUR.n-sp))-(i<sp?i:i-sp),0,1)});
+  let s=pMur(t,L,{split:sp,botFO:sp,botFOtype:'tee',botFOcol:'#1f2a44',botFOop:pcl(f2*(MUR.n-sp),0,1),topAt:c=>pout(pcl((c.i<sp?f1*sp:f2*(MUR.n-sp))-(c.i<sp?c.i:c.i-sp),0,1)),botAt:i=>pcl((i<sp?f1*sp:f2*(MUR.n-sp))-(i<sp?i:i-sp),0,1)});
   const x0=murX(0),x1=murX(sp),x2=murX(MUR.n);
   // zones : haut + bas
   const z1=pseg(t,3,3.7),z2=pseg(t,3.5,4.2),zo=1-pfade(t,6.4,6.8);
@@ -2767,7 +2767,7 @@ priorites(t,L,C){
   s+=`<g opacity="${pfade(t,3.1,3.5)}"><rect x="${x0}" y="86" width="${x1-x0}" height="20" fill="#FA5400"/>${pK((x0+x1)/2,100,L('s1'),'#fff',{fs:10})}</g><g opacity="${pfade(t,3.6,4)}"><rect x="${x1}" y="86" width="${x2-x1}" height="20" fill="#fff"/>${pK((x1+x2)/2,100,L('s2'),'#111',{fs:10})}</g>`;
   // séparation au même endroit, en haut et en bas
   const lp=pseg(t,4.4,5.2);s+=`<path d="M${x1} 106 V${106+334*lp}" stroke="#FA5400" stroke-width="4" stroke-dasharray="9 6"/>`;
-  const fo=pfade(t,5,5.4);s+=`<g opacity="${fo}">${pFrame(x1+3,110,MUR.cw-6,MUR.bot-118,pseg(t,5,5.6))}</g>`;
+  const fo=pfade(t,5,5.4);s+=`<g opacity="${fo}">${pFrame(x1+3,110,MUR.cw-6,MUR.bot-118,pseg(t,5,5.6))}${pFrame(x1+3,MUR.bot-14,MUR.cw-6,140,pseg(t,5.2,5.8))}</g>`;
   s+=`<g opacity="${pfade(t,5.4,5.9)}">${pTagBox(130,392,L('note'),L('sub'),1,true)}</g>`;
   return s}};
 
