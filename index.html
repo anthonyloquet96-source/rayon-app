@@ -924,7 +924,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.9</div>
+<div id="appVer">v5.0</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2356,19 +2356,20 @@ function pMur(t,L,o){o=o||{};let s=`<rect width="800" height="450" fill="#ecebe8
   s+=`<text x="400" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="#f2f2f2" letter-spacing=".04em" style="font-family:var(--disp)" opacity="${o.signOp!=null?o.signOp:1}">${L('enseigne')}</text>`;
   for(let i=0;i<=MUR.n;i++)s+=`<rect x="${murX(i)-2}" y="106" width="4" height="334" fill="#1a1a1a"/>`;
   // bas : merch classique (D barres)
-  const bf=o.botFill!=null?o.botFill:1,split=o.split!=null?o.split:(+L('split')||0);
+  const bf=o.botFill!=null?o.botFill:1,bfAt=o.botAt||(i=>pcl(bf*MUR.n-i,0,1)),split=o.split!=null?o.split:(+L('split')||0);
   for(let i=0;i<MUR.n;i++){const x=murX(i)+5,w=MUR.cw-10;
+    if(o.botFO===i){s+=`<g opacity="${o.botFOop!=null?o.botFOop:1}">${pFace(x+w/2,MUR.bot,'#9a9da3','hoodie',{k:.66})}</g>`;continue}
     s+=`<rect x="${x-3}" y="${MUR.bot-3}" width="${w+6}" height="5" rx="2" fill="#111"/>`;
-    if(bf>0)s+=`<g opacity="${pcl(bf*MUR.n-i,0,1)}">${pSide(x,x+w-6,MUR.bot,MUR.hBot,(j)=>MIXC[(i*5+j*7)%MIXC.length],{gap:8.5})}</g>`}
+    if(bf>0)s+=`<g opacity="${bfAt(i)}">${pSide(x,x+w-6,MUR.bot,split&&i>=split?MUR.hBot*.6:MUR.hBot,(j)=>MIXC[(i*5+j*7)%MIXC.length],{gap:8.5})}</g>`}
   // haut : vitrine
   const motif=colList(o.motif||L('motif')||'FO,DB,DB,FO,DB,DB,FO,DB'),cols=o.cols||colList(L('couleurs')).map(colHex);
   let ci=0,k=0;const cells=[];
   for(const m of motif){if(ci>=MUR.n)break;const span=m==='DD'?2:1;cells.push({m,i:ci,span,col:cols[k%Math.max(1,cols.length)]||'#9a9da3',col2:cols[(k+1)%Math.max(1,cols.length)]});ci+=span;k+=span}
   const tf=o.fill!=null?o.fill:1;
-  cells.forEach((c,j)=>{const p=pcl(tf*cells.length-j,0,1);if(p<=0&&o.fill!=null)return;
+  cells.forEach((c,j)=>{const p=o.topAt?o.topAt(c):pcl(tf*cells.length-j,0,1);if(p<=0&&o.fill!=null)return;
     const x=murX(c.i)+5,w=MUR.cw*c.span-10,op=o.fill!=null?pout(p):1;
-    if(c.m==='FO'){s+=`<g opacity="${op}" transform="translate(0 ${(1-op)*-14})">${pFace(x+w/2,MUR.top,c.col,split&&c.i>=split?'crew':'hoodie',{k:.66})}</g>`}
-    else{s+=`<rect x="${x-3}" y="${MUR.top-3}" width="${w+6}" height="5" rx="2" fill="#111"/><g opacity="${op}">${pSide(x,x+w-6,MUR.top,MUR.hTop,(jj,n)=>c.m==='DD'&&jj>=n/2?c.col2:c.col,{gap:o.gap||9})}</g>`}
+    if(c.m==='FO'){s+=`<g opacity="${op}" transform="translate(0 ${(1-op)*-14})">${pFace(x+w/2,MUR.top,c.col,(o.foType&&o.foType(c))||(split&&c.i>=split?'tee':'hoodie'),{k:.66})}</g>`}
+    else{s+=`<rect x="${x-3}" y="${MUR.top-3}" width="${w+6}" height="5" rx="2" fill="#111"/><g opacity="${op}">${pSide(x,x+w-6,MUR.top,split&&c.i>=split?MUR.hTop*.62:MUR.hTop,(jj,n)=>c.m==='DD'&&jj>=n/2?c.col2:c.col,{gap:o.gap||9})}</g>`}
     if(o.labels)s+=`<g opacity="${op}">${pK(x+w/2,MUR.top+MUR.hTop+28,c.m==='FO'?L('lab_fo'):c.m==='DD'?L('lab_dd'):L('lab_db'),'#111',{fs:9})}</g>`});
   o._cells=cells;o._split=split;
   if(o.dimTop)s+=`<rect x="0" y="106" width="800" height="${MUR.bot-110}" fill="#ecebe8" opacity="${.78*o.dimTop}"/>`;
@@ -2701,25 +2702,51 @@ priorites(t,L,C){
     s+=`<g opacity="${p}" transform="translate(${(1-p)*20} 0)"><rect x="470" y="${y-20+28*(1-p)}" width="4" height="${28*p}" fill="#FA5400"/>${pD(484,y,pSplit(v)[0],19,'#111',{a:'start'})}${pSplit(v)[1]?pK(484,y+15,pSplit(v)[1],'#6b6b6b',{a:'start',fs:9.5}):''}</g>`}
   return s},
 'mur-db'(t,L,C){
-  let s=`<rect width="800" height="450" fill="url(#gStudio)"/>`;const cols=colList(L('couleurs')).map(colHex);
-  s+=`<ellipse cx="400" cy="372" rx="360" ry="16" fill="url(#gFloor)"/>`;
-  const n=30,sp=pseg(t,3,4.6),g=plerp(9,22.5,sp),x0=400-(n-1)*g/2-6,Y=150,W=12;
-  s+=`<rect x="44" y="${Y-3}" width="712" height="6" rx="3" fill="#111"/>`;
-  const f=8,fall=pseg(t,1.4,2.4),back=pfade(t,4.6,5.1),odd=13,fix=pseg(t,6.6,7.2),br=pseg(t,5.2,6.2);
-  for(let i=0;i<n;i++){const c=cols[Math.min(cols.length-1,Math.floor(i/(n/cols.length)))]||'#999';let x=x0+i*g;
-    const tilt=(1-sp)*((i%2)?5:-5);let tr=`rotate(${tilt} ${x+W/2} ${Y})`,op=1;
-    if(i===f){if(t<4.6){tr=`translate(${fall*30} ${fall*230}) rotate(${tilt+fall*40} ${x+W/2} ${Y})`;op=1-pfade(t,1.9,2.3)}else op=back}
-    if(i===17)tr+=` translate(${Math.sin(Math.PI*br)*9} 0)`;
-    s+=`<g transform="${tr}" opacity="${op}">${pSide1(x,Y,168-((i*11)%9),c,W)}</g>`;
-    if(i===odd)s+=`<path d="M${x+W*.5} ${Y-1} v-7 a3.2 3.2 0 1 1 3.6 -3.2" fill="none" stroke="${fix>.5?'#c9c9c9':'#6b3d1f'}" stroke-width="${fix>.5?1.2:3}"/>`}
-  // repères d'espace entre les produits
-  const mp=pfade(t,4.7,5.2)*(1-pfade(t,6.2,6.6));if(mp>0){let gp='';for(let i=0;i<n-1;i++){const a=x0+i*g+W+2.5,b=x0+(i+1)*g-1.5;gp+=`<rect x="${a}" y="${Y+10}" width="${Math.max(0,b-a)}" height="150" rx="2"/>`}
-    const sw=pseg(t,4.7,5.9);s+=`<g fill="#FA5400" opacity="${mp*.22}">${gp}</g><rect x="${plerp(x0-40,x0+(n-1)*g,sw)}" y="${Y+6}" width="60" height="160" fill="url(#gSweep)" opacity="${mp*.5*Math.sin(Math.PI*sw)}"/>`}
+  let s=`<rect width="800" height="450" fill="url(#gStudio)"/>`;const cols=colList(L('couleurs')).map(colHex),nc=Math.max(1,cols.length);
+  const per=8,N=nc*per,keepN=nc*6,Y=146,aer=pease(pseg(t,3.3,4.7)),sag=9*(1-aer);
+  s+=`<ellipse cx="400" cy="378" rx="370" ry="16" fill="url(#gFloor)"/>`;
+  // barre (qui plie sous le poids)
+  s+=`<path d="M44 ${Y} Q400 ${Y+sag*2} 756 ${Y}" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  const bad=pfade(t,.7,1.1)*(1-pfade(t,3.1,3.4));s+=`<path d="M40 ${Y-34} H760 V${Y+190} H40 Z" fill="none" stroke="#d93a35" stroke-width="3" rx="8" opacity="${bad*(.55+.45*Math.sin(t*7))}"/>`;
+  const gx0=56,cg=(756-56-16)/(N-1),sg=19,sx0=400-(keepN-1)*sg/2-6;let k=0;const sizes=(colList(L('ordre_tailles')).length===6?colList(L('ordre_tailles')):['XS','S','M','L','XL','XXL']);
+  const cub=[];const lift=pseg(t,2,3.2);
+  for(let j=0;j<N;j++){const ci=Math.floor(j/per),lj=j%per,c=cols[ci],rem=lj===2||lj===5;
+    const cx=gx0+j*cg,ccy=Y+sag*2*(1-Math.pow((cx-400)/356,2));
+    if(rem){const d=pcl(lift*1.6-(ci/nc)*.6,0,1),e=pease(d);if(d>=1)continue;
+      s+=`<g opacity="${1-e}" transform="translate(${e*10} ${-e*120})">${pSide1(cx,ccy,170,c,15)}</g>`;continue}
+    const x=plerp(cx,sx0+k*sg,aer),y=plerp(ccy,Y,aer),w=plerp(15,12,aer),tilt=(1-aer)*((j%2)?3.5:-3.5),idx=k%6;
+    s+=`<g transform="rotate(${tilt} ${x+w/2} ${y})">${pSide1(x,y,168-((j*11)%9),c,w)}</g>`;
+    if(k===16)cub.odd=[x+w/2,y];cub.push([x+w/2,y,sizes[idx],idx]);k++}
+  // espace qui respire
+  const gp=pfade(t,4.6,5)*(1-pfade(t,5.8,6.2));if(gp>0){let g='';for(let i=0;i<keepN-1;i++){const a=sx0+i*sg+14.5,b=sx0+(i+1)*sg-1.5;g+=`<rect x="${a}" y="${Y+12}" width="${b-a}" height="150" rx="2"/>`}
+    const sw=pseg(t,4.6,5.8);s+=`<g fill="#FA5400" opacity="${gp*.25}">${g}</g><rect x="${plerp(sx0-60,sx0+keepN*sg,sw)}" y="${Y+6}" width="70" height="162" fill="url(#gSweep)" opacity="${gp*.6*Math.sin(Math.PI*sw)}"/>`}
+  // size cubes : dans chaque couleur, du plus petit au plus grand
+  cub.forEach(([x,y,z,idx],i)=>{const p=pfade(t,5.9+i*.03,6.2+i*.03);if(p<=0)return;s+=`<g opacity="${p}" transform="translate(0 ${(1-p)*-8})"><rect x="${x-8.5}" y="${y+12}" width="17" height="12" rx="2" fill="${idx===0?'#FA5400':'#111'}"/>${ptxt(x,y+21,z,{fs:6.6,fw:800,c:'#fff',ls:0})}</g>`});
   // cintre différent : remplacé par le bon
-  const ox=x0+odd*g+W/2,ip=pfade(t,6.2,6.6)*(1-pfade(t,7.6,8));s+=`<g opacity="${ip}"><circle cx="${ox+2}" cy="${Y-12}" r="16" fill="none" stroke="#FA5400" stroke-width="3"/>${pTagBox(Math.min(ox+30,520),54,L('cintre'),L('sub_cintre'),1)}</g>`;
-  const bad=pfade(t,.6,1.1)*(1-pfade(t,2.8,3.1)),good=pfade(t,4.6,5.1);
-  s+=`<g opacity="${bad}">${pTagBox(50,350,L('mal'),L('sub_mal'),1,true)}<path d="M${x0-26} 96 l18 18 m0 -18 l-18 18" stroke="#d93a35" stroke-width="4" stroke-linecap="round"/></g><g opacity="${good}">${pTagBox(50,350,L('bien'),L('sub_bien'),1)}</g>`;
-  s+=pK(750,372,L('blocs'),'#111',{a:'end',fs:11,op:pfade(t,7.6,8.1)});
+  if(cub.odd){const [ox,oy]=cub.odd,fix=pseg(t,8,8.5);s+=`<path d="M${ox} ${oy-1} v-7 a3.2 3.2 0 1 1 3.6 -3.2" fill="none" stroke="${fix>.5?'#c9c9c9':'#6b3d1f'}" stroke-width="${fix>.5?1.2:3}"/>`;
+    const ip=pfade(t,7.5,7.9)*(1-pfade(t,9,9.4));s+=`<g opacity="${ip}"><circle cx="${ox+2}" cy="${oy-12}" r="16" fill="none" stroke="#FA5400" stroke-width="3"/>${pTagBox(Math.min(ox+30,500),50,L('cintre'),L('sub_cintre'),1)}</g>`}
+  // messages
+  s+=`<g opacity="${bad}">${pTagBox(50,358,L('mal'),L('sub_mal'),1,true)}</g>`;
+  const rm=pfade(t,2,2.3)*(1-pfade(t,3.3,3.6));s+=`<g opacity="${rm}">${pTagBox(50,358,L('retire'),L('sub_retire'),1,true)}</g>`;
+  const good=pfade(t,4.6,5)*(1-pfade(t,5.7,6));s+=`<g opacity="${good}">${pTagBox(50,358,L('bien'),L('sub_bien'),1)}</g>`;
+  const tz=pfade(t,6,6.4);s+=`<g opacity="${tz}">${pTagBox(50,358,L('tailles'),L('sub_tailles'),1)}</g>`;
+  return s},
+'mur-regles'(t,L,C){
+  // 1. pas de bas sur le mur  2. pas de face out en bas  3. pas de trop gros blocs  4. créativité
+  const ph=t<3.4?0:t<6.8?1:t<10.4?2:3,lt=t-[0,3.4,6.8,10.4][ph];let s='';
+  const X=(cx,cy,p)=>`<g opacity="${p}" transform="translate(${cx} ${cy}) scale(${.6+.4*p})"><circle r="26" fill="#d93a35"/><path d="M-10 -10 L10 10 M10 -10 L-10 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`;
+  const head=(a,b,p,dark)=>`<g opacity="${p}">${pTagBox(400-Math.max(120,a.length*12.6+30,b.length*7+28)/2,384,a,b,1,dark)}</g>`;
+  if(ph===0){const pc=2;s+=pMur(t,L,{dimBot:.5,foType:c=>c.i===pc?'pant':null,topAt:c=>c.i===pc?pout(pcl((lt-.2)/.6,0,1))*(1-pfade(lt,2.7,3.2)):1,motif:'FO,DB,FO,DB,DB,FO,DB,DB'});
+    const x=murX(pc)+MUR.cw/2,p=pfade(lt,.9,1.3)*(1-pfade(lt,2.7,3.1));s+=pFrame(murX(pc)+3,110,MUR.cw-6,MUR.bot-118,pseg(lt,.8,1.3),'#d93a35')+X(x,MUR.top+40,p)+head(L('r1'),L('sub_r1'),pfade(lt,1,1.4)*(1-pfade(lt,3,3.4)),true)}
+  else if(ph===1){const bi=4;s+=pMur(t,L,{dimTop:.5,botFO:bi,botFOop:pout(pcl((lt-.2)/.6,0,1))*(1-pfade(lt,2.7,3.2))});
+    const x=murX(bi)+MUR.cw/2,p=pfade(lt,.9,1.3)*(1-pfade(lt,2.7,3.1));s+=pFrame(murX(bi)+3,MUR.bot-14,MUR.cw-6,140,pseg(lt,.8,1.3),'#d93a35')+X(x,MUR.bot+50,p)+head(L('r2'),L('sub_r2'),pfade(lt,1,1.4)*(1-pfade(lt,3,3.4)),true)}
+  else if(ph===2){const sw=pfade(lt,1.9,2.5);
+    s+=`<g opacity="${1-sw}">${pMur(t,L,{dimBot:.5,motif:'FO,DD,DD,FO,DB,DB',cols:['#2f9e5b','#2f9e5b','#2f9e5b','#2f9e5b','#2f9e5b','#2f9e5b','#2f9e5b','#2f9e5b']})}${pFrame(murX(1)+3,110,MUR.cw*4-6,MUR.bot-118,pseg(lt,.5,1.1),'#d93a35')}${X(murX(3),MUR.top+40,pfade(lt,.8,1.1))}</g>`;
+    if(sw>0)s+=`<g opacity="${sw}">${pMur(t,L,{dimBot:.5,motif:'FO,DB,DB,DB,FO,DB,DB,DB',cols:colList('blanc,jaune,vert,vert,bleu,bleu,noir,noir').map(colHex),fill:pseg(lt,1.9,3)})}</g>`;
+    s+=head(L('r3'),L('sub_r3'),pfade(lt,.6,1)*(1-pfade(lt,1.8,2)),true)+head(L('r3b'),L('sub_r3b'),pfade(lt,2.4,2.8)*(1-pfade(lt,3.4,3.6)))}
+  else{s+=pMur(t,L,{dimBot:.4});const g=pfade(lt,.2,.8);s+=`<rect x="0" y="106" width="800" height="${MUR.bot-112}" fill="url(#gGlowO)" opacity="${g}"/>`;
+    for(let i=0;i<14;i++){const a=pcl((lt-.3-i*.09)/1.2,0,1),x=60+((i*137)%680),y=120+((i*61)%150);if(a>0&&a<1)s+=`<path d="M${x} ${y-8*Math.sin(Math.PI*a)} l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#FA5400" opacity="${Math.sin(Math.PI*a)}"/>`}
+    s+=head(L('r4'),L('sub_r4'),pfade(lt,.6,1))}
   return s},
 'mur-check'(t,L,C){
   let s=`<g transform="translate(0 20) scale(.72)">${pMur(t,L,{dimBot:.6})}</g><rect x="586" y="0" width="214" height="450" fill="#f7f7f7"/>`;
@@ -2731,11 +2758,17 @@ priorites(t,L,C){
   const sg=pfade(t,3.4,3.9);s+=`<rect x="0" y="${14*.72+20}" width="${800*.72}" height="${70*.72}" fill="none" stroke="#FA5400" stroke-width="3" opacity="${sg*(1-pfade(t,5,5.4))}"/>`;
   return s},
 'mur-split'(t,L,C){
-  const sp=+L('split')||4;let s=pMur(t,L,{split:sp,fill:pseg(t,.4,2.6),botFill:pseg(t,.4,2.6)});
-  const x1=murX(sp);s+=`<path d="M${x1} 106 V440" stroke="#FA5400" stroke-width="3" stroke-dasharray="8 6" opacity="${pfade(t,2.6,3)}"/>`;
-  s+=`<g opacity="${pfade(t,2.8,3.3)}">${pK(murX(0)+(x1-murX(0))/2,100,L('s1'),'#FA5400',{fs:10})}${pK(x1+(murX(MUR.n)-x1)/2,100,L('s2'),'#FA5400',{fs:10})}</g>`;
-  const fp=pseg(t,3.6,4.4);s+=`<rect x="0" y="${MUR.bot-8}" width="800" height="${448-MUR.bot}" fill="#ecebe8" opacity="${.6*pfade(t,3.4,4)}"/>`;[0,sp].forEach(i=>{s+=pFrame(murX(i)+3,110,MUR.cw-6,MUR.bot-118,fp)});
-  s+=`<g opacity="${pfade(t,4.6,5.1)}">${pTagBox(250,392,L('note'),L('sub'),1,true)}</g>`;
+  const sp=+L('split')||4,f1=pseg(t,.3,1.6),f2=pseg(t,1.6,2.9);
+  let s=pMur(t,L,{split:sp,topAt:c=>pout(pcl((c.i<sp?f1*sp:f2*(MUR.n-sp))-(c.i<sp?c.i:c.i-sp),0,1)),botAt:i=>pcl((i<sp?f1*sp:f2*(MUR.n-sp))-(i<sp?i:i-sp),0,1)});
+  const x0=murX(0),x1=murX(sp),x2=murX(MUR.n);
+  // zones : haut + bas
+  const z1=pseg(t,3,3.7),z2=pseg(t,3.5,4.2),zo=1-pfade(t,6.4,6.8);
+  s+=`<g opacity="${zo}">${pFrame(x0+3,110,x1-x0-6,326,z1)}${pFrame(x1+3,110,x2-x1-6,326,z2,'#111')}</g>`;
+  s+=`<g opacity="${pfade(t,3.1,3.5)}"><rect x="${x0}" y="86" width="${x1-x0}" height="20" fill="#FA5400"/>${pK((x0+x1)/2,100,L('s1'),'#fff',{fs:10})}</g><g opacity="${pfade(t,3.6,4)}"><rect x="${x1}" y="86" width="${x2-x1}" height="20" fill="#fff"/>${pK((x1+x2)/2,100,L('s2'),'#111',{fs:10})}</g>`;
+  // séparation au même endroit, en haut et en bas
+  const lp=pseg(t,4.4,5.2);s+=`<path d="M${x1} 106 V${106+334*lp}" stroke="#FA5400" stroke-width="4" stroke-dasharray="9 6"/>`;
+  const fo=pfade(t,5,5.4);s+=`<g opacity="${fo}">${pFrame(x1+3,110,MUR.cw-6,MUR.bot-118,pseg(t,5,5.6))}</g>`;
+  s+=`<g opacity="${pfade(t,5.4,5.9)}">${pTagBox(130,392,L('note'),L('sub'),1,true)}</g>`;
   return s}};
 
 
