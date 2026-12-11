@@ -924,7 +924,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.8</div>
+<div id="appVer">v4.9</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2358,7 +2358,6 @@ function pMur(t,L,o){o=o||{};let s=`<rect width="800" height="450" fill="#ecebe8
   // bas : merch classique (D barres)
   const bf=o.botFill!=null?o.botFill:1,split=o.split!=null?o.split:(+L('split')||0);
   for(let i=0;i<MUR.n;i++){const x=murX(i)+5,w=MUR.cw-10;
-    if(split&&(i===0||i===split)){s+=`<g opacity="${pcl(bf*MUR.n-i,0,1)}">${pFace(x+w/2,MUR.bot,i?'#1f2a44':'#9a9da3',i?'crew':'hoodie',{k:.66})}</g>`;continue}
     s+=`<rect x="${x-3}" y="${MUR.bot-3}" width="${w+6}" height="5" rx="2" fill="#111"/>`;
     if(bf>0)s+=`<g opacity="${pcl(bf*MUR.n-i,0,1)}">${pSide(x,x+w-6,MUR.bot,MUR.hBot,(j)=>MIXC[(i*5+j*7)%MIXC.length],{gap:8.5})}</g>`}
   // haut : vitrine
@@ -2735,7 +2734,7 @@ priorites(t,L,C){
   const sp=+L('split')||4;let s=pMur(t,L,{split:sp,fill:pseg(t,.4,2.6),botFill:pseg(t,.4,2.6)});
   const x1=murX(sp);s+=`<path d="M${x1} 106 V440" stroke="#FA5400" stroke-width="3" stroke-dasharray="8 6" opacity="${pfade(t,2.6,3)}"/>`;
   s+=`<g opacity="${pfade(t,2.8,3.3)}">${pK(murX(0)+(x1-murX(0))/2,100,L('s1'),'#FA5400',{fs:10})}${pK(x1+(murX(MUR.n)-x1)/2,100,L('s2'),'#FA5400',{fs:10})}</g>`;
-  const fp=pseg(t,3.6,4.4);[0,sp].forEach(i=>{s+=pFrame(murX(i)+3,110,MUR.cw-6,MUR.bot-118,fp)+pFrame(murX(i)+3,MUR.bot-14,MUR.cw-6,140,fp)});
+  const fp=pseg(t,3.6,4.4);s+=`<rect x="0" y="${MUR.bot-8}" width="800" height="${448-MUR.bot}" fill="#ecebe8" opacity="${.6*pfade(t,3.4,4)}"/>`;[0,sp].forEach(i=>{s+=pFrame(murX(i)+3,110,MUR.cw-6,MUR.bot-118,fp)});
   s+=`<g opacity="${pfade(t,4.6,5.1)}">${pTagBox(250,392,L('note'),L('sub'),1,true)}</g>`;
   return s}};
 
