@@ -924,7 +924,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v4.7</div>
+<div id="appVer">v4.8</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2260,12 +2260,12 @@ function pBar(ox,oy,k,w,o){o=o||{};const op=o.op!=null?o.op:1;
   return s+'</g>'}
 /* Vêtements : tee, hoodie, short, pant, cintre blanc translucide comme en réserve */
 function pGarment(x,y,type,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,op=o.op!=null?o.op:1,rot=o.rot||0;
-  const top=type==='tee'||type==='hoodie';
+  const top=type==='tee'||type==='hoodie'||type==='crew';
   let s=`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})" opacity="${op}">`;
   s+=`<path d="M0 6 V-2 a6 6 0 1 0 -6 -6" fill="none" stroke="#9a9a9a" stroke-width="2.4" stroke-linecap="round"/>`;
   let body;
   if(type==='tee')body='M-14 13 Q0 24 14 13 L33 19 Q40 34 44 50 L31 55 L28 43 L28 128 Q0 133 -28 128 L-28 43 L-31 55 L-44 50 Q-40 34 -33 19 Z';
-  else if(type==='hoodie')body='M-15 13 Q0 24 15 13 L34 20 Q43 66 44 118 L32 120 L29 52 L29 136 Q0 141 -29 136 L-29 52 L-32 120 L-44 118 Q-43 66 -34 20 Z';
+  else if(type==='hoodie'||type==='crew')body='M-15 13 Q0 24 15 13 L34 20 Q43 66 44 118 L32 120 L29 52 L29 136 Q0 141 -29 136 L-29 52 L-32 120 L-44 118 Q-43 66 -34 20 Z';
   else if(type==='short')body='M-30 16 H30 L35 82 H6 L0 58 L-6 82 H-35 Z';
   else body='M-28 16 H28 L31 150 H8 L0 66 L-8 150 H-31 Z';
   if(type==='hoodie')s+=`<path d="M-17 14 Q-21 -1 0 -3 Q21 -1 17 14 Q0 24 -17 14 Z" fill="${c}"/><path d="M-17 14 Q-21 -1 0 -3 Q21 -1 17 14 Q0 24 -17 14 Z" fill="#000" opacity=".22"/>`;
@@ -2273,6 +2273,7 @@ function pGarment(x,y,type,col,o){o=o||{};const k=o.k||1,c=PC[col]||col,op=o.op!
   if(col==='blanc')s+=`<path d="${body}" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="1"/>`;
   if(top){s+=`<path d="M-14 13 Q0 24 14 13 Q0 17 -14 13 Z" fill="#000" opacity=".28"/><path d="M-11 66 q4 30 -2 58 M13 78 q-3 22 3 46" fill="none" stroke="#000" stroke-opacity=".07" stroke-width="2.5"/>`}
   if(type==='hoodie')s+=`<path d="M-19 98 H19 L23 122 H-23 Z" fill="#000" opacity=".12"/><path d="M-5 20 v20 M5 20 v20" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>`;
+  if(type==='crew')s+=`<path d="M-26 128 Q0 133 26 128 L26 136 Q0 141 -26 136 Z M-44 112 L-32 114 L-32 120 L-44 118 Z M44 112 L32 114 L32 120 L44 118 Z" fill="#000" opacity=".14"/><path d="M-14 13 Q0 26 14 13" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3"/>`;
   if(type==='short'||type==='pant')s+=`<rect x="-30" y="16" width="60" height="9" fill="#000" opacity=".22"/>`;
   if(type==='pant')s+=`<rect x="-31" y="140" width="23" height="10" fill="#000" opacity=".2"/><rect x="8" y="140" width="23" height="10" fill="#000" opacity=".2"/>`;
   // cintre
@@ -2326,7 +2327,7 @@ const TAG_DEFS=`<g id="tagQR">${[[0,0],[10,0],[0,10]].map(([x,y])=>`<rect x="${x
 <g id="tagB1">${TAG_BARS.map(([x,w])=>`<rect x="${36+x*.62}" y="282" width="${w*.62}" height="52" fill="#111"/>`).join('')}</g>
 <g id="tagB2">${TAG_BARS2.map(([x,w])=>`<rect x="${200+x*.9}" y="288" width="${w*.9}" height="46" fill="#111"/>`).join('')}</g>`;
 // Scène SVG : décor statique posé une fois, seule la couche animée est redessinée à chaque image
-function svgStage(svg){svg.innerHTML=`<defs>${PDEFS_GRAD}<radialGradient id="gGlowO" cx=".5" cy=".1" r=".8"><stop offset="0" stop-color="#FA5400" stop-opacity=".22"/><stop offset="1" stop-color="#FA5400" stop-opacity="0"/></radialGradient><radialGradient id="gGlow" cx=".5" cy=".18" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>${TAG_DEFS}</defs><g class="prF"></g>`;return svg.querySelector('.prF')}
+function svgStage(svg){svg.innerHTML=`<defs>${PDEFS_GRAD}<linearGradient id="gSweep" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="gFloor"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="gGlowO" cx=".5" cy=".1" r=".8"><stop offset="0" stop-color="#FA5400" stop-opacity=".22"/><stop offset="1" stop-color="#FA5400" stop-opacity="0"/></radialGradient><radialGradient id="gGlow" cx=".5" cy=".18" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>${TAG_DEFS}</defs><g class="prF"></g>`;return svg.querySelector('.prF')}
 /* Rayon de lecture du scanner sur le code-barres */
 const pScan=(x,y,k,p)=>p<=0||p>=1?'':`<g transform="translate(${x} ${y}) scale(${k})"><rect x="26" y="${276+80*Math.abs(Math.sin(p*Math.PI*2))}" width="248" height="3" fill="#ff2d2d"/><rect x="26" y="${270+80*Math.abs(Math.sin(p*Math.PI*2))}" width="248" height="15" fill="#ff2d2d" opacity=".18"/></g>`;
 const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255};
@@ -2345,6 +2346,9 @@ function pSide(x1,x2,y,h,colAt,o){o=o||{};const gap=o.gap||9,n=Math.max(1,Math.f
 function pFace(xc,y,col,type,o){o=o||{};const k=o.k||.5;let s=`<path d="M${xc-30} ${y-6} L${xc+30} ${y-6}" stroke="#111" stroke-width="5" stroke-linecap="round"/>`;
   if(!o.single)for(let b=2;b>=1;b--)s+=`<g opacity="${1-.18*b}" transform="translate(${b*4} ${-b*3})">${pGarment(xc,y,type,col,{k})}</g>`;
   return s+pGarment(xc,y,type,col,{k,rot:o.rot||0})}
+const pShade=(c,f)=>{c=colHex(c);if(c.length===4)c='#'+[...c.slice(1)].map(x=>x+x).join('');const n=parseInt(c.slice(1,7),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(Math.max(0,Math.min(255,v*f))).toString(16).padStart(2,'0')).join('')};
+/* un vêtement de profil (D barre) */
+const pSide1=(x,y,h,c,w)=>`<path d="M${x+w*.5} ${y-1} v-5 a2.6 2.6 0 1 1 3 -2.6" fill="none" stroke="#c9c9c9" stroke-width="1.2"/><path d="M${x} ${y+8} Q${x} ${y+2} ${x+w*.5} ${y+2} Q${x+w} ${y+2} ${x+w} ${y+8} L${x+w+1} ${y+h} L${x-1} ${y+h} Z" fill="${c}"${c==='#f4f4f2'?' stroke="#000" stroke-opacity=".14" stroke-width=".8"':''}/><path d="M${x} ${y+8} L${x-1} ${y+h}" stroke="#000" stroke-opacity=".22" stroke-width="1.4"/><path d="M${x+w} ${y+8} L${x+w+1} ${y+h}" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/>`;
 const colList=v=>(v||'').split(',').map(x=>x.trim()).filter(Boolean);
 /* le mur complet : o.motif (FO, DB, DD = double barre), o.cols (couleurs du haut), o.fill (0..1 remplissage du haut), o.botFill */
 function pMur(t,L,o){o=o||{};let s=`<rect width="800" height="450" fill="#ecebe8"/><rect y="440" width="800" height="10" fill="#3a3a3a"/>`;
@@ -2352,8 +2356,10 @@ function pMur(t,L,o){o=o||{};let s=`<rect width="800" height="450" fill="#ecebe8
   s+=`<text x="400" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="#f2f2f2" letter-spacing=".04em" style="font-family:var(--disp)" opacity="${o.signOp!=null?o.signOp:1}">${L('enseigne')}</text>`;
   for(let i=0;i<=MUR.n;i++)s+=`<rect x="${murX(i)-2}" y="106" width="4" height="334" fill="#1a1a1a"/>`;
   // bas : merch classique (D barres)
-  const bf=o.botFill!=null?o.botFill:1;
-  for(let i=0;i<MUR.n;i++){const x=murX(i)+5,w=MUR.cw-10;s+=`<rect x="${x-3}" y="${MUR.bot-3}" width="${w+6}" height="5" rx="2" fill="#111"/>`;
+  const bf=o.botFill!=null?o.botFill:1,split=o.split!=null?o.split:(+L('split')||0);
+  for(let i=0;i<MUR.n;i++){const x=murX(i)+5,w=MUR.cw-10;
+    if(split&&(i===0||i===split)){s+=`<g opacity="${pcl(bf*MUR.n-i,0,1)}">${pFace(x+w/2,MUR.bot,i?'#1f2a44':'#9a9da3',i?'crew':'hoodie',{k:.66})}</g>`;continue}
+    s+=`<rect x="${x-3}" y="${MUR.bot-3}" width="${w+6}" height="5" rx="2" fill="#111"/>`;
     if(bf>0)s+=`<g opacity="${pcl(bf*MUR.n-i,0,1)}">${pSide(x,x+w-6,MUR.bot,MUR.hBot,(j)=>MIXC[(i*5+j*7)%MIXC.length],{gap:8.5})}</g>`}
   // haut : vitrine
   const motif=colList(o.motif||L('motif')||'FO,DB,DB,FO,DB,DB,FO,DB'),cols=o.cols||colList(L('couleurs')).map(colHex);
@@ -2362,15 +2368,15 @@ function pMur(t,L,o){o=o||{};let s=`<rect width="800" height="450" fill="#ecebe8
   const tf=o.fill!=null?o.fill:1;
   cells.forEach((c,j)=>{const p=pcl(tf*cells.length-j,0,1);if(p<=0&&o.fill!=null)return;
     const x=murX(c.i)+5,w=MUR.cw*c.span-10,op=o.fill!=null?pout(p):1;
-    if(c.m==='FO'){s+=`<g opacity="${op}" transform="translate(0 ${(1-op)*-14})">${pFace(x+w/2,MUR.top,c.col,(c.i%2)?'tee':'hoodie',{k:.66})}</g>`}
+    if(c.m==='FO'){s+=`<g opacity="${op}" transform="translate(0 ${(1-op)*-14})">${pFace(x+w/2,MUR.top,c.col,split&&c.i>=split?'crew':'hoodie',{k:.66})}</g>`}
     else{s+=`<rect x="${x-3}" y="${MUR.top-3}" width="${w+6}" height="5" rx="2" fill="#111"/><g opacity="${op}">${pSide(x,x+w-6,MUR.top,MUR.hTop,(jj,n)=>c.m==='DD'&&jj>=n/2?c.col2:c.col,{gap:o.gap||9})}</g>`}
     if(o.labels)s+=`<g opacity="${op}">${pK(x+w/2,MUR.top+MUR.hTop+28,c.m==='FO'?L('lab_fo'):c.m==='DD'?L('lab_dd'):L('lab_db'),'#111',{fs:9})}</g>`});
-  o._cells=cells;
+  o._cells=cells;o._split=split;
   if(o.dimTop)s+=`<rect x="0" y="106" width="800" height="${MUR.bot-110}" fill="#ecebe8" opacity="${.78*o.dimTop}"/>`;
   if(o.dimBot)s+=`<rect x="0" y="${MUR.bot-8}" width="800" height="${440-MUR.bot+8}" fill="#ecebe8" opacity="${.78*o.dimBot}"/>`;
   return s}
 const pFrame=(x,y,w,h,p,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="${c||'#FA5400'}" stroke-width="3.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-p)}"/>`;
-const pTagBox=(x,y,txt,sub,op,dark)=>`<g opacity="${op}"><rect x="${x}" y="${y}" width="${Math.max(120,txt.length*11+28,(sub||'').length*7+28)}" height="${sub?46:32}" rx="4" fill="${dark?'#111':'#FA5400'}"/>${pD(x+14,y+22,txt,18,'#fff',{a:'start'})}${sub?pK(x+14,y+38,sub,'#fff',{a:'start',fs:9,op:.85}):''}</g>`;
+const pTagBox=(x,y,txt,sub,op,dark)=>`<g opacity="${op}"><rect x="${x}" y="${y}" width="${Math.max(120,txt.length*12.6+30,(sub||'').length*7+28)}" height="${sub?46:32}" rx="4" fill="${dark?'#111':'#FA5400'}"/>${pD(x+14,y+22,txt,18,'#fff',{a:'start'})}${sub?pK(x+14,y+38,sub,'#fff',{a:'start',fs:9,op:.85}):''}</g>`;
 /* Animations génériques : aucun contenu métier ici. Textes, libellés, couleurs et étapes viennent du fichier de formation. */
 const ANIMS={
 intrus(t,L,C){
@@ -2652,14 +2658,17 @@ priorites(t,L,C){
   return s},
 'mur-bloc'(t,L,C){
   let s=`<rect width="800" height="450" fill="url(#gStudio)"/>`;const col=colHex(L('couleur')||'vert');
-  const M=[['hoodie',L('m1')],['tee',L('m2')],['hoodie',L('m3')]];
-  const go=pseg(t,3.4,4.8);
-  M.forEach(([ty,lab],i)=>{const p=pfade(t,.4+i*.4,.9+i*.4),x0=150+i*170,x=plerp(x0,330+i*10,go),y=plerp(150,120,go),k=plerp(.9,.55,go);
-    s+=`<g opacity="${p*(1-go*.9)}">${pGarment(x,y,ty,col,{k})}${pK(x0,y+150,lab,'#111',{fs:10,op:1-go})}</g>`});
   s+=pK(400,60,L('kicker'),'#FA5400',{op:pfade(t,.2,.7)})+pD(400,96,L('titre'),30,'#111',{op:pfade(t,.3,.8)});
-  // le bloc de couleur sur une D barre + blocs voisins dans l'ordre des couleurs
-  const bp=pfade(t,4.4,5.2);const others=colList(L('voisins')).map(colHex);
-  s+=`<g opacity="${bp}"><rect x="200" y="196" width="400" height="5" rx="2" fill="#111"/>${pSide(206,594,198,130,(j,n)=>{const all=[...others.slice(0,1),col,...others.slice(1)];const blk=Math.floor(j/(n/all.length));return all[Math.min(all.length-1,blk)]},{gap:9})}</g>`;
+  const go=pseg(t,3.6,4.8),hp=pfade(t,.4,1),cp=pseg(t,1.6,2.8),gone=1-pfade(t,3.8,4.6);
+  // les exemplaires du même produit se multiplient derrière le premier
+  for(let j=3;j>=1;j--)for(const sg of[-1,1]){const x=400+sg*j*34*cp*(1-go),k=(.84-j*.04)*plerp(1,.5,go);
+    s+=`<g opacity="${pcl(cp*3-j+1,0,1)*gone}">${pGarment(x,plerp(140,170,go)-j*2,'crew',pShade(col,1-j*.07),{k})}</g>`}
+  s+=`<ellipse cx="400" cy="${plerp(292,250,go)}" rx="${plerp(150,60,go)}" ry="12" fill="url(#gFloor)" opacity="${gone}"/>`;
+  s+=`<g opacity="${hp*gone}">${pGarment(400,plerp(136,170,go),'crew',col,{k:.9*plerp(1,.5,go)})}</g>`;
+  s+=`<g opacity="${(1-go)}">${pK(400,300,L('m1'),'#111',{fs:12,op:pfade(t,.8,1.2)})}${pK(400,320,L('m2'),'#FA5400',{fs:11,op:pfade(t,2,2.5)})}</g>`;
+  // le bloc sur une D barre, entre ses voisins dans l'ordre des couleurs
+  const bp=pfade(t,4,4.8);const others=colList(L('voisins')).map(colHex);
+  s+=`<g opacity="${bp}"><rect x="200" y="196" width="400" height="5" rx="2" fill="#111"/>${pSide(206,594,198,130,(j,n)=>{const all=[...others.slice(0,1),col,...others.slice(1)];const blk=Math.floor(j/(n/all.length));return all[Math.min(all.length-1,blk)]},{gap:9})}${pFrame(326,186,148,152,pseg(t,5,5.8))}</g>`;
   const lp=pfade(t,5.6,6.2);s+=`<g opacity="${lp}">${pK(400,364,L('bloc'),'#111',{fs:12})}${pK(400,384,L('qte'),'#FA5400',{fs:11})}</g>`;
   return s},
 'mur-build'(t,L,C){
@@ -2672,17 +2681,21 @@ priorites(t,L,C){
   return s},
 'mur-fo'(t,L,C){
   let s=`<rect width="800" height="450" fill="url(#gStudio)"/>`;const col=colHex(L('couleur')||'orange'),sz=colList(L('tailles')||'XS,S,M,L,XL');
-  // vue de côté : le bras part du mur, les vêtements se suivent vers le fond
-  s+=`<rect x="40" y="40" width="18" height="380" fill="#1a1a1a"/><path d="M58 110 L340 150" stroke="#111" stroke-width="6" stroke-linecap="round"/>`;
-  const n=sz.length;
-  for(let i=n-1;i>=0;i--){const p=pfade(t,.4+(n-1-i)*.25,.8+(n-1-i)*.25),x=300-i*46,y=150-i*6.5,k=.72-i*.03;
-    s+=`<g opacity="${p}">${pGarment(x,y,'hoodie',col,{k})}<rect x="${x-34*k/.72}" y="${y}" width="${68*k/.72}" height="${100*k/.72}" fill="#000" opacity="${.07*i}"/></g>`;
-    s+=pK(x,y+(118*k/.72),sz[i],i===0?'#FA5400':'#111',{fs:11,op:pfade(t,3.6+i*.2,4+i*.2)})}
-  s+=pK(70,400,L('sens'),'#FA5400',{a:'start',fs:10.5,op:pfade(t,4.6,5.1)});
+  // panneau du mur (slatwall) et bras de face out
+  s+=`<rect x="34" y="28" width="78" height="400" fill="#2a2a2a"/>`;for(let y=46;y<428;y+=20)s+=`<rect x="34" y="${y}" width="78" height="3" fill="#3b3b3b"/>`;
+  const ax=x=>118+(x-112)/230*22;s+=`<path d="M112 118 L346 ${ax(346)}" stroke="#141414" stroke-width="6" stroke-linecap="round"/><circle cx="346" cy="${ax(346)}" r="6" fill="#141414"/><rect x="108" y="108" width="10" height="22" rx="2" fill="#141414"/>`;
+  s+=`<ellipse cx="250" cy="${ax(250)+150}" rx="140" ry="12" fill="url(#gFloor)"/>`;
+  const n=sz.length,X=i=>326-i*28;
+  for(let i=n-1;i>=0;i--){const p=pfade(t,.3+(n-1-i)*.22,.7+(n-1-i)*.22),x=X(i),y=ax(x)+9,k=.94-i*.014;
+    s+=`<g opacity="${p}" transform="translate(0 ${(1-p)*-10})">${pGarment(x,y,'crew',pShade(col,1-i*.08),{k})}</g>`;
+    const cp=pfade(t,3.6+(n-1-i)*.15,3.9+(n-1-i)*.15);s+=`<g opacity="${cp}"><rect x="${x-12}" y="${y-44}" width="24" height="16" rx="2.5" fill="${i?'#111':'#FA5400'}"/>${ptxt(x,y-32.5,sz[i],{fs:9.5,fw:800,c:'#fff',ls:0})}</g>`}
+  // sens : petit devant, grand au fond
+  const sp=pfade(t,4.4,4.9),ex=X(n-1)-10,fx=X(0)+10;s+=`<g opacity="${sp}"><path d="M${fx} 284 H${plerp(fx,ex,pseg(t,4.4,5.2))}" stroke="#FA5400" stroke-width="2.5"/><path d="M${plerp(fx,ex,pseg(t,4.4,5.2))} 278 l-10 6 l10 6 z" fill="#FA5400"/>${pK(fx,302,'DEVANT','#111',{fs:9,a:'end'})}${pK(ex,302,'FOND','#111',{fs:9,a:'start'})}</g>`;
+  s+=pK(80,440,L('sens'),'#FA5400',{a:'start',fs:10,op:pfade(t,4.8,5.3)});
   // étiquette qui pend puis qu'on rentre dans le pull
-  const tuck=pseg(t,1.8,3);const tx=316,ty=170+40*(1-tuck);
-  s+=`<g opacity="${1-pfade(t,2.8,3.1)}"><line x1="300" y1="164" x2="${tx}" y2="${ty}" stroke="#111" stroke-width="1"/><rect x="${tx-9}" y="${ty}" width="18" height="${26*(1-tuck*.6)}" rx="2" fill="#fff" stroke="#000" stroke-opacity=".2"/></g>`;
-  s+=`<g opacity="${pfade(t,1.6,2)*(1-pfade(t,3.2,3.6))}">${pTagBox(350,190,L('etiquette'),'',1)}</g>`;
+  const fy=ax(X(0))+9,tuck=pseg(t,1.8,3),tx=X(0)+6,ty=fy+20+44*(1-tuck);
+  s+=`<g opacity="${pfade(t,1,1.3)*(1-pfade(t,2.8,3.1))}"><path d="M${X(0)+2} ${fy+14} L${tx} ${ty}" stroke="#111" stroke-width="1"/><rect x="${tx-8}" y="${ty}" width="16" height="${24*(1-tuck*.7)}" rx="2" fill="#fff" stroke="#000" stroke-opacity=".25"/></g>`;
+  s+=`<g opacity="${pfade(t,1.6,2)*(1-pfade(t,3.2,3.6))}">${pTagBox(180,330,L('etiquette'),'',1)}</g>`;
   // texte
   s+=pK(470,70,L('kicker'),'#FA5400',{a:'start',op:pfade(t,.3,.8)})+pD(470,106,L('titre'),28,'#111',{a:'start',op:pfade(t,.4,.9)});
   for(let i=1;i<=5;i++){const v=L('r'+i);if(!v)continue;const st=1.2+i*.9,p=pfade(t,st,st+.5),y=150+(i-1)*48;
@@ -2690,19 +2703,24 @@ priorites(t,L,C){
   return s},
 'mur-db'(t,L,C){
   let s=`<rect width="800" height="450" fill="url(#gStudio)"/>`;const cols=colList(L('couleurs')).map(colHex);
-  const sp=pseg(t,3,4.4),gap=plerp(5.2,11,sp);
-  s+=`<rect x="50" y="128" width="700" height="6" rx="3" fill="#111"/>`;
-  const n=Math.floor(690/gap),odd=Math.floor(n*.42),fix=pseg(t,6,6.8);
-  let hk='';for(let i=0;i<n;i++){const x=56+i*gap;if(i!==odd)hk+=`M${x+3} 127 v-6 a2.6 2.6 0 1 1 3 -2.6`}
-  s+=`<path d="${hk}" fill="none" stroke="#bdbdbd" stroke-width="1.3"/>`;
-  for(let i=0;i<n;i++){const x=56+i*gap,c=cols[Math.min(cols.length-1,Math.floor(i/(n/cols.length)))]||'#999';s+=`<rect x="${x}" y="134" width="${Math.min(gap-1.2,8)}" height="${170-((i*11)%9)}" rx="2" fill="${c}"/>`}
+  s+=`<ellipse cx="400" cy="372" rx="360" ry="16" fill="url(#gFloor)"/>`;
+  const n=30,sp=pseg(t,3,4.6),g=plerp(9,22.5,sp),x0=400-(n-1)*g/2-6,Y=150,W=12;
+  s+=`<rect x="44" y="${Y-3}" width="712" height="6" rx="3" fill="#111"/>`;
+  const f=8,fall=pseg(t,1.4,2.4),back=pfade(t,4.6,5.1),odd=13,fix=pseg(t,6.6,7.2),br=pseg(t,5.2,6.2);
+  for(let i=0;i<n;i++){const c=cols[Math.min(cols.length-1,Math.floor(i/(n/cols.length)))]||'#999';let x=x0+i*g;
+    const tilt=(1-sp)*((i%2)?5:-5);let tr=`rotate(${tilt} ${x+W/2} ${Y})`,op=1;
+    if(i===f){if(t<4.6){tr=`translate(${fall*30} ${fall*230}) rotate(${tilt+fall*40} ${x+W/2} ${Y})`;op=1-pfade(t,1.9,2.3)}else op=back}
+    if(i===17)tr+=` translate(${Math.sin(Math.PI*br)*9} 0)`;
+    s+=`<g transform="${tr}" opacity="${op}">${pSide1(x,Y,168-((i*11)%9),c,W)}</g>`;
+    if(i===odd)s+=`<path d="M${x+W*.5} ${Y-1} v-7 a3.2 3.2 0 1 1 3.6 -3.2" fill="none" stroke="${fix>.5?'#c9c9c9':'#6b3d1f'}" stroke-width="${fix>.5?1.2:3}"/>`}
+  // repères d'espace entre les produits
+  const mp=pfade(t,4.7,5.2)*(1-pfade(t,6.2,6.6));if(mp>0){let gp='';for(let i=0;i<n-1;i++){const a=x0+i*g+W+2.5,b=x0+(i+1)*g-1.5;gp+=`<rect x="${a}" y="${Y+10}" width="${Math.max(0,b-a)}" height="150" rx="2"/>`}
+    const sw=pseg(t,4.7,5.9);s+=`<g fill="#FA5400" opacity="${mp*.22}">${gp}</g><rect x="${plerp(x0-40,x0+(n-1)*g,sw)}" y="${Y+6}" width="60" height="160" fill="url(#gSweep)" opacity="${mp*.5*Math.sin(Math.PI*sw)}"/>`}
   // cintre différent : remplacé par le bon
-  const ox=56+odd*gap;s+=`<path d="M${ox+3} 127 v-7 a3 3 0 1 1 3.5 -3" fill="none" stroke="${fix>.5?'#bdbdbd':'#6b3d1f'}" stroke-width="${fix>.5?1.3:3}"/>`;
-  const ip=pfade(t,5.2,5.6)*(1-pfade(t,7,7.4));s+=`<g opacity="${ip}"><circle cx="${ox+5}" cy="112" r="16" fill="none" stroke="#FA5400" stroke-width="3"/>${pTagBox(Math.min(ox+30,560),70,L('cintre'),L('sub_cintre'),1)}</g>`;
-  // trop serré / juste bien
-  const bad=pfade(t,.8,1.3)*(1-pfade(t,2.8,3.1)),good=pfade(t,4.4,4.9);
-  s+=`<g opacity="${bad}">${pTagBox(50,340,L('mal'),L('sub_mal'),1,true)}</g><g opacity="${good}">${pTagBox(50,340,L('bien'),L('sub_bien'),1)}</g>`;
-  s+=pK(750,360,L('blocs'),'#111',{a:'end',fs:11,op:pfade(t,7.4,8)});
+  const ox=x0+odd*g+W/2,ip=pfade(t,6.2,6.6)*(1-pfade(t,7.6,8));s+=`<g opacity="${ip}"><circle cx="${ox+2}" cy="${Y-12}" r="16" fill="none" stroke="#FA5400" stroke-width="3"/>${pTagBox(Math.min(ox+30,520),54,L('cintre'),L('sub_cintre'),1)}</g>`;
+  const bad=pfade(t,.6,1.1)*(1-pfade(t,2.8,3.1)),good=pfade(t,4.6,5.1);
+  s+=`<g opacity="${bad}">${pTagBox(50,350,L('mal'),L('sub_mal'),1,true)}<path d="M${x0-26} 96 l18 18 m0 -18 l-18 18" stroke="#d93a35" stroke-width="4" stroke-linecap="round"/></g><g opacity="${good}">${pTagBox(50,350,L('bien'),L('sub_bien'),1)}</g>`;
+  s+=pK(750,372,L('blocs'),'#111',{a:'end',fs:11,op:pfade(t,7.6,8.1)});
   return s},
 'mur-check'(t,L,C){
   let s=`<g transform="translate(0 20) scale(.72)">${pMur(t,L,{dimBot:.6})}</g><rect x="586" y="0" width="214" height="450" fill="#f7f7f7"/>`;
@@ -2712,6 +2730,13 @@ priorites(t,L,C){
   // size cubes qui apparaissent sur le haut du mur
   const cp=pfade(t,2.3,2.8);for(let i=0;i<MUR.n;i++){const x=(murX(i)+MUR.cw/2)*.72,y=(MUR.top-10)*.72+20;s+=`<rect x="${x-7}" y="${y-6}" width="14" height="11" rx="2" fill="#111" opacity="${cp}"/>`}
   const sg=pfade(t,3.4,3.9);s+=`<rect x="0" y="${14*.72+20}" width="${800*.72}" height="${70*.72}" fill="none" stroke="#FA5400" stroke-width="3" opacity="${sg*(1-pfade(t,5,5.4))}"/>`;
+  return s},
+'mur-split'(t,L,C){
+  const sp=+L('split')||4;let s=pMur(t,L,{split:sp,fill:pseg(t,.4,2.6),botFill:pseg(t,.4,2.6)});
+  const x1=murX(sp);s+=`<path d="M${x1} 106 V440" stroke="#FA5400" stroke-width="3" stroke-dasharray="8 6" opacity="${pfade(t,2.6,3)}"/>`;
+  s+=`<g opacity="${pfade(t,2.8,3.3)}">${pK(murX(0)+(x1-murX(0))/2,100,L('s1'),'#FA5400',{fs:10})}${pK(x1+(murX(MUR.n)-x1)/2,100,L('s2'),'#FA5400',{fs:10})}</g>`;
+  const fp=pseg(t,3.6,4.4);[0,sp].forEach(i=>{s+=pFrame(murX(i)+3,110,MUR.cw-6,MUR.bot-118,fp)+pFrame(murX(i)+3,MUR.bot-14,MUR.cw-6,140,fp)});
+  s+=`<g opacity="${pfade(t,4.6,5.1)}">${pTagBox(250,392,L('note'),L('sub'),1,true)}</g>`;
   return s}};
 
 
