@@ -647,7 +647,6 @@ table.st .sw{width:9px;height:9px;border-radius:50%;display:inline-block;margin-
 #home.enter .soonGrid .homeCard{animation:fadeUp .5s .42s cubic-bezier(.2,.8,.2,1) both}
 .adminOnly{display:none!important}
 body.admin .homeCard.adminOnly{display:flex!important}
-.certCard{display:none!important}body.admin .certCard{display:flex!important}
 .homeCard.soon .hcTitle{padding-right:48px}
 /* safe-top-fix : laisser la place à la barre d'état de l'iPad (heure, batterie) */
 header.top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -747,7 +746,7 @@ body.mode-certif #btnSwap{display:none}
 .ceSeg{display:flex;background:#f1f1f1;border-radius:4px;padding:3px;gap:3px}
 .ceSeg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#555;padding:10px 12px;border-radius:3px;min-height:44px;cursor:pointer;transition:background .15s,color .15s,transform .12s}
 .ceSeg button:active{transform:scale(.96)}
-.ceSeg button.on{color:#fff}
+.ceSeg button.on{color:#fff}.ceSeg button:disabled{cursor:default}.ceSeg button:disabled:not(.on){opacity:.45}
 .ceNote{width:100%;min-height:90px;border:1px solid #ddd;border-radius:4px;padding:12px;font:inherit;font-size:15px;resize:vertical;background:#fff}
 .ceFoot{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 40px}
 .ceEmpty{background:#fff;border-radius:4px;padding:28px;margin-top:14px}
@@ -952,7 +951,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
         <button class="homeCard certCard" data-go="certif">
           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></span>
           <span class="hcTitle">Certification</span>
-          <span class="hcMeta" id="homeCertMeta">Évaluer les goalkeepers · réservé aux admins</span>
+          <span class="hcMeta" id="homeCertMeta">Goalkeeper · où en est la certification</span>
         </button>
         <button class="homeCard statsCard" data-go="stats">
           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg></span>
@@ -987,7 +986,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.2</div>
+<div id="appVer">v5.3</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2246,7 +2245,7 @@ $('#statsIn').addEventListener('change',e=>{const t=e.target.closest('[data-sdat
 /* ---------- Navigation : accueil / plan / merch ---------- */
 function setMode(m,fromHash){
   const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos','certif'];
-  if((m==='stats'||m==='certif')&&!isAdmin())m='home';
+  if(m==='stats'&&!isAdmin())m='home';
   if(!MODES.includes(m))m='home';
   mode=m;document.body.classList.remove('prvideo');MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
   if(m==='home')updateBoxRemind();
@@ -2273,8 +2272,9 @@ function updateHome(){
   $('#homePAMeta').textContent=(pt?`${fmtDay(tm)} : ${paRackCount(tm)} portants prévus${pt.final?' · terminé ✓':''}`:`${fmtDay(tm)} : pas encore préparé`)+(rs.tot?` · refill ${fmtDay(rd)} : ${rs.pct} %`:'');
   {const P=state.promos,nb=P.articles.filter(a=>a.type==='BW').length,np=P.articles.filter(a=>a.type==='PSP').length;
     $('#homePromoMeta').textContent=P.remises.length||nb||np?[P.remises.length?`${P.remises.length} remise${P.remises.length>1?'s':''}`:'',nb?`${nb} BW`:'',np?`${np} PSP`:''].filter(Boolean).join(' · '):'Remises -30 / -50 / -70, backwall et PSP'}
-  {const D=state.certifs.dossiers,ok=D.filter(d=>{const c=certScore(d);return c&&c.ok}).length;
-    $('#homeCertMeta').textContent=D.length?`${D.length} certification${D.length>1?'s':''} · ${ok} validée${ok>1?'s':''}`:'Évaluer les goalkeepers · réservé aux admins'}
+  {const D=certVisible(),ok=D.filter(d=>{const c=certScore(d);return c&&c.ok}).length;
+    $('#homeCertMeta').textContent=isAdmin()?(D.length?`${D.length} certification${D.length>1?'s':''} · ${ok} validée${ok>1?'s':''}`:'Évaluer les goalkeepers'):
+      (D.length?D.map(d=>{const c=certScore(d);return c?`Ma certification : ${c.complete?(c.ok?'validée':'non validée'):'en cours'} · ${c.pct} %`:'Ma certification'}).join(' · '):'Aucune certification à ton nom')}
   const bi=state.bins.items.length;
   $('#homeBinsMeta').textContent=bi?`${bi} article${bi>1?'s':''} en bin${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}`:'Aucun article en bin';
 }
@@ -3002,6 +3002,8 @@ function normGrille(g){
     communs:{titre:txt(g.communs&&g.communs.titre||'Commun à chaque moment',50),items:(g.communs&&Array.isArray(g.communs.items)?g.communs.items:[]).slice(0,20).map(item)},
     sections:g.sections.slice(0,8).map((x,i)=>({id:sid(x.id||x.titre,i),moment:txt(x.moment,40),titre:txt(x.titre,60),description:txt(x.description,240),communs:!!x.communs,
       items:(Array.isArray(x.items)?x.items:[]).slice(0,30).map(item)}))}}
+const certMine=d=>{const u=curUser();return!!u&&(d.userId===u.id||normName(d.candidat)===normName(u.name))};
+const certVisible=()=>isAdmin()?state.certifs.dossiers:state.certifs.dossiers.filter(certMine);
 const certG=d=>d&&state.certifs.grilles[d.grille]||null;
 const certDosCur=()=>state.certifs.dossiers.find(d=>d.id===certDos)||null;
 function certItems(g,s){return s.items.concat(s.communs?g.communs.items.map(i=>Object.assign({},i,{id:'c-'+i.id,commun:true})):[])}
@@ -3027,13 +3029,17 @@ function certGo(v,d,sec){certHist.push({v:certView,d:certDos,s:certSec});certVie
   try{history.pushState(null,'','#certif');navDepth++}catch(_){}renderCertif();$('#certifPage').scrollTop=0;replayAnim('#certifPage')}
 const gimportBtn=lab=>`<label class="btn">${ic('down')} ${lab}<input type="file" accept=".json,application/json,text/plain,text/json" hidden data-gimport="1"></label>`;
 function renderCertif(){
-  const el=$('#certifIn');if(!isAdmin()){el.innerHTML='<p class="empty">Réservé aux admins.</p>';return}
+  const el=$('#certifIn'),adm=isAdmin();
   const C=state.certifs,G=Object.values(C.grilles);let d=certDosCur();
-  if(certView!=='list'&&(!d||!certG(d))){certView='list';certHist=[]}
+  if(certView!=='list'&&(!d||!certG(d)||!adm&&!certMine(d))){certView='list';certHist=[]}
+  const V=certVisible(),ro=!adm;
   if(certView==='list'){
-    const cards=C.dossiers.slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')).map(x=>{const g=certG(x),c=certScore(x);
+    const cards=V.slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')).map(x=>{const g=certG(x),c=certScore(x);
       return`<button class="ceCard" data-cact="open" data-id="${x.id}"><span class="ceTop">${c?certRing(c.pct,g.seuil,74,false,!c.complete):''}<span class="grow"><span class="ceName">${esc(x.candidat)}</span><span class="ceSub">${esc(g?g.titre:'Grille absente')}</span>${certStatus(x,c)}</span></span>
         ${c?`<span class="ceMini">${g.sections.map((s,i)=>`<span>${String(i+1).padStart(2,'0')} ${c.secs[i].complete?c.secs[i].pct+' %':c.secs[i].done?'…':'—'}${certBar(c.secs[i].complete||c.secs[i].done?c.secs[i].pct:0)}</span>`).join('')}</span>`:''}</button>`}).join('');
+    if(ro){el.innerHTML=`<div class="bhead"><h1>Ma certification</h1><span class="grow"></span></div>
+      <div class="ceGr">${ic('lock')}<span class="grow">Consultation seulement : tu vois où tu en es. Seuls les managers (admins) notent et modifient.</span></div>
+      ${V.length?`<div class="ceGrid">${cards}</div>`:`<div class="ceEmpty"><h3>Pas encore de certification</h3><p>Aucune certification n'est ouverte à ton nom. Parles-en à ton manager.</p></div>`}`;updateHeader();return}
     el.innerHTML=`<div class="bhead"><h1>Certification</h1><span class="grow"></span>${gimportBtn('Importer une grille…')}${G.length?`<button class="btn primary" data-cact="new">+ Nouvelle certification</button>`:''}</div>
       ${G.length?G.map(g=>`<div class="ceGr">${ic('doc')}<span class="grow"><b>${esc(g.titre)}</b> · ${g.sections.length} grilles · validée à ${g.seuil} % · must-have ×${g.poids.must}, good to have ×${g.poids.good}</span><button class="ibtn" data-cact="gdel" data-id="${g.id}" title="Retirer la grille">${ic('trash')}</button></div>`).join(''):
         `<div class="ceEmpty"><h3>Aucune grille d'évaluation</h3><p>Importe le fichier de la grille (par exemple <b>grille-goalkeeper-app.json</b>). Comme les formations, la grille vit dans le fichier du rayon, pas dans l'application.</p></div>`}
@@ -3042,7 +3048,7 @@ function renderCertif(){
     const g=certG(d),c=certScore(d);
     const todo=[];g.sections.forEach((s,si)=>{const ev=d.sections[s.id];if(!ev)return;certItems(g,s).forEach(it=>{const n=ev.notes&&ev.notes[it.id];if(n!=null&&n<2)todo.push({it,n,s,si})})});
     todo.sort((a,b)=>(a.it.type==='must'?0:1)-(b.it.type==='must'?0:1)||a.n-b.n||a.si-b.si);
-    el.innerHTML=`<div class="bhead"><h1>${esc(d.candidat)}</h1><span class="grow"></span><button class="btn" data-cact="ren">${ic('edit')} Renommer</button></div>
+    el.innerHTML=`<div class="bhead"><h1>${esc(d.candidat)}</h1><span class="grow"></span>${ro?`<span class="ceBadge">${ic('lock')} Consultation</span>`:`<button class="btn" data-cact="ren">${ic('edit')} Renommer</button>`}</div>
       <div class="ceHero">${certRing(c.pct,g.seuil,150,true,!c.complete)}<span class="grow"><span class="ceSub" style="color:#FA5400">${esc(g.titre)}</span>
         <h2>${c.complete?(c.ok?'Certification validée':'Certification non validée'):'Évaluation en cours'}</h2>
         <p>${c.complete?`Note globale ${c.pct} % · seuil ${g.seuil} %`:`${c.secs.filter(x=>x.complete).length} grille${c.secs.filter(x=>x.complete).length>1?'s':''} sur ${g.sections.length} terminée${c.secs.filter(x=>x.complete).length>1?'s':''} · note provisoire ${c.pct} % · validation à ${g.seuil} %`}</p>
@@ -3053,29 +3059,30 @@ function renderCertif(){
           <small>${r.complete?`Évaluée le ${fmtD(ev.date)}${ev.evaluateur?` par ${esc(ev.evaluateur)}`:''}`:r.done?`Commencée · ${r.done}/${r.tot} points notés`:'À évaluer'}</small></button>`}).join('')}</div>
       <h2 class="ceH2">Points à travailler</h2>
       ${todo.length?`<div class="ceTodo">${todo.map(x=>`<div class="ceTodoR"><span class="ceDot" style="background:${CERT_LV[x.n].c}"></span><span class="grow"><b>${esc(x.it.titre)}</b><small>${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)} · ${esc(CERT_LV[x.n].s||CERT_LV[x.n].l)}</small></span><span class="ceType ${x.it.type}">${x.it.type==='must'?'Must-have':'Good to have'}</span></div>`).join('')}</div>`:'<p class="empty">Rien à signaler pour l\'instant.</p>'}
-      <div class="ceFoot"><button class="btn danger" data-cact="ddel">${ic('trash')} Supprimer cette certification</button></div>`;
+      ${ro?'':`<div class="ceFoot"><button class="btn danger" data-cact="ddel">${ic('trash')} Supprimer cette certification</button></div>`}`;
   }else{
     const g=certG(d),s=g.sections.find(x=>x.id===certSec);if(!s){certView='dos';return renderCertif()}
     const i0=g.sections.indexOf(s),ev=d.sections[s.id]||{},r=certSecScore(g,s,ev),its=certItems(g,s);
     const row=it=>{const n=ev.notes?ev.notes[it.id]:null;
       return`<div class="ceItem ${it.type}"><span class="grow"><b>${esc(it.titre)}</b>${it.detail?`<small>${esc(it.detail)}</small>`:''}<span class="ceType ${it.type}" style="align-self:flex-start">${it.type==='must'?'Must-have':'Good to have'} · ×${certW(g,it)}</span></span>
-        <span class="ceSeg">${CERT_LV.map((l,k)=>`<button type="button" class="${n===k?'on':''}" style="${n===k?`background:${l.c}`:''}" data-cact="note" data-it="${it.id}" data-v="${k}">${esc(l.s||l.l)}</button>`).join('')}</span></div>`};
+        <span class="ceSeg">${CERT_LV.map((l,k)=>`<button type="button" ${ro?'disabled':''} class="${n===k?'on':''}" style="${n===k?`background:${l.c}`:''}" data-cact="note" data-it="${it.id}" data-v="${k}">${esc(l.s||l.l)}</button>`).join('')}</span></div>`};
     const own=its.filter(x=>!x.commun),com=its.filter(x=>x.commun);
-    el.innerHTML=`<div class="ceSticky"><span class="ceNum">${String(i0+1).padStart(2,'0')}</span><span class="grow"><span class="ceSub" style="color:#FA5400">${esc(d.candidat)} · ${esc(s.moment)}</span><h2>${esc(s.titre)}</h2>${certBar(r.pct,g.seuil,true)}</span>
+    el.innerHTML=`<div class="ceSticky"><span class="ceNum">${String(i0+1).padStart(2,'0')}</span><span class="grow"><span class="ceSub" style="color:#FA5400">${esc(d.candidat)} · ${esc(s.moment)}${ro?' · consultation':''}</span><h2>${esc(s.titre)}</h2>${certBar(r.pct,g.seuil,true)}</span>
         <span class="cePct" style="font-size:44px">${r.pct}<span> %</span></span><small style="color:#aaa">${r.done}/${r.tot} notés</small></div>
       ${s.description?`<p style="margin:0 0 6px;color:#555">${esc(s.description)}</p>`:''}
       <div class="ceLegend"><span class="ceType must">Must-have · ×${g.poids.must}</span> compte plus dans la note <span class="ceType good" style="margin-left:8px">Good to have · ×${g.poids.good}</span> <span style="margin-left:8px">En cours = la moitié des points</span></div>
       ${own.length?`<div class="ceGrp">Points du moment</div>${own.map(row).join('')}`:''}
       ${com.length?`<div class="ceGrp">${esc(g.communs.titre)}</div>${com.map(row).join('')}`:''}
-      <div class="ceGrp">Commentaire</div><textarea class="ceNote" id="ceNote" maxlength="1000" placeholder="Observations, exemples, axes de progrès…">${esc(ev.commentaire||'')}</textarea>
-      <div class="ceFoot"><button class="btn primary" data-cact="done">${ic('check')} Terminer</button>${i0<g.sections.length-1?`<button class="btn" data-cact="nextsec">Grille suivante</button>`:''}</div>`;
+      <div class="ceGrp">Commentaire</div>${ro?`<div class="ceNote" style="min-height:0">${ev.commentaire?esc(ev.commentaire):'<span style="color:#999">Pas de commentaire.</span>'}</div>`:`<textarea class="ceNote" id="ceNote" maxlength="1000" placeholder="Observations, exemples, axes de progrès…">${esc(ev.commentaire||'')}</textarea>`}
+      <div class="ceFoot"><button class="btn primary" data-cact="done">${ro?'Retour':`${ic('check')} Terminer`}</button>${i0<g.sections.length-1?`<button class="btn" data-cact="nextsec">Grille suivante</button>`:''}</div>`;
   }
   updateHeader();
 }
 $('#certifIn').addEventListener('change',e=>{const i=e.target.closest('[data-gimport]');if(i){const f=i.files&&i.files[0];i.value='';importGrilleFile(f);return}
-  if(e.target.id==='ceNote'){const d=certDosCur();if(!d)return;const v=e.target.value.trim();
+  if(e.target.id==='ceNote'){const d=certDosCur();if(!d||!isAdmin())return;const v=e.target.value.trim();
     certCommit(`Certification ${d.candidat} : commentaire`,c=>{const x=c.dossiers.find(y=>y.id===d.id);const ev=x.sections[certSec]=x.sections[certSec]||{notes:{}};ev.commentaire=v;x.updatedAt=new Date().toISOString()})}});
 $('#certifIn').addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if(!b||b.disabled)return;const a=b.dataset.cact;
+  if(!isAdmin()&&!['open','sec','done','nextsec'].includes(a)){toast('Consultation seulement : seul un manager peut modifier');return}
   if(a==='new')return newCertif();
   if(a==='open')return certGo('dos',b.dataset.id);
   if(a==='sec')return certGo('sec',undefined,b.dataset.sec);
@@ -3095,7 +3102,7 @@ $('#certifIn').addEventListener('click',async e=>{const b=e.target.closest('[dat
     if(!await confirmDlg('Retirer cette grille ?',`<p>La grille <b>${esc(g.titre)}</b> sera retirée.${n?` Les ${n} certification${n>1?'s':''} qui l'utilisent ne seront plus affichées tant qu'elle n'est pas réimportée (les notes sont gardées).`:''}</p>`,'Retirer','danger'))return;
     certCommit(`Grille retirée : ${g.titre}`,c=>{delete c.grilles[g.id]});return}
 });
-async function newCertif(){if(!canEdit())return;const G=Object.values(state.certifs.grilles);if(!G.length)return;
+async function newCertif(){if(!canEdit()||!isAdmin())return;const G=Object.values(state.certifs.grilles);if(!G.length)return;
   let gid=G[0].id,name='';const names=state.users.map(u=>u.name).sort((a,b)=>a.localeCompare(b,'fr'));
   const body=()=>`${G.length>1?`<div class="lbl">Grille</div><div class="chips">${G.map(g=>`<button type="button" class="chip${g.id===gid?' on':''}" data-g="${g.id}">${esc(g.titre)}</button>`).join('')}</div>`:''}
     <div class="lbl">Athlète évalué</div>${names.length?`<div class="chips">${names.map(n=>`<button type="button" class="chip${n===name?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="lbl">ou un autre nom</div>`:''}
@@ -3105,7 +3112,8 @@ async function newCertif(){if(!canEdit())return;const G=Object.values(state.cert
       if(c.dataset.g)gid=c.dataset.g;else name=c.dataset.n;dd.querySelector('.dbody').innerHTML=body()})});
   if(value!=='ok')return;const n=dlg.querySelector('#ceNew').value.trim();if(!n){toast('Indiquez un nom');return}
   const id='C-'+uuid().slice(0,8),now=new Date().toISOString();
-  certCommit(`Nouvelle certification : ${n}`,c=>{c.dossiers.push({id,candidat:n,grille:gid,createdAt:now,updatedAt:now,createdBy:(curUser()||{}).name||'',sections:{}})});
+  const tu=state.users.find(u=>normName(u.name)===normName(n));
+  certCommit(`Nouvelle certification : ${n}`,c=>{c.dossiers.push({id,candidat:n,userId:tu?tu.id:undefined,grille:gid,createdAt:now,updatedAt:now,createdBy:(curUser()||{}).name||'',sections:{}})});
   certGo('dos',id)}
 async function importGrilleFile(file){
   if(!isAdmin()){toast('Réservé aux admins');return}if(!file)return;
