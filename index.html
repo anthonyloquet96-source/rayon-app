@@ -732,7 +732,12 @@ body.mode-certif #btnSwap{display:none}
 .ceTodoR .grow{display:flex;flex-direction:column}.ceTodoR small{color:#777;font-size:12px}
 .ceDot{width:10px;height:10px;border-radius:50%;flex:none}
 .ceType{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 6px;border-radius:2px;white-space:nowrap}
-.ceType.must{background:#FA5400;color:#fff}.ceType.good{background:#e6e6e6;color:#555}
+.ceType.must{background:#FA5400;color:#fff}.ceType.elim{background:#111;color:#fff;display:inline-flex;align-items:center;gap:4px}.ceType.elim .ic{width:11px;height:11px}
+.ceItem.elimi{box-shadow:inset 0 0 0 1.5px #111}
+.ceEl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.ceElR{display:flex;align-items:center;gap:10px;background:#fff;border-radius:4px;padding:10px 14px;font-size:14px}.ceElR .grow{display:flex;flex-direction:column}.ceElR small{color:#777;font-size:12px}
+.ceElS{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eee;color:#999}.ceElS .ic{width:15px;height:15px}
+.ceElS.ok{background:#2f9e5b;color:#fff}.ceElS.ko{background:#d93a35;color:#fff}.ceType.good{background:#e6e6e6;color:#555}
 .ceSticky{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#111;color:#fff;border-radius:0 0 4px 4px;padding:16px 22px;margin:0 0 14px}
 .ceSticky .grow{display:flex;flex-direction:column;gap:6px;min-width:200px}
 .ceSticky h2{font-family:var(--disp);text-transform:uppercase;font-size:28px;line-height:1;margin:0}
@@ -753,6 +758,34 @@ body.mode-certif #btnSwap{display:none}
 .ceEmpty h3{font-family:var(--disp);text-transform:uppercase;font-size:26px;margin:0 0 6px}
 .ceGr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:4px;padding:10px 14px;margin-top:8px;font-size:14px}
 #certifPage.enter .ceCard,#certifPage.enter .ceSec,#certifPage.enter .ceItem{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
+#ceCele{position:fixed;inset:0;z-index:300;background:#0b0b0b;color:#fff;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity .35s}
+#ceCele.on{opacity:1}#ceCele.out{opacity:0}
+.clGlow{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 50% 45%,rgba(250,84,0,.38),transparent 70%);opacity:.35;transition:opacity 1s,transform 1.4s cubic-bezier(.2,.8,.2,1);transform:scale(.8)}
+#ceCele.pass .clGlow{opacity:.7}#ceCele.win .clGlow{opacity:1;transform:scale(1.15)}
+.clLoad{position:absolute;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(520px,84vw);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+#ceCele.win .clLoad{opacity:0;transform:translateY(-40px) scale(.96)}
+.clNum{font-family:var(--disp);font-weight:700;font-size:120px;line-height:1;letter-spacing:-.02em}.clNum span{display:inline-block;min-width:1.2em;text-align:right}
+.clBar{position:relative;width:100%;height:8px;border-radius:4px;background:#2a2a2a}.clBar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:4px;background:#fff;transition:background .3s}
+#ceCele.pass .clBar i{background:#FA5400;box-shadow:0 0 18px rgba(250,84,0,.7)}.clBar em{position:absolute;top:-6px;bottom:-6px;width:2px;background:#FA5400}
+.clLoad small{color:#888;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.clWin{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;opacity:0;pointer-events:none}
+#ceCele.win .clWin{opacity:1;pointer-events:auto}
+.clTro{width:190px;height:209px;filter:drop-shadow(0 18px 40px rgba(250,84,0,.45));transform:translateY(40px) scale(.4) rotate(-8deg);opacity:0}
+#ceCele.win .clTro{animation:clTro 1s cubic-bezier(.2,1.4,.3,1) forwards}
+@keyframes clTro{to{transform:none;opacity:1}}
+#ceCele.win .clShine{animation:clShine 1.6s .9s ease-in-out infinite}
+@keyframes clShine{0%{transform:translateX(0) skewX(-18deg)}60%,100%{transform:translateX(320px) skewX(-18deg)}}
+.clWin>*:not(.clTro){opacity:0;transform:translateY(16px)}
+#ceCele.win .clWin>*:not(.clTro){animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) forwards}
+#ceCele.win .clWin>:nth-child(2){animation-delay:.55s}#ceCele.win .clWin>:nth-child(3){animation-delay:.7s}#ceCele.win .clWin>:nth-child(4){animation-delay:.85s}#ceCele.win .clWin>:nth-child(5){animation-delay:1s}#ceCele.win .clWin>:nth-child(6){animation-delay:1.25s}
+.clWin h1{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:84px;line-height:.95;margin:10px 0 0}
+.clWin p{margin:0;font-size:22px;color:#ddd}
+.clName{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:30px;letter-spacing:.02em;margin-top:8px;padding:6px 14px;border:2px solid #FA5400;border-radius:2px}
+.clWin .btn{margin-top:22px;min-width:180px;min-height:48px;background:#FA5400;border-color:#FA5400;color:#fff}
+.clConf{position:absolute;inset:0;pointer-events:none}
+.clConf i{position:absolute;top:-20px;border-radius:1px;opacity:0;animation-name:clFall;animation-timing-function:cubic-bezier(.3,.6,.5,1);animation-iteration-count:1;animation-fill-mode:forwards}
+@keyframes clFall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:.9;transform:translate(var(--x),110vh) rotate(calc(var(--r) + 720deg))}}
+@media (max-width:700px){.clWin h1{font-size:56px}.clNum{font-size:84px}}
 #promosPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
 body.mode-promos #promosPage{display:block}
 body.mode-promos #btnSwap{display:none}
@@ -986,7 +1019,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.3</div>
+<div id="appVer">v5.4</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2995,10 +3028,10 @@ let certView='list',certDos=null,certSec=null,certHist=[];
 function normGrille(g){
   if(!g||g.type!=='certification-rayon-app'||!Array.isArray(g.sections)||!g.sections.length)throw new Error('Ce fichier n\'est pas une grille de certification.');
   const txt=(v,n)=>String(v==null?'':v).slice(0,n||200),sid=(v,i)=>txt(v,30).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'')||('x'+i);
-  const item=(it,i)=>({id:sid(it&&(it.id||it.titre),i),titre:txt(it&&it.titre,90),detail:txt(it&&it.detail,240),type:it&&it.type==='good'?'good':'must'});
+  const item=(it,i)=>({id:sid(it&&(it.id||it.titre),i),titre:txt(it&&it.titre,90),detail:txt(it&&it.detail,240),type:it&&it.type==='good'?'good':'must',elim:!!(it&&it.eliminatoire)});
   const po=g.poids||{};
   return{type:'certification-rayon-app',version:1,id:sid(g.id||g.titre,0),titre:txt(g.titre||'Certification',50),description:txt(g.description,240),
-    seuil:Math.max(1,Math.min(100,+g.seuil||80)),poids:{must:Math.max(1,Math.min(10,+po.must||3)),good:Math.max(1,Math.min(10,+po.good||1))},
+    seuil:Math.max(1,Math.min(100,+g.seuil||80)),elimMin:g.niveauEliminatoire==='en-cours'?1:2,poids:{must:Math.max(1,Math.min(10,+po.must||3)),good:Math.max(1,Math.min(10,+po.good||1))},
     communs:{titre:txt(g.communs&&g.communs.titre||'Commun à chaque moment',50),items:(g.communs&&Array.isArray(g.communs.items)?g.communs.items:[]).slice(0,20).map(item)},
     sections:g.sections.slice(0,8).map((x,i)=>({id:sid(x.id||x.titre,i),moment:txt(x.moment,40),titre:txt(x.titre,60),description:txt(x.description,240),communs:!!x.communs,
       items:(Array.isArray(x.items)?x.items:[]).slice(0,30).map(item)}))}}
@@ -3011,12 +3044,14 @@ const certW=(g,it)=>it.type==='must'?g.poids.must:g.poids.good;
 function certSecScore(g,s,ev){const its=certItems(g,s);let pts=0,max=0,done=0;
   for(const it of its){const w=certW(g,it);max+=w;const n=ev&&ev.notes?ev.notes[it.id]:null;if(n!=null){done++;pts+=w*CERT_K[n]}}
   return{pts,max,done,tot:its.length,pct:max?Math.round(pts/max*100):0,complete:its.length>0&&done===its.length}}
-function certScore(d){const g=certG(d);if(!g)return null;let pts=0,max=0,complete=true,started=false;
-  const secs=g.sections.map(s=>{const r=certSecScore(g,s,d.sections[s.id]);pts+=r.pts;max+=r.max;if(!r.complete)complete=false;if(r.done)started=true;return r});
-  const pct=max?Math.round(pts/max*100):0;return{secs,pct,complete,started,ok:complete&&max>0&&pts/max*100>=g.seuil}}
+function certScore(d){const g=certG(d);if(!g)return null;let pts=0,max=0,complete=true,started=false;const elim=[];const em=g.elimMin||2;
+  const secs=g.sections.map((s,si)=>{const ev=d.sections[s.id],r=certSecScore(g,s,ev);pts+=r.pts;max+=r.max;if(!r.complete)complete=false;if(r.done)started=true;
+    for(const it of certItems(g,s))if(it.elim){const n=ev&&ev.notes?ev.notes[it.id]:null;elim.push({it,s,si,n,pass:n!=null&&n>=em})}return r});
+  const pct=max?Math.round(pts/max*100):0,blocked=elim.filter(x=>x.n!=null&&!x.pass),seuilOk=max>0&&pts/max*100>=g.seuil;
+  return{secs,pct,complete,started,elim,blocked,seuilOk,ok:complete&&seuilOk&&!blocked.length}}
 function certStatus(d,c){const g=certG(d);if(!c||!g)return`<span class="ceBadge">Grille absente</span>`;
   if(!c.complete)return`<span class="ceBadge run">${c.started?'En cours d\'évaluation':'À évaluer'}</span>`;
-  return c.ok?`<span class="ceBadge ok"><b>Certifié</b> goalkeeper</span>`:`<span class="ceBadge ko">Non validée · ${g.seuil} % requis</span>`}
+  return c.ok?`<span class="ceBadge ok"><b>Certifié</b> goalkeeper</span>`:c.blocked.length&&c.seuilOk?`<span class="ceBadge ko">Non validée · point éliminatoire</span>`:`<span class="ceBadge ko">Non validée · ${g.seuil} % requis</span>`}
 function certRing(pct,seuil,size,dark,prov){const r=size/2-size*.08,C=2*Math.PI*r,sw=size*.085,a=(seuil/100)*2*Math.PI-Math.PI/2,ok=pct>=seuil;
   const tx=size/2+Math.cos(a)*r,ty=size/2+Math.sin(a)*r;
   return`<svg class="ceRing" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${dark?'#2c2c2c':'#eee'}" stroke-width="${sw}"/>
@@ -3027,6 +3062,34 @@ const certBar=(pct,seuil,big)=>`<span class="ceBar${big?' big':''}"><i style="wi
 function certCommit(label,fn){$('#certifPage').classList.remove('enter');const before=clone(state.certifs),after=clone(before);fn(after);return commit(label,'certif',[{id:'certifs',before,after}])}
 function certGo(v,d,sec){certHist.push({v:certView,d:certDos,s:certSec});certView=v;if(d!==undefined)certDos=d;if(sec!==undefined)certSec=sec;
   try{history.pushState(null,'','#certif');navDepth++}catch(_){}renderCertif();$('#certifPage').scrollTop=0;replayAnim('#certifPage')}
+/* Écran de félicitations : chargement jusqu'à la note, puis trophée */
+function certCelebrate(d){const g=certG(d),c=certScore(d);if(!g||!c)return;
+  const old=document.getElementById('ceCele');if(old)old.remove();
+  const o=document.createElement('div');o.id='ceCele';
+  let conf='';for(let i=0;i<46;i++){const x=Math.random()*100,dl=2.6+Math.random()*1.4,du=2.6+Math.random()*2.2,rot=Math.random()*360,col=['#FA5400','#fff','#f5c451','#FA5400','#ffb37a'][i%5],w=6+Math.random()*7;
+    conf+=`<i style="left:${x}%;width:${w}px;height:${w*.45}px;background:${col};animation-delay:${dl}s;animation-duration:${du}s;--r:${rot}deg;--x:${(Math.random()*2-1)*120}px"></i>`}
+  o.innerHTML=`<div class="clGlow"></div><div class="clConf">${conf}</div>
+    <div class="clLoad"><span class="ceSub" style="color:#FA5400">${esc(g.titre)} · ${esc(d.candidat)}</span><b class="clNum"><span>0</span>%</b>
+      <span class="clBar"><i></i><em style="left:${g.seuil}%"></em></span><small>Calcul de la certification…</small></div>
+    <div class="clWin">
+      <svg class="clTro" viewBox="0 0 200 220" aria-hidden="true"><defs>
+        <linearGradient id="clG" x1="0" x2="1"><stop offset="0" stop-color="#b8780e"/><stop offset=".35" stop-color="#ffd772"/><stop offset=".55" stop-color="#f5b93a"/><stop offset="1" stop-color="#a86a08"/></linearGradient>
+        <linearGradient id="clS" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <clipPath id="clC"><path d="M50 22h100v52c0 34-22 58-50 58S50 108 50 74z"/></clipPath></defs>
+        <path d="M52 36H22c0 34 14 52 36 56M148 36h30c0 34-14 52-36 56" fill="none" stroke="url(#clG)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M50 22h100v52c0 34-22 58-50 58S50 108 50 74z" fill="url(#clG)"/>
+        <g clip-path="url(#clC)"><rect class="clShine" x="-60" y="0" width="46" height="150" fill="url(#clS)" transform="skewX(-18)"/></g>
+        <path d="M88 132h24v26H88z" fill="url(#clG)"/><path d="M66 158h68l8 22H58z" fill="url(#clG)"/><rect x="50" y="180" width="100" height="18" rx="2" fill="#1d1d1d"/><rect x="50" y="180" width="100" height="3" fill="#FA5400"/>
+        <path d="M100 48l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff" opacity=".92"/></svg>
+      <span class="ceSub" style="color:#FA5400">${esc(g.titre)} · ${c.pct} %</span>
+      <h1>Félicitations.</h1><p>Vous êtes certifié.</p><span class="clName">${esc(d.candidat)}</span>
+      <button class="btn primary" data-clclose>Continuer</button></div>`;
+  document.body.appendChild(o);
+  const num=o.querySelector('.clNum span'),bar=o.querySelector('.clBar i'),t0=performance.now(),D=2200;
+  const step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3),v=Math.round(c.pct*e);num.textContent=v;bar.style.width=v+'%';if(v>=g.seuil)o.classList.add('pass');if(p<1)requestAnimationFrame(step);else setTimeout(()=>o.classList.add('win'),380)};
+  requestAnimationFrame(()=>{o.classList.add('on');requestAnimationFrame(step)});
+  const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),420)};o.addEventListener('click',e=>{if(e.target.closest('[data-clclose]')||o.classList.contains('win')&&e.target===o)close()});
+}
 const gimportBtn=lab=>`<label class="btn">${ic('down')} ${lab}<input type="file" accept=".json,application/json,text/plain,text/json" hidden data-gimport="1"></label>`;
 function renderCertif(){
   const el=$('#certifIn'),adm=isAdmin();
@@ -3035,7 +3098,7 @@ function renderCertif(){
   const V=certVisible(),ro=!adm;
   if(certView==='list'){
     const cards=V.slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')).map(x=>{const g=certG(x),c=certScore(x);
-      return`<button class="ceCard" data-cact="open" data-id="${x.id}"><span class="ceTop">${c?certRing(c.pct,g.seuil,74,false,!c.complete):''}<span class="grow"><span class="ceName">${esc(x.candidat)}</span><span class="ceSub">${esc(g?g.titre:'Grille absente')}</span>${certStatus(x,c)}</span></span>
+      return`<button class="ceCard" data-cact="open" data-id="${x.id}"><span class="ceTop">${c?certRing(c.pct,g.seuil,74,false,!c.ok):''}<span class="grow"><span class="ceName">${esc(x.candidat)}</span><span class="ceSub">${esc(g?g.titre:'Grille absente')}</span>${certStatus(x,c)}</span></span>
         ${c?`<span class="ceMini">${g.sections.map((s,i)=>`<span>${String(i+1).padStart(2,'0')} ${c.secs[i].complete?c.secs[i].pct+' %':c.secs[i].done?'…':'—'}${certBar(c.secs[i].complete||c.secs[i].done?c.secs[i].pct:0)}</span>`).join('')}</span>`:''}</button>`}).join('');
     if(ro){el.innerHTML=`<div class="bhead"><h1>Ma certification</h1><span class="grow"></span></div>
       <div class="ceGr">${ic('lock')}<span class="grow">Consultation seulement : tu vois où tu en es. Seuls les managers (admins) notent et modifient.</span></div>
@@ -3047,30 +3110,33 @@ function renderCertif(){
   }else if(certView==='dos'){
     const g=certG(d),c=certScore(d);
     const todo=[];g.sections.forEach((s,si)=>{const ev=d.sections[s.id];if(!ev)return;certItems(g,s).forEach(it=>{const n=ev.notes&&ev.notes[it.id];if(n!=null&&n<2)todo.push({it,n,s,si})})});
-    todo.sort((a,b)=>(a.it.type==='must'?0:1)-(b.it.type==='must'?0:1)||a.n-b.n||a.si-b.si);
+    todo.sort((a,b)=>(a.it.elim?0:1)-(b.it.elim?0:1)||(a.it.type==='must'?0:1)-(b.it.type==='must'?0:1)||a.n-b.n||a.si-b.si);
     el.innerHTML=`<div class="bhead"><h1>${esc(d.candidat)}</h1><span class="grow"></span>${ro?`<span class="ceBadge">${ic('lock')} Consultation</span>`:`<button class="btn" data-cact="ren">${ic('edit')} Renommer</button>`}</div>
-      <div class="ceHero">${certRing(c.pct,g.seuil,150,true,!c.complete)}<span class="grow"><span class="ceSub" style="color:#FA5400">${esc(g.titre)}</span>
+      <div class="ceHero">${certRing(c.pct,g.seuil,150,true,!c.ok)}<span class="grow"><span class="ceSub" style="color:#FA5400">${esc(g.titre)}</span>
         <h2>${c.complete?(c.ok?'Certification validée':'Certification non validée'):'Évaluation en cours'}</h2>
+        ${c.blocked.length?`<p style="color:#ff8a80"><b>${c.blocked.length} point${c.blocked.length>1?'s':''} éliminatoire${c.blocked.length>1?'s':''} non ${g.elimMin===1?'commencé':'acquis'}</b> : la certification ne peut pas être validée tant qu'il${c.blocked.length>1?'s ne sont':' n\'est'} pas ${g.elimMin===1?'en cours ou acquis':'acquis'}.</p>`:''}
         <p>${c.complete?`Note globale ${c.pct} % · seuil ${g.seuil} %`:`${c.secs.filter(x=>x.complete).length} grille${c.secs.filter(x=>x.complete).length>1?'s':''} sur ${g.sections.length} terminée${c.secs.filter(x=>x.complete).length>1?'s':''} · note provisoire ${c.pct} % · validation à ${g.seuil} %`}</p>
-        ${certBar(c.pct,g.seuil,true)}</span></div>
+        ${certBar(c.pct,g.seuil,true)}${c.ok?`<button class="btn" data-cact="cele" style="align-self:flex-start;margin-top:6px">${ic('target')} Revoir la célébration</button>`:''}</span></div>
       <div class="ceSecs">${g.sections.map((s,i)=>{const r=c.secs[i],ev=d.sections[s.id];
         return`<button class="ceSec" data-cact="sec" data-sec="${s.id}"><span class="ceNum">${String(i+1).padStart(2,'0')}</span><span class="ceSub">${esc(s.moment)}</span><h3>${esc(s.titre)}</h3>
           <span class="cePct">${r.done?r.pct:'—'}<span>${r.done?' %':''}</span></span>${certBar(r.done?r.pct:0,g.seuil)}
           <small>${r.complete?`Évaluée le ${fmtD(ev.date)}${ev.evaluateur?` par ${esc(ev.evaluateur)}`:''}`:r.done?`Commencée · ${r.done}/${r.tot} points notés`:'À évaluer'}</small></button>`}).join('')}</div>
+      ${c.elim.length?`<h2 class="ceH2">Points éliminatoires <small style="font-size:15px;color:#777;font-family:inherit;text-transform:none">${c.elim.filter(x=>x.pass).length}/${c.elim.length} ${g.elimMin===1?'validés':'acquis'}</small></h2>
+      <div class="ceEl">${c.elim.map(x=>`<div class="ceElR"><span class="ceElS ${x.pass?'ok':x.n!=null?'ko':''}">${ic(x.pass?'check':x.n!=null?'warn':'clock')}</span><span class="grow"><b>${esc(x.it.titre)}</b><small>${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)} · ${x.n!=null?esc(CERT_LV[x.n].s||CERT_LV[x.n].l):'pas encore noté'}</small></span></div>`).join('')}</div>`:''}
       <h2 class="ceH2">Points à travailler</h2>
-      ${todo.length?`<div class="ceTodo">${todo.map(x=>`<div class="ceTodoR"><span class="ceDot" style="background:${CERT_LV[x.n].c}"></span><span class="grow"><b>${esc(x.it.titre)}</b><small>${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)} · ${esc(CERT_LV[x.n].s||CERT_LV[x.n].l)}</small></span><span class="ceType ${x.it.type}">${x.it.type==='must'?'Must-have':'Good to have'}</span></div>`).join('')}</div>`:'<p class="empty">Rien à signaler pour l\'instant.</p>'}
+      ${todo.length?`<div class="ceTodo">${todo.map(x=>`<div class="ceTodoR"><span class="ceDot" style="background:${CERT_LV[x.n].c}"></span><span class="grow"><b>${esc(x.it.titre)}</b><small>${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)} · ${esc(CERT_LV[x.n].s||CERT_LV[x.n].l)}</small></span>${x.it.elim?`<span class="ceType elim">${ic('lock')} Éliminatoire</span>`:''}<span class="ceType ${x.it.type}">${x.it.type==='must'?'Must-have':'Good to have'}</span></div>`).join('')}</div>`:'<p class="empty">Rien à signaler pour l\'instant.</p>'}
       ${ro?'':`<div class="ceFoot"><button class="btn danger" data-cact="ddel">${ic('trash')} Supprimer cette certification</button></div>`}`;
   }else{
     const g=certG(d),s=g.sections.find(x=>x.id===certSec);if(!s){certView='dos';return renderCertif()}
     const i0=g.sections.indexOf(s),ev=d.sections[s.id]||{},r=certSecScore(g,s,ev),its=certItems(g,s);
     const row=it=>{const n=ev.notes?ev.notes[it.id]:null;
-      return`<div class="ceItem ${it.type}"><span class="grow"><b>${esc(it.titre)}</b>${it.detail?`<small>${esc(it.detail)}</small>`:''}<span class="ceType ${it.type}" style="align-self:flex-start">${it.type==='must'?'Must-have':'Good to have'} · ×${certW(g,it)}</span></span>
+      return`<div class="ceItem ${it.type}${it.elim?' elimi':''}"><span class="grow"><b>${esc(it.titre)}</b>${it.detail?`<small>${esc(it.detail)}</small>`:''}<span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ceType ${it.type}">${it.type==='must'?'Must-have':'Good to have'} · ×${certW(g,it)}</span>${it.elim?`<span class="ceType elim">${ic('lock')} Éliminatoire</span>`:''}</span></span>
         <span class="ceSeg">${CERT_LV.map((l,k)=>`<button type="button" ${ro?'disabled':''} class="${n===k?'on':''}" style="${n===k?`background:${l.c}`:''}" data-cact="note" data-it="${it.id}" data-v="${k}">${esc(l.s||l.l)}</button>`).join('')}</span></div>`};
     const own=its.filter(x=>!x.commun),com=its.filter(x=>x.commun);
     el.innerHTML=`<div class="ceSticky"><span class="ceNum">${String(i0+1).padStart(2,'0')}</span><span class="grow"><span class="ceSub" style="color:#FA5400">${esc(d.candidat)} · ${esc(s.moment)}${ro?' · consultation':''}</span><h2>${esc(s.titre)}</h2>${certBar(r.pct,g.seuil,true)}</span>
         <span class="cePct" style="font-size:44px">${r.pct}<span> %</span></span><small style="color:#aaa">${r.done}/${r.tot} notés</small></div>
       ${s.description?`<p style="margin:0 0 6px;color:#555">${esc(s.description)}</p>`:''}
-      <div class="ceLegend"><span class="ceType must">Must-have · ×${g.poids.must}</span> compte plus dans la note <span class="ceType good" style="margin-left:8px">Good to have · ×${g.poids.good}</span> <span style="margin-left:8px">En cours = la moitié des points</span></div>
+      <div class="ceLegend"><span class="ceType must">Must-have · ×${g.poids.must}</span> compte plus dans la note <span class="ceType good" style="margin-left:8px">Good to have · ×${g.poids.good}</span> <span style="margin-left:8px">En cours = la moitié des points</span><span class="ceType elim" style="margin-left:8px">${ic('lock')} Éliminatoire</span> doit être ${g.elimMin===1?'au moins en cours':'acquis'} pour être certifié</div>
       ${own.length?`<div class="ceGrp">Points du moment</div>${own.map(row).join('')}`:''}
       ${com.length?`<div class="ceGrp">${esc(g.communs.titre)}</div>${com.map(row).join('')}`:''}
       <div class="ceGrp">Commentaire</div>${ro?`<div class="ceNote" style="min-height:0">${ev.commentaire?esc(ev.commentaire):'<span style="color:#999">Pas de commentaire.</span>'}</div>`:`<textarea class="ceNote" id="ceNote" maxlength="1000" placeholder="Observations, exemples, axes de progrès…">${esc(ev.commentaire||'')}</textarea>`}
@@ -3084,16 +3150,18 @@ $('#certifIn').addEventListener('change',e=>{const i=e.target.closest('[data-gim
 $('#certifIn').addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if(!b||b.disabled)return;const a=b.dataset.cact;
   if(!isAdmin()&&!['open','sec','done','nextsec'].includes(a)){toast('Consultation seulement : seul un manager peut modifier');return}
   if(a==='new')return newCertif();
-  if(a==='open')return certGo('dos',b.dataset.id);
+  if(a==='open'){certGo('dos',b.dataset.id);const d=certDosCur(),c=d&&certScore(d);
+    if(c&&c.ok&&!isAdmin()){let seen=false;try{seen=localStorage.getItem('planapp.cele.'+d.id)==='1';localStorage.setItem('planapp.cele.'+d.id,'1')}catch(_){}if(!seen)setTimeout(()=>certCelebrate(d),450)}return}
   if(a==='sec')return certGo('sec',undefined,b.dataset.sec);
   if(a==='done')return history.back();
   if(a==='nextsec'){const d=certDosCur(),g=certG(d),i=g.sections.findIndex(x=>x.id===certSec);certSec=g.sections[i+1].id;renderCertif();$('#certifPage').scrollTop=0;replayAnim('#certifPage');return}
-  if(a==='note'){if(!canEdit())return;const d=certDosCur(),g=certG(d);const it=b.dataset.it,v=+b.dataset.v,s=g.sections.find(x=>x.id===certSec);
+  if(a==='cele'){const d=certDosCur();if(d)certCelebrate(d);return}
+  if(a==='note'){if(!canEdit())return;const d=certDosCur(),g=certG(d);const wasOk=(certScore(d)||{}).ok;const it=b.dataset.it,v=+b.dataset.v,s=g.sections.find(x=>x.id===certSec);
     const nt=document.getElementById('ceNote'),com=nt?nt.value.trim():null;
     const sc=$('#certifPage').scrollTop;
     certCommit(`Certification ${d.candidat} : ${(certItems(g,s).find(x=>x.id===it)||{}).titre} · ${CERT_LV[v].l}`,c=>{const x=c.dossiers.find(y=>y.id===d.id);const ev=x.sections[certSec]=x.sections[certSec]||{notes:{}};ev.notes=ev.notes||{};
       if(ev.notes[it]===v)delete ev.notes[it];else ev.notes[it]=v;if(com!=null)ev.commentaire=com;ev.date=new Date().toISOString();ev.evaluateur=(curUser()||{}).name||user||'';x.updatedAt=ev.date});
-    $('#certifPage').scrollTop=sc;return}
+    $('#certifPage').scrollTop=sc;{const d2=certDosCur(),c2=d2&&certScore(d2);if(c2&&c2.ok&&!wasOk)setTimeout(()=>certCelebrate(d2),350)}return}
   if(a==='ren'){const d=certDosCur();const{value,dlg}=await dialog({title:'Renommer',body:`<input type="text" id="ceName" maxlength="40" value="${esc(d.candidat)}">`,buttons:[{label:'Annuler',value:null},{label:'Enregistrer',value:'ok',cls:'primary'}]});
     if(value!=='ok')return;const n=dlg.querySelector('#ceName').value.trim();if(!n)return;certCommit(`Certification renommée : ${n}`,c=>{c.dossiers.find(y=>y.id===d.id).candidat=n});return}
   if(a==='ddel'){const d=certDosCur();if(!await confirmDlg('Supprimer cette certification ?',`<p>Toutes les évaluations de <b>${esc(d.candidat)}</b> seront supprimées. Vous pourrez annuler.</p>`,'Supprimer','danger'))return;
