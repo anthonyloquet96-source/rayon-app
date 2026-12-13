@@ -647,6 +647,7 @@ table.st .sw{width:9px;height:9px;border-radius:50%;display:inline-block;margin-
 #home.enter .soonGrid .homeCard{animation:fadeUp .5s .42s cubic-bezier(.2,.8,.2,1) both}
 .adminOnly{display:none!important}
 body.admin .homeCard.adminOnly{display:flex!important}
+.certCard{display:none!important}body.admin .certCard{display:flex!important}
 .homeCard.soon .hcTitle{padding-right:48px}
 /* safe-top-fix : laisser la place à la barre d'état de l'iPad (heure, batterie) */
 header.top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -696,6 +697,63 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 .prmGrid.pick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.prmGrid.pick.small{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .prmGrid.pick .prmTile{border:2px solid transparent;background:#f6f6f6}.prmGrid.pick .prmTile.on{border-color:#FA5400}
 
+#certifPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
+body.mode-certif #certifPage{display:block}
+body.mode-certif #btnSwap{display:none}
+#certifPage .homeIn{max-width:1180px}
+#certifPage .bhead h1{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:48px;line-height:1;margin:0}
+.ceSub{font-size:13px;color:#777;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.ceGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.ceCard{position:relative;display:flex;flex-direction:column;gap:12px;text-align:left;background:#fff;border:0;border-radius:4px;padding:20px;cursor:pointer;font:inherit;color:inherit;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .15s}
+.ceCard:hover{background:#fafafa}.ceCard:active{transform:scale(.99)}
+.ceTop{display:flex;align-items:center;gap:14px}.ceTop .grow{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ceName{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:28px;line-height:1}
+.ceBadge{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:2px;background:#ececec;color:#555}
+.ceBadge.ok{background:#111;color:#fff}.ceBadge.ok b{color:#FA5400}.ceBadge.ko{background:#fdecea;color:#b3261e}.ceBadge.run{background:#fff1e8;color:#c24100}
+.ceMini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ceMini span{display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#888;text-transform:uppercase}
+.ceBar{position:relative;height:6px;border-radius:3px;background:#eee;overflow:hidden}.ceBar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:#111;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.ceBar.big{height:10px;border-radius:5px;overflow:visible}.ceBar.big i{border-radius:5px}
+.ceBar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#FA5400}
+.ceRing{flex:none;display:block}.ceRing text{font-family:var(--disp);font-weight:700}
+.ceHero{display:flex;align-items:center;gap:28px;flex-wrap:wrap;background:#111;color:#fff;border-radius:4px;padding:26px 28px;margin-top:8px}
+.ceHero .grow{display:flex;flex-direction:column;gap:8px;min-width:240px}
+.ceHero h2{font-family:var(--disp);text-transform:uppercase;font-size:40px;line-height:1;margin:0}
+.ceHero p{margin:0;color:#bbb;font-size:14px}
+.ceSecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.ceSec{display:flex;flex-direction:column;gap:10px;text-align:left;background:#fff;border:0;border-radius:4px;padding:20px;cursor:pointer;font:inherit;color:inherit}
+.ceSec:hover{background:#fafafa}
+.ceNum{font-family:var(--disp);font-weight:700;font-size:44px;line-height:.9;color:#FA5400}
+.ceSec h3{font-family:var(--disp);text-transform:uppercase;font-size:22px;line-height:1.05;margin:0}
+.ceSec small{font-size:12px;color:#777}
+.cePct{font-family:var(--disp);font-weight:700;font-size:30px;line-height:1}.cePct span{font-size:18px}
+.ceH2{font-family:var(--disp);text-transform:uppercase;font-size:26px;margin:28px 0 10px}
+.ceTodo{display:flex;flex-direction:column;gap:6px}
+.ceTodoR{display:flex;align-items:center;gap:10px;background:#fff;border-radius:4px;padding:10px 14px;font-size:14.5px}
+.ceTodoR .grow{display:flex;flex-direction:column}.ceTodoR small{color:#777;font-size:12px}
+.ceDot{width:10px;height:10px;border-radius:50%;flex:none}
+.ceType{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 6px;border-radius:2px;white-space:nowrap}
+.ceType.must{background:#FA5400;color:#fff}.ceType.good{background:#e6e6e6;color:#555}
+.ceSticky{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#111;color:#fff;border-radius:0 0 4px 4px;padding:16px 22px;margin:0 0 14px}
+.ceSticky .grow{display:flex;flex-direction:column;gap:6px;min-width:200px}
+.ceSticky h2{font-family:var(--disp);text-transform:uppercase;font-size:28px;line-height:1;margin:0}
+.ceHero .ceBar{background:#333}.ceHero .ceBar i{background:#fff}.ceHero .ceBar em{background:#FA5400}.ceSticky .ceBar{background:#333}.ceSticky .ceBar i{background:#FA5400}.ceSticky .ceBar em{background:#fff}
+.ceLegend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:#666;margin:4px 0 6px}
+.ceGrp{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#888;margin:22px 0 8px}
+.ceItem{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border-radius:4px;padding:14px 16px;margin-bottom:8px;border-left:4px solid transparent;transition:border-color .2s}
+.ceItem.must{border-left-color:#FA5400}
+.ceItem .grow{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.ceItem b{font-size:16px}.ceItem small{color:#777;font-size:12.5px}
+.ceSeg{display:flex;background:#f1f1f1;border-radius:4px;padding:3px;gap:3px}
+.ceSeg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#555;padding:10px 12px;border-radius:3px;min-height:44px;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+.ceSeg button:active{transform:scale(.96)}
+.ceSeg button.on{color:#fff}
+.ceNote{width:100%;min-height:90px;border:1px solid #ddd;border-radius:4px;padding:12px;font:inherit;font-size:15px;resize:vertical;background:#fff}
+.ceFoot{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 40px}
+.ceEmpty{background:#fff;border-radius:4px;padding:28px;margin-top:14px}
+.ceEmpty h3{font-family:var(--disp);text-transform:uppercase;font-size:26px;margin:0 0 6px}
+.ceGr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:4px;padding:10px 14px;margin-top:8px;font-size:14px}
+#certifPage.enter .ceCard,#certifPage.enter .ceSec,#certifPage.enter .ceItem{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
 #promosPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
 body.mode-promos #promosPage{display:block}
 body.mode-promos #btnSwap{display:none}
@@ -891,6 +949,11 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
           <span class="hcTitle">Process</span>
           <span class="hcMeta">Formations · étape par étape et en vidéo</span>
         </button>
+        <button class="homeCard certCard" data-go="certif">
+          <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></span>
+          <span class="hcTitle">Certification</span>
+          <span class="hcMeta" id="homeCertMeta">Évaluer les goalkeepers · réservé aux admins</span>
+        </button>
         <button class="homeCard statsCard" data-go="stats">
           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg></span>
           <span class="hcTitle">Stats</span>
@@ -899,7 +962,6 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
       </div>
       <div class="soonHead">Bientôt</div>
       <div class="soonGrid">
-        <button class="homeCard soon" data-soon="Certification"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">Certification</span><span class="hcMeta">Valider les compétences de l'équipe</span></button>
         <button class="homeCard soon" data-soon="Onboarding"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">Onboarding</span><span class="hcMeta">Accueillir les nouveaux arrivants</span></button>
         <button class="homeCard soon adminOnly" data-soon="Suivi Goalkeeper"><span class="lock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="hcTitle">Suivi Goalkeeper</span><span class="hcMeta">Réservé aux admins</span></button>
       </div>
@@ -908,6 +970,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
   <section id="binsPage"><div class="homeIn" id="binsIn"></div></section>
   <section id="statsPage"><div class="homeIn" id="statsIn"></div></section>
   <section id="promosPage"><div class="homeIn" id="promosIn"></div></section>
+  <section id="certifPage"><div class="homeIn" id="certifIn"></div></section>
   <section id="processPage"><div class="homeIn" id="processIn"></div></section>
   <section id="planWrap">
     <div id="nojs"><b>Le plan ne s'est pas chargé.</b><br>L'aperçu de Box ou de l'app Fichiers n'exécute pas les applications.
@@ -924,7 +987,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.1</div>
+<div id="appVer">v5.2</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1013,7 +1076,7 @@ function describeC(c){if(!c)return'—';if(c.equip==='mural')return describeA(c.
 function buildLayout(){return{version:2,slots:[],landmarks:[]}}
 function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
-  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{},promos:{remises:[],articles:[]}}}
+  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{},promos:{remises:[],articles:[]},certifs:{grilles:{},dossiers:[]}}}
 // Vocabulaire : catégories et libellés des statuts, stockés dans le fichier du rayon.
 // Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans les paramètres).
 function normVocab(v,st){
@@ -1043,6 +1106,7 @@ function normalize(st){
   st.merchP=st.merchP||{};st.merchPrio=st.merchPrio||{};st.merchHist=Array.isArray(st.merchHist)?st.merchHist.slice(-3000):[];
   st.formations=st.formations&&typeof st.formations==='object'?st.formations:{};
   st.promos=st.promos&&typeof st.promos==='object'?st.promos:{};if(!Array.isArray(st.promos.remises))st.promos.remises=[];if(!Array.isArray(st.promos.articles))st.promos.articles=[];
+  st.certifs=st.certifs&&typeof st.certifs==='object'?st.certifs:{};if(!st.certifs.grilles||typeof st.certifs.grilles!=='object')st.certifs.grilles={};if(!Array.isArray(st.certifs.dossiers))st.certifs.dossiers=[];
   st.bins=st.bins||{items:[]};if(!Array.isArray(st.bins.items))st.bins.items=[];
   st.plans=st.plans||{};{const ds=Object.keys(st.plans).sort();while(ds.length>45)delete st.plans[ds.shift()]}
   // Migration : ancien suivi « par jour et par case » → suivi rattaché au portant (dernière journée connue).
@@ -1099,7 +1163,7 @@ const normName=x=>String(x||'').trim().toLowerCase();
 let state=newState();
 let meta={dirty:false,baseRevision:0,lastSaved:null,folderName:null};
 let sel=null, swapFrom=null;
-const stacks={plan:{u:[],r:[]},merch:{u:[],r:[]},'pa-create':{u:[],r:[]},'pa-refill':{u:[],r:[]},bins:{u:[],r:[]},stats:{u:[],r:[]}};
+const stacks={plan:{u:[],r:[]},merch:{u:[],r:[]},'pa-create':{u:[],r:[]},'pa-refill':{u:[],r:[]},bins:{u:[],r:[]},stats:{u:[],r:[]},promos:{u:[],r:[]},certif:{u:[],r:[]}};
 let undoStack=stacks.plan.u,redoStack=stacks.plan.r;
 let mode='home';
 let pendingJournal=[],sessionJournal=[];
@@ -1433,6 +1497,7 @@ function setVal(id,v){
   if(id==='settings'){state.settings=clone(v);return}
   if(id==='vocab'){state.vocab=clone(v);applyVocab();return}
   if(id==='formations'){state.formations=clone(v)||{};return}
+  if(id==='certifs'){state.certifs=clone(v)||{grilles:{},dossiers:[]};return}
   if(id==='promos'){state.promos=clone(v)||{remises:[],articles:[]};return}
   if(id.indexOf('pa|')===0){const d=id.slice(3);if(v==null)delete state.plans[d];else state.plans[d]=clone(v);return}
   state.content[id]=clone(v);
@@ -1445,7 +1510,7 @@ function commit(label,action,changes){
   undoStack.push(op);if(undoStack.length>300)undoStack.shift();redoStack.length=0;
   logOp(op.id,action,label,changes);markDirty();refreshView();return true;
 }
-function refreshView(){if(mode==='stats')renderStats();else if(mode==='bins')renderBins();else if(mode==='promos')renderPromos();else if(mode==='process')renderProcess();else if(mode==='home')updateHome();else{render();renderPanel()}updateHeader()}
+function refreshView(){if(mode==='stats')renderStats();else if(mode==='bins')renderBins();else if(mode==='promos')renderPromos();else if(mode==='certif')renderCertif();else if(mode==='process')renderProcess();else if(mode==='home')updateHome();else{render();renderPanel()}updateHeader()}
 function editContent(id,mut,label,action){
   if(!canEdit())return;
   if(mode==='pa-create'){const pl=getPlan(paCreateDate);if(pl&&pl.final){toast('Plan d\'action terminé : annulez « terminé » pour modifier');return}}
@@ -2180,8 +2245,8 @@ $('#statsIn').addEventListener('change',e=>{const t=e.target.closest('[data-sdat
 
 /* ---------- Navigation : accueil / plan / merch ---------- */
 function setMode(m,fromHash){
-  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos'];
-  if(m==='stats'&&!isAdmin())m='home';
+  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos','certif'];
+  if((m==='stats'||m==='certif')&&!isAdmin())m='home';
   if(!MODES.includes(m))m='home';
   mode=m;document.body.classList.remove('prvideo');MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
   if(m==='home')updateBoxRemind();
@@ -2190,11 +2255,11 @@ function setMode(m,fromHash){
   if(m==='pa-refill')paRefillDate=defaultRefillDate();
   undoStack=(stacks[m]||stacks.plan).u;redoStack=(stacks[m]||stacks.plan).r;
   if(swapFrom)setSwap(null);
-  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions'}[m];
+  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions',certif:'Certification'}[m];
   $('#brandSub').textContent=m==='home'?'':'Rayon APP';
   if(!fromHash&&location.hash!=='#'+m){try{history.pushState(null,'','#'+m);navDepth++}catch(_){location.hash=m}}
-  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='promos')renderPromos();else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video'){procView='menu';procHist=[]}renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
-  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='promos'?'#promosPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
+  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='promos')renderPromos();else if(m==='certif'){if(!fromHash){certView='list';certHist=[]}renderCertif()}else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video'){procView='menu';procHist=[]}renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
+  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='promos'?'#promosPage':m==='certif'?'#certifPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
   updateHeader();
 }
 function updateHome(){
@@ -2208,6 +2273,8 @@ function updateHome(){
   $('#homePAMeta').textContent=(pt?`${fmtDay(tm)} : ${paRackCount(tm)} portants prévus${pt.final?' · terminé ✓':''}`:`${fmtDay(tm)} : pas encore préparé`)+(rs.tot?` · refill ${fmtDay(rd)} : ${rs.pct} %`:'');
   {const P=state.promos,nb=P.articles.filter(a=>a.type==='BW').length,np=P.articles.filter(a=>a.type==='PSP').length;
     $('#homePromoMeta').textContent=P.remises.length||nb||np?[P.remises.length?`${P.remises.length} remise${P.remises.length>1?'s':''}`:'',nb?`${nb} BW`:'',np?`${np} PSP`:''].filter(Boolean).join(' · '):'Remises -30 / -50 / -70, backwall et PSP'}
+  {const D=state.certifs.dossiers,ok=D.filter(d=>{const c=certScore(d);return c&&c.ok}).length;
+    $('#homeCertMeta').textContent=D.length?`${D.length} certification${D.length>1?'s':''} · ${ok} validée${ok>1?'s':''}`:'Évaluer les goalkeepers · réservé aux admins'}
   const bi=state.bins.items.length;
   $('#homeBinsMeta').textContent=bi?`${bi} article${bi>1?'s':''} en bin${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}`:'Aucun article en bin';
 }
@@ -2922,6 +2989,136 @@ $('#processIn').addEventListener('change',e=>{const i=e.target.closest('[data-fi
   el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
     if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const n=procStep+(dx<0?1:-1);if(n>=0&&n<SC.length){procStep=n;renderProcess()}}},{passive:true})})();
 
+/* ===================== CERTIFICATION (grilles importées, évaluations dans le fichier du rayon) ===================== */
+const CERT_LV=[{l:'Non acquis',c:'#d93a35'},{l:'En cours d\'acquisition',s:'En cours',c:'#f0a020'},{l:'Acquis',c:'#2f9e5b'}],CERT_K=[0,.5,1];
+let certView='list',certDos=null,certSec=null,certHist=[];
+function normGrille(g){
+  if(!g||g.type!=='certification-rayon-app'||!Array.isArray(g.sections)||!g.sections.length)throw new Error('Ce fichier n\'est pas une grille de certification.');
+  const txt=(v,n)=>String(v==null?'':v).slice(0,n||200),sid=(v,i)=>txt(v,30).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'')||('x'+i);
+  const item=(it,i)=>({id:sid(it&&(it.id||it.titre),i),titre:txt(it&&it.titre,90),detail:txt(it&&it.detail,240),type:it&&it.type==='good'?'good':'must'});
+  const po=g.poids||{};
+  return{type:'certification-rayon-app',version:1,id:sid(g.id||g.titre,0),titre:txt(g.titre||'Certification',50),description:txt(g.description,240),
+    seuil:Math.max(1,Math.min(100,+g.seuil||80)),poids:{must:Math.max(1,Math.min(10,+po.must||3)),good:Math.max(1,Math.min(10,+po.good||1))},
+    communs:{titre:txt(g.communs&&g.communs.titre||'Commun à chaque moment',50),items:(g.communs&&Array.isArray(g.communs.items)?g.communs.items:[]).slice(0,20).map(item)},
+    sections:g.sections.slice(0,8).map((x,i)=>({id:sid(x.id||x.titre,i),moment:txt(x.moment,40),titre:txt(x.titre,60),description:txt(x.description,240),communs:!!x.communs,
+      items:(Array.isArray(x.items)?x.items:[]).slice(0,30).map(item)}))}}
+const certG=d=>d&&state.certifs.grilles[d.grille]||null;
+const certDosCur=()=>state.certifs.dossiers.find(d=>d.id===certDos)||null;
+function certItems(g,s){return s.items.concat(s.communs?g.communs.items.map(i=>Object.assign({},i,{id:'c-'+i.id,commun:true})):[])}
+const certW=(g,it)=>it.type==='must'?g.poids.must:g.poids.good;
+function certSecScore(g,s,ev){const its=certItems(g,s);let pts=0,max=0,done=0;
+  for(const it of its){const w=certW(g,it);max+=w;const n=ev&&ev.notes?ev.notes[it.id]:null;if(n!=null){done++;pts+=w*CERT_K[n]}}
+  return{pts,max,done,tot:its.length,pct:max?Math.round(pts/max*100):0,complete:its.length>0&&done===its.length}}
+function certScore(d){const g=certG(d);if(!g)return null;let pts=0,max=0,complete=true,started=false;
+  const secs=g.sections.map(s=>{const r=certSecScore(g,s,d.sections[s.id]);pts+=r.pts;max+=r.max;if(!r.complete)complete=false;if(r.done)started=true;return r});
+  const pct=max?Math.round(pts/max*100):0;return{secs,pct,complete,started,ok:complete&&max>0&&pts/max*100>=g.seuil}}
+function certStatus(d,c){const g=certG(d);if(!c||!g)return`<span class="ceBadge">Grille absente</span>`;
+  if(!c.complete)return`<span class="ceBadge run">${c.started?'En cours d\'évaluation':'À évaluer'}</span>`;
+  return c.ok?`<span class="ceBadge ok"><b>Certifié</b> goalkeeper</span>`:`<span class="ceBadge ko">Non validée · ${g.seuil} % requis</span>`}
+function certRing(pct,seuil,size,dark,prov){const r=size/2-size*.08,C=2*Math.PI*r,sw=size*.085,a=(seuil/100)*2*Math.PI-Math.PI/2,ok=pct>=seuil;
+  const tx=size/2+Math.cos(a)*r,ty=size/2+Math.sin(a)*r;
+  return`<svg class="ceRing" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${dark?'#2c2c2c':'#eee'}" stroke-width="${sw}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ok&&!prov?'#FA5400':dark?'#fff':'#111'}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1)"/>
+    <circle cx="${tx}" cy="${ty}" r="${sw*.42}" fill="#FA5400" stroke="${dark?'#111':'#fff'}" stroke-width="2"/>
+    <text x="${size/2}" y="${size/2+size*.11}" text-anchor="middle" font-size="${size*.3}" fill="${dark?'#fff':'#111'}">${pct}<tspan font-size="${size*.15}">%</tspan></text></svg>`}
+const certBar=(pct,seuil,big)=>`<span class="ceBar${big?' big':''}"><i style="width:${pct}%"></i>${seuil?`<em style="left:${seuil}%"></em>`:''}</span>`;
+function certCommit(label,fn){$('#certifPage').classList.remove('enter');const before=clone(state.certifs),after=clone(before);fn(after);return commit(label,'certif',[{id:'certifs',before,after}])}
+function certGo(v,d,sec){certHist.push({v:certView,d:certDos,s:certSec});certView=v;if(d!==undefined)certDos=d;if(sec!==undefined)certSec=sec;
+  try{history.pushState(null,'','#certif');navDepth++}catch(_){}renderCertif();$('#certifPage').scrollTop=0;replayAnim('#certifPage')}
+const gimportBtn=lab=>`<label class="btn">${ic('down')} ${lab}<input type="file" accept=".json,application/json,text/plain,text/json" hidden data-gimport="1"></label>`;
+function renderCertif(){
+  const el=$('#certifIn');if(!isAdmin()){el.innerHTML='<p class="empty">Réservé aux admins.</p>';return}
+  const C=state.certifs,G=Object.values(C.grilles);let d=certDosCur();
+  if(certView!=='list'&&(!d||!certG(d))){certView='list';certHist=[]}
+  if(certView==='list'){
+    const cards=C.dossiers.slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')).map(x=>{const g=certG(x),c=certScore(x);
+      return`<button class="ceCard" data-cact="open" data-id="${x.id}"><span class="ceTop">${c?certRing(c.pct,g.seuil,74,false,!c.complete):''}<span class="grow"><span class="ceName">${esc(x.candidat)}</span><span class="ceSub">${esc(g?g.titre:'Grille absente')}</span>${certStatus(x,c)}</span></span>
+        ${c?`<span class="ceMini">${g.sections.map((s,i)=>`<span>${String(i+1).padStart(2,'0')} ${c.secs[i].complete?c.secs[i].pct+' %':c.secs[i].done?'…':'—'}${certBar(c.secs[i].complete||c.secs[i].done?c.secs[i].pct:0)}</span>`).join('')}</span>`:''}</button>`}).join('');
+    el.innerHTML=`<div class="bhead"><h1>Certification</h1><span class="grow"></span>${gimportBtn('Importer une grille…')}${G.length?`<button class="btn primary" data-cact="new">+ Nouvelle certification</button>`:''}</div>
+      ${G.length?G.map(g=>`<div class="ceGr">${ic('doc')}<span class="grow"><b>${esc(g.titre)}</b> · ${g.sections.length} grilles · validée à ${g.seuil} % · must-have ×${g.poids.must}, good to have ×${g.poids.good}</span><button class="ibtn" data-cact="gdel" data-id="${g.id}" title="Retirer la grille">${ic('trash')}</button></div>`).join(''):
+        `<div class="ceEmpty"><h3>Aucune grille d'évaluation</h3><p>Importe le fichier de la grille (par exemple <b>grille-goalkeeper-app.json</b>). Comme les formations, la grille vit dans le fichier du rayon, pas dans l'application.</p></div>`}
+      ${C.dossiers.length?`<div class="ceGrid">${cards}</div>`:G.length?`<div class="ceEmpty"><h3>Aucune certification en cours</h3><p>Touche « Nouvelle certification » pour évaluer un athlète.</p></div>`:''}`;
+  }else if(certView==='dos'){
+    const g=certG(d),c=certScore(d);
+    const todo=[];g.sections.forEach((s,si)=>{const ev=d.sections[s.id];if(!ev)return;certItems(g,s).forEach(it=>{const n=ev.notes&&ev.notes[it.id];if(n!=null&&n<2)todo.push({it,n,s,si})})});
+    todo.sort((a,b)=>(a.it.type==='must'?0:1)-(b.it.type==='must'?0:1)||a.n-b.n||a.si-b.si);
+    el.innerHTML=`<div class="bhead"><h1>${esc(d.candidat)}</h1><span class="grow"></span><button class="btn" data-cact="ren">${ic('edit')} Renommer</button></div>
+      <div class="ceHero">${certRing(c.pct,g.seuil,150,true,!c.complete)}<span class="grow"><span class="ceSub" style="color:#FA5400">${esc(g.titre)}</span>
+        <h2>${c.complete?(c.ok?'Certification validée':'Certification non validée'):'Évaluation en cours'}</h2>
+        <p>${c.complete?`Note globale ${c.pct} % · seuil ${g.seuil} %`:`${c.secs.filter(x=>x.complete).length} grille${c.secs.filter(x=>x.complete).length>1?'s':''} sur ${g.sections.length} terminée${c.secs.filter(x=>x.complete).length>1?'s':''} · note provisoire ${c.pct} % · validation à ${g.seuil} %`}</p>
+        ${certBar(c.pct,g.seuil,true)}</span></div>
+      <div class="ceSecs">${g.sections.map((s,i)=>{const r=c.secs[i],ev=d.sections[s.id];
+        return`<button class="ceSec" data-cact="sec" data-sec="${s.id}"><span class="ceNum">${String(i+1).padStart(2,'0')}</span><span class="ceSub">${esc(s.moment)}</span><h3>${esc(s.titre)}</h3>
+          <span class="cePct">${r.done?r.pct:'—'}<span>${r.done?' %':''}</span></span>${certBar(r.done?r.pct:0,g.seuil)}
+          <small>${r.complete?`Évaluée le ${fmtD(ev.date)}${ev.evaluateur?` par ${esc(ev.evaluateur)}`:''}`:r.done?`Commencée · ${r.done}/${r.tot} points notés`:'À évaluer'}</small></button>`}).join('')}</div>
+      <h2 class="ceH2">Points à travailler</h2>
+      ${todo.length?`<div class="ceTodo">${todo.map(x=>`<div class="ceTodoR"><span class="ceDot" style="background:${CERT_LV[x.n].c}"></span><span class="grow"><b>${esc(x.it.titre)}</b><small>${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)} · ${esc(CERT_LV[x.n].s||CERT_LV[x.n].l)}</small></span><span class="ceType ${x.it.type}">${x.it.type==='must'?'Must-have':'Good to have'}</span></div>`).join('')}</div>`:'<p class="empty">Rien à signaler pour l\'instant.</p>'}
+      <div class="ceFoot"><button class="btn danger" data-cact="ddel">${ic('trash')} Supprimer cette certification</button></div>`;
+  }else{
+    const g=certG(d),s=g.sections.find(x=>x.id===certSec);if(!s){certView='dos';return renderCertif()}
+    const i0=g.sections.indexOf(s),ev=d.sections[s.id]||{},r=certSecScore(g,s,ev),its=certItems(g,s);
+    const row=it=>{const n=ev.notes?ev.notes[it.id]:null;
+      return`<div class="ceItem ${it.type}"><span class="grow"><b>${esc(it.titre)}</b>${it.detail?`<small>${esc(it.detail)}</small>`:''}<span class="ceType ${it.type}" style="align-self:flex-start">${it.type==='must'?'Must-have':'Good to have'} · ×${certW(g,it)}</span></span>
+        <span class="ceSeg">${CERT_LV.map((l,k)=>`<button type="button" class="${n===k?'on':''}" style="${n===k?`background:${l.c}`:''}" data-cact="note" data-it="${it.id}" data-v="${k}">${esc(l.s||l.l)}</button>`).join('')}</span></div>`};
+    const own=its.filter(x=>!x.commun),com=its.filter(x=>x.commun);
+    el.innerHTML=`<div class="ceSticky"><span class="ceNum">${String(i0+1).padStart(2,'0')}</span><span class="grow"><span class="ceSub" style="color:#FA5400">${esc(d.candidat)} · ${esc(s.moment)}</span><h2>${esc(s.titre)}</h2>${certBar(r.pct,g.seuil,true)}</span>
+        <span class="cePct" style="font-size:44px">${r.pct}<span> %</span></span><small style="color:#aaa">${r.done}/${r.tot} notés</small></div>
+      ${s.description?`<p style="margin:0 0 6px;color:#555">${esc(s.description)}</p>`:''}
+      <div class="ceLegend"><span class="ceType must">Must-have · ×${g.poids.must}</span> compte plus dans la note <span class="ceType good" style="margin-left:8px">Good to have · ×${g.poids.good}</span> <span style="margin-left:8px">En cours = la moitié des points</span></div>
+      ${own.length?`<div class="ceGrp">Points du moment</div>${own.map(row).join('')}`:''}
+      ${com.length?`<div class="ceGrp">${esc(g.communs.titre)}</div>${com.map(row).join('')}`:''}
+      <div class="ceGrp">Commentaire</div><textarea class="ceNote" id="ceNote" maxlength="1000" placeholder="Observations, exemples, axes de progrès…">${esc(ev.commentaire||'')}</textarea>
+      <div class="ceFoot"><button class="btn primary" data-cact="done">${ic('check')} Terminer</button>${i0<g.sections.length-1?`<button class="btn" data-cact="nextsec">Grille suivante</button>`:''}</div>`;
+  }
+  updateHeader();
+}
+$('#certifIn').addEventListener('change',e=>{const i=e.target.closest('[data-gimport]');if(i){const f=i.files&&i.files[0];i.value='';importGrilleFile(f);return}
+  if(e.target.id==='ceNote'){const d=certDosCur();if(!d)return;const v=e.target.value.trim();
+    certCommit(`Certification ${d.candidat} : commentaire`,c=>{const x=c.dossiers.find(y=>y.id===d.id);const ev=x.sections[certSec]=x.sections[certSec]||{notes:{}};ev.commentaire=v;x.updatedAt=new Date().toISOString()})}});
+$('#certifIn').addEventListener('click',async e=>{const b=e.target.closest('[data-cact]');if(!b||b.disabled)return;const a=b.dataset.cact;
+  if(a==='new')return newCertif();
+  if(a==='open')return certGo('dos',b.dataset.id);
+  if(a==='sec')return certGo('sec',undefined,b.dataset.sec);
+  if(a==='done')return history.back();
+  if(a==='nextsec'){const d=certDosCur(),g=certG(d),i=g.sections.findIndex(x=>x.id===certSec);certSec=g.sections[i+1].id;renderCertif();$('#certifPage').scrollTop=0;replayAnim('#certifPage');return}
+  if(a==='note'){if(!canEdit())return;const d=certDosCur(),g=certG(d);const it=b.dataset.it,v=+b.dataset.v,s=g.sections.find(x=>x.id===certSec);
+    const nt=document.getElementById('ceNote'),com=nt?nt.value.trim():null;
+    const sc=$('#certifPage').scrollTop;
+    certCommit(`Certification ${d.candidat} : ${(certItems(g,s).find(x=>x.id===it)||{}).titre} · ${CERT_LV[v].l}`,c=>{const x=c.dossiers.find(y=>y.id===d.id);const ev=x.sections[certSec]=x.sections[certSec]||{notes:{}};ev.notes=ev.notes||{};
+      if(ev.notes[it]===v)delete ev.notes[it];else ev.notes[it]=v;if(com!=null)ev.commentaire=com;ev.date=new Date().toISOString();ev.evaluateur=(curUser()||{}).name||user||'';x.updatedAt=ev.date});
+    $('#certifPage').scrollTop=sc;return}
+  if(a==='ren'){const d=certDosCur();const{value,dlg}=await dialog({title:'Renommer',body:`<input type="text" id="ceName" maxlength="40" value="${esc(d.candidat)}">`,buttons:[{label:'Annuler',value:null},{label:'Enregistrer',value:'ok',cls:'primary'}]});
+    if(value!=='ok')return;const n=dlg.querySelector('#ceName').value.trim();if(!n)return;certCommit(`Certification renommée : ${n}`,c=>{c.dossiers.find(y=>y.id===d.id).candidat=n});return}
+  if(a==='ddel'){const d=certDosCur();if(!await confirmDlg('Supprimer cette certification ?',`<p>Toutes les évaluations de <b>${esc(d.candidat)}</b> seront supprimées. Vous pourrez annuler.</p>`,'Supprimer','danger'))return;
+    certCommit(`Certification supprimée : ${d.candidat}`,c=>{c.dossiers=c.dossiers.filter(y=>y.id!==d.id)});certView='list';certHist=[];renderCertif();return}
+  if(a==='gdel'){const g=state.certifs.grilles[b.dataset.id];const n=state.certifs.dossiers.filter(x=>x.grille===g.id).length;
+    if(!await confirmDlg('Retirer cette grille ?',`<p>La grille <b>${esc(g.titre)}</b> sera retirée.${n?` Les ${n} certification${n>1?'s':''} qui l'utilisent ne seront plus affichées tant qu'elle n'est pas réimportée (les notes sont gardées).`:''}</p>`,'Retirer','danger'))return;
+    certCommit(`Grille retirée : ${g.titre}`,c=>{delete c.grilles[g.id]});return}
+});
+async function newCertif(){if(!canEdit())return;const G=Object.values(state.certifs.grilles);if(!G.length)return;
+  let gid=G[0].id,name='';const names=state.users.map(u=>u.name).sort((a,b)=>a.localeCompare(b,'fr'));
+  const body=()=>`${G.length>1?`<div class="lbl">Grille</div><div class="chips">${G.map(g=>`<button type="button" class="chip${g.id===gid?' on':''}" data-g="${g.id}">${esc(g.titre)}</button>`).join('')}</div>`:''}
+    <div class="lbl">Athlète évalué</div>${names.length?`<div class="chips">${names.map(n=>`<button type="button" class="chip${n===name?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="lbl">ou un autre nom</div>`:''}
+    <input type="text" id="ceNew" maxlength="40" value="${esc(name)}" placeholder="Prénom Nom">`;
+  const{value,dlg}=await dialog({title:'Nouvelle certification',body:body(),buttons:[{label:'Annuler',value:null},{label:'Commencer',value:'ok',cls:'primary'}],
+    onOpen:dd=>dd.querySelector('.dbody').addEventListener('click',e=>{const c=e.target.closest('[data-g],[data-n]');if(!c)return;e.preventDefault();name=dd.querySelector('#ceNew').value;
+      if(c.dataset.g)gid=c.dataset.g;else name=c.dataset.n;dd.querySelector('.dbody').innerHTML=body()})});
+  if(value!=='ok')return;const n=dlg.querySelector('#ceNew').value.trim();if(!n){toast('Indiquez un nom');return}
+  const id='C-'+uuid().slice(0,8),now=new Date().toISOString();
+  certCommit(`Nouvelle certification : ${n}`,c=>{c.dossiers.push({id,candidat:n,grille:gid,createdAt:now,updatedAt:now,createdBy:(curUser()||{}).name||'',sections:{}})});
+  certGo('dos',id)}
+async function importGrilleFile(file){
+  if(!isAdmin()){toast('Réservé aux admins');return}if(!file)return;
+  const el=$('#certifIn');const ov=document.createElement('div');ov.className='prLoad';
+  ov.innerHTML=`<div class="prLoadIn"><span class="prSpin"></span><b>Chargement de la grille…</b><small>${esc(file.name||'')}</small></div>`;el.appendChild(ov);const t0=Date.now();
+  try{const raw=await file.text();let data;try{data=JSON.parse(raw.replace(/^﻿/,''))}catch(_){throw new Error('Ce fichier n\'est pas lisible (ce n\'est pas un fichier JSON).')}
+    if(data&&data.type==='formation-rayon-app')throw new Error('C\'est un fichier de formation : importe-le dans Process.');
+    const g=normGrille(data);const had=!!state.certifs.grilles[g.id];
+    await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));
+    certCommit(`Grille ${had?'mise à jour':'ajoutée'} : ${g.titre}`,c=>{c.grilles[g.id]=g});
+    renderCertif();toast(`Grille « ${g.titre} » ${had?'mise à jour':'ajoutée'} · ${g.sections.length} grilles`)}
+  catch(e){ov.remove();await dialog({title:'Import impossible',body:`<p>${esc(e.message||'Grille illisible.')}</p>`,buttons:[{label:'OK',value:null,cls:'primary'}]})}
+  finally{ov.remove()}}
 /* ===================== PROMOTIONS ===================== */
 const PROMO_LEVELS=[30,50,70];
 const stLabel=code=>{const s=STATUTS.find(x=>x.v===code);return s&&s.l&&s.l!==code&&!/^Statut \d/.test(s.l)?s.l:''};
@@ -3053,7 +3250,7 @@ async function viewPromoArticle(id){const a=state.promos.articles.find(r=>r.id==
 
 /* Transition plein écran entre les menus */
 let navDepth=0,wiping=false;
-const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions'};
+const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions',certif:'Certification'};
 function go(m,fromHash){
   if(m===mode||wiping||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.classList.contains('ready')){setMode(m,fromHash);return}
   wiping=true;const w=$('#wipe');w.querySelector('b').textContent=MODE_LABEL[m]||'';
@@ -3066,6 +3263,7 @@ document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{b.classList.r
 $('#btnHome').onclick=()=>go('home');
 $('#btnBack').onclick=()=>{if(navDepth>0)history.back();else go('home')};
 window.addEventListener('popstate',()=>{navDepth=Math.max(0,navDepth-1);
+  if(mode==='certif'&&location.hash==='#certif'&&certHist.length){const h=certHist.pop();certView=h.v;certDos=h.d;certSec=h.s;renderCertif();$('#certifPage').scrollTop=0;return}
   if(mode==='process'&&location.hash==='#process'&&procHist.length){procView=procHist.pop();renderProcess();$('#processPage').scrollTop=0;return}
   go((location.hash||'#home').slice(1),true)});
 
@@ -3308,7 +3506,7 @@ if(t.dataset.act!=='remise')return;const s=slotById(sel);if(!s)return;const i=+t
 function updateHeader(){
   if(mode==='home'){updateStatus();return}
   if(mode==='stats'||mode==='process'){updateStatus();return}
-  if(mode==='bins'||mode==='promos'){$('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;updateStatus();return}
+  if(mode==='bins'||mode==='promos'||mode==='certif'){$('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;updateStatus();return}
   $('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;
   $('#btnSwap').disabled=!sel;$('#btnSwap').classList.toggle('on',!!swapFrom);
   updateStatus();
