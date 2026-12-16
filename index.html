@@ -740,16 +740,39 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .bacFindH{display:flex;align-items:center;gap:10px;min-height:40px}.bacFindH b{font-family:var(--disp);text-transform:uppercase;font-size:20px}
 .bacHits{font-size:14px;font-weight:700;color:#FA5400}.bacHits b{font-size:22px;margin-right:2px}
 .bacFrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bacRes{align-items:flex-start;padding-top:6px;border-top:1px solid #eee;margin-top:4px}
+.bacResL{flex:1;display:flex;flex-direction:column;gap:4px}
+.bacResI{display:flex;align-items:center;gap:10px;border:0;background:#f6f6f6;border-radius:4px;padding:8px 12px;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;text-transform:uppercase;letter-spacing:.02em}
+.bacResI:active{background:#ececec}
+.bacResI b{font-family:var(--disp);font-size:20px;min-width:40px;color:#FA5400}
+.bacResI span{width:10px;height:10px;border-radius:50%;flex:none}
+.bacResN{color:#999;font-size:14px;padding-top:6px}
 .bacFl{width:96px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}
 .bacFrow .chips{flex:1;margin:0;gap:6px}.bacF .chip{min-height:38px;padding:6px 14px;flex:0 0 auto;min-width:64px}.bacFrow .bacSearch{flex:1;background:#f4f4f4;min-height:42px}
 .bac.flash{animation:bacFlash 1.4s ease}
 @keyframes bacFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.25)}}
 .mbBtn{display:inline-flex;align-items:center;gap:10px;background:#FA5400;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:15px;padding:0 20px 0 8px;min-height:50px;cursor:pointer;box-shadow:0 8px 22px rgba(250,84,0,.35)}
 .mbBtn span{width:36px;height:36px;border-radius:50%;background:#111;display:grid;place-items:center}.mbBtn .ic{width:19px;height:19px}
+.auBan{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border-radius:4px;padding:14px 16px;margin-top:12px;border-left:5px solid #2f9e5b}
+.auBan.due{background:#111;color:#fff;border-left-color:#FA5400}.auBan.due small{color:#bbb}
+.auBan.run{border-left-color:#FA5400}
+.auBan .grow{display:flex;flex-direction:column;gap:3px;min-width:220px}.auBan b{font-family:var(--disp);text-transform:uppercase;font-size:21px;line-height:1.05}.auBan small{color:#777;font-size:13px}
+.auIc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#FA5400;color:#fff;flex:none}.auIc.ok{background:#2f9e5b}.auBan.due .auIc{animation:auPulse 1.6s ease-in-out infinite}
+@keyframes auPulse{50%{box-shadow:0 0 0 8px rgba(250,84,0,.25)}}
+.auBar{display:block;position:relative;height:6px;border-radius:3px;background:#e9e9e9;overflow:hidden;margin-top:4px;width:100%}.auBar i{position:absolute;inset:0 auto 0 0;background:#FA5400;border-radius:3px;transition:width .5s}
+#mbScan .auBar{width:min(440px,86vw);background:#2a2a2a;height:8px}
+.auLeft{font-size:13px;color:#888!important;max-width:560px}
+.bac.au-todo{outline:2px dashed #FA5400;outline-offset:-2px}
+.bac.au-valide,.bac.au-corrige{opacity:.92}
+.auTick{position:absolute;left:6px;top:6px;z-index:3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px #fff}
+.auTick.valide{background:#2f9e5b}.auTick.corrige{background:#FA5400}.auTick .ic{width:15px;height:15px}
+.bac.au-valide .bacCode:not(.bac.full .bacCode),.bac.au-corrige .bacCode:not(.bac.full .bacCode){padding-left:34px}
+.homeCard,.bohCard{position:relative}.auBan.due .btn.primary{background:#FA5400;border-color:#FA5400;color:#fff}
+.auHome{position:absolute!important;right:16px;top:16px;margin:0!important;background:#FA5400;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:2px;animation:auPulse 1.6s ease-in-out infinite}
 #mbOk{position:fixed;inset:0;z-index:270;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;animation:fadeUp .25s both;transition:opacity .25s}
 #mbOk.out{opacity:0}
 #mbOk b{font-family:var(--disp);text-transform:uppercase;font-size:72px;line-height:1;margin-top:10px}
-#mbOk>span:last-child{font-size:18px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#FA5400}
+#mbOk>b+span{font-size:18px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#FA5400}
 .mbOkC{width:120px;height:120px}.mbOkC svg{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .mbOkC circle{stroke:#FA5400;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:mbDraw .45s ease forwards}
 .mbOkC path{stroke:#fff;stroke-width:4;stroke-dasharray:40;stroke-dashoffset:40;animation:mbDraw .3s .35s ease forwards}
@@ -1105,7 +1128,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.1</div>
+<div id="appVer">v6.3</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1194,7 +1217,7 @@ function describeC(c){if(!c)return'—';if(c.equip==='mural')return describeA(c.
 function buildLayout(){return{version:2,slots:[],landmarks:[]}}
 function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
-  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{},promos:{remises:[],articles:[]},certifs:{grilles:{},dossiers:[]},bacs:{cols:4,rows:5,items:{}}}}
+  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{},promos:{remises:[],articles:[]},certifs:{grilles:{},dossiers:[]},bacs:{cols:4,rows:5,items:{},audits:[],auditJours:14,audit:null}}}
 // Vocabulaire : catégories et libellés des statuts, stockés dans le fichier du rayon.
 // Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans les paramètres).
 function normVocab(v,st){
@@ -1225,7 +1248,7 @@ function normalize(st){
   st.formations=st.formations&&typeof st.formations==='object'?st.formations:{};
   st.promos=st.promos&&typeof st.promos==='object'?st.promos:{};if(!Array.isArray(st.promos.remises))st.promos.remises=[];if(!Array.isArray(st.promos.articles))st.promos.articles=[];
   st.certifs=st.certifs&&typeof st.certifs==='object'?st.certifs:{};if(!st.certifs.grilles||typeof st.certifs.grilles!=='object')st.certifs.grilles={};if(!Array.isArray(st.certifs.dossiers))st.certifs.dossiers=[];
-  st.bacs=st.bacs&&typeof st.bacs==='object'?st.bacs:{};st.bacs.cols=Math.max(1,Math.min(26,+st.bacs.cols||4));st.bacs.rows=Math.max(1,Math.min(12,+st.bacs.rows||5));if(!st.bacs.items||typeof st.bacs.items!=='object')st.bacs.items={};
+  st.bacs=st.bacs&&typeof st.bacs==='object'?st.bacs:{};st.bacs.cols=Math.max(1,Math.min(26,+st.bacs.cols||4));st.bacs.rows=Math.max(1,Math.min(12,+st.bacs.rows||5));if(!st.bacs.items||typeof st.bacs.items!=='object')st.bacs.items={};if(!Array.isArray(st.bacs.audits))st.bacs.audits=[];st.bacs.auditJours=Math.max(1,Math.min(90,+st.bacs.auditJours||14));if(st.bacs.audit&&typeof st.bacs.audit!=='object')st.bacs.audit=null;
   st.bins=st.bins||{items:[]};if(!Array.isArray(st.bins.items))st.bins.items=[];
   st.plans=st.plans||{};{const ds=Object.keys(st.plans).sort();while(ds.length>45)delete st.plans[ds.shift()]}
   // Migration : ancien suivi « par jour et par case » → suivi rattaché au portant (dernière journée connue).
@@ -2398,7 +2421,9 @@ function updateHome(){
     $('#homeCertMeta').textContent=isAdmin()?(D.length?`${D.length} certification${D.length>1?'s':''} · ${ok} validée${ok>1?'s':''}`:'Évaluer les goalkeepers'):
       (D.length?D.map(d=>{const c=certScore(d);return c?`Ma certification : ${c.complete?(c.ok?'validée':'non validée'):'en cours'} · ${c.pct} %`:'Ma certification'}).join(' · '):'Aucune certification à ton nom')}
   const bi=state.bins.items.length;
-  {const nb=bacFilled();$('#homeBinsMeta').textContent=`Bins : ${bi} article${bi>1?'s':''} · Bacs : ${nb}/${state.bacs.cols*state.bacs.rows} remplis`}
+  {const nb=bacFilled();$('#homeBinsMeta').textContent=`Bins : ${bi} article${bi>1?'s':''} · Bacs : ${nb}/${state.bacs.cols*state.bacs.rows} remplis`;
+    const due=auditDue()||!!state.bacs.audit,hc=$('#homeBinsMeta').closest('.homeCard');let bd=hc.querySelector('.auHome');
+    if(due&&!bd){bd=document.createElement('span');bd.className='auHome';hc.appendChild(bd)}if(bd){if(due)bd.textContent=state.bacs.audit?'Audit en cours':'Audit à faire';else bd.remove()}}
 }
 /* Icônes dessinées (jamais d'emoji dans l'app) */
 const ICONS={"vol":"<path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/>","mute":"<path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M17 9l5 6M22 9l-5 6\"/>","edit":"<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M14 6l4 4\"/>","cam":"<path d=\"M3 8h4l2-3h6l2 3h4v12H3z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>","tag":"<path d=\"M3 12V3h9l9 9-9 9z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>","save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21v-7h8v7\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "folder": "<path d=\"M3 6h6l2 2h10v11H3z\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "action": "<path d=\"M12 4v12M7 9l5-5 5 5M5 20h14\"/>", "bins": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1\"/><path d=\"M3 9h18M3 14h18\"/>", "play": "<path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/>", "stats": "<path d=\"M5 20V11M11 20V5M17 20v-6M3 20h18\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"1.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "up": "<path d=\"M12 16V5M7 10l5-5 5 5M5 20h14\"/>", "print": "<path d=\"M7 9V3h10v6M7 17H4V9h16v8h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1\"/>", "warn": "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "prev": "<path d=\"M6 5v14\"/><path d=\"M19 5 9 12l10 7z\" fill=\"currentColor\"/>", "next": "<path d=\"M18 5v14\"/><path d=\"M5 5l10 7-10 7z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3.6\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M4 16V4h12\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"1.5\"/><path d=\"M9 4V2h6v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5\"/>", "doc": "<path d=\"M5 3h14v18H5z\"/><path d=\"M9 8h6M9 12h6M9 16h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M16.5 16.5 21 21\"/>", "logout": "<path d=\"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11\"/>"};
@@ -3130,7 +3155,7 @@ function renderBoh(){
   $('#bohIn').innerHTML=`<div class="bhead"><h1>BOH</h1><span class="sub">Back of house · le stock derrière</span></div>
     <div class="bohGrid">
       <button class="bohCard" data-go2="bins"><span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V10M3 19l9-8 9 8z"/></svg></span><h2>Bins</h2><p>Le stock déjà cintré</p><p><b>${bi}</b> article${bi>1?'s':''}${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}</p><span class="bohBig">${bi}</span></button>
-      <button class="bohCard" data-go2="bacs"><span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M12 4v16"/></svg></span><h2>Bacs</h2><p>Le stockage en back, bac par bac</p><p><b>${nb}</b> / ${tot} bacs remplis</p><span class="bohBig">${nb}</span></button>
+      <button class="bohCard" data-go2="bacs"><span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M12 4v16"/></svg></span><h2>Bacs</h2>${auditDue()||state.bacs.audit?`<span class="auHome" style="position:static;align-self:flex-start">${state.bacs.audit?'Audit en cours':'Audit à faire'}</span>`:''}<p>Le stockage en back, bac par bac</p><p><b>${nb}</b> / ${tot} bacs remplis</p><span class="bohBig">${nb}</span></button>
     </div>`;updateHeader()}
 $('#bohIn').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)go(b.dataset.go2)});
 function renderBacs(){
@@ -3139,47 +3164,91 @@ function renderBacs(){
   const lineOk=l=>(!bacF.pub.length||bacF.pub.includes(l.pub))&&(!bacF.cat.length||catsOf(l).some(c=>bacF.cat.includes(c)))&&(!bacF.sil.length||(l.sils||[]).some(x=>bacF.sil.includes(x)))&&(!q||normName(bacLineTxt(l)+' '+(l.note||'')).includes(q));
   const match=code=>{if(!q&&!fOn)return null;if(q&&!fOn&&normName(code)===q)return true;const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.some(lineOk))};
   const fch=(f,opts)=>`<div class="chips bacF">${opts.map(o=>`<button type="button" class="chip${f==='pub'?' pub':''}${bacF[f].includes(o.v)?' on':''}" ${f==='pub'?`style="--pc:${o.c}"`:''} data-bf="${f}" data-v="${o.v}">${f==='pub'?`<span class="dot" style="background:${o.c}"></span>`:''}${esc(f==='pub'?o.l:(o.s||o.l))}</button>`).join('')}</div>`;
-  let hits=0;const cols=[];
+  let hits=0;const cols=[],hitList=[];
   for(let c=0;c<B.cols;c++){let h=`<div class="bacCol"><div class="bacColH">${bacColL(c)}</div>`;
-    for(let r=1;r<=B.rows;r++){const code=bacColL(c)+r,b=bacGet(code),full=bacFull(code),m=match(code);if(m)hits++;
+    for(let r=1;r<=B.rows;r++){const code=bacColL(c)+r,b=bacGet(code),full=bacFull(code),m=match(code);if(m){hits++;hitList.push(code)}
       const sh=full?b.lignes.slice(0,3):[];
-      h+=`<button class="bac ${full?'full':'empty'}${m===true?' hit':m===false?' miss':''}" data-bac="${code}">
+      const au=B.audit?B.audit.res[code]:null;
+      h+=`<button class="bac ${full?'full':'empty'}${m===true?' hit':m===false?' miss':''}${B.audit?(au?' au-'+au.s:' au-todo'):''}" data-bac="${code}">${B.audit&&au?`<span class="auTick ${au.s}">${ic(au.s==='valide'?'check':'edit')}</span>`:''}
         ${full?`<span class="bacBands">${sh.map(l=>{const t=bacBig(l),fs=t.length<=7?30:t.length<=12?24:t.length<=18?19:15;return`<span class="bacBand" style="background:${bacCol(l)}"><b style="font-size:${sh.length>1?Math.round(fs*.78):fs}px">${esc(t)}</b>${l.note&&sh.length===1&&bacParts(l).some(Boolean)?`<em>${esc(l.note)}</em>`:''}</span>`}).join('')}</span>
           <span class="bacCode">${code}</span>${b.lignes.length>3?`<span class="bacMore">+${b.lignes.length-3}</span>`:''}`
         :`<span class="bacCode">${code}</span><span class="bacVide">Vide</span>`}</button>`}
     cols.push(h+'</div>')}
   $('#bacsIn').innerHTML=`<div class="bhead"><h1>Bacs</h1><span class="grow"></span><button class="mbBtn" data-bk="mb"><span>${ic('cam')}</span>Mise en back</button>${isAdmin()?`<button class="btn" data-bk="cfg">${ic('gear')} Configurer</button>`:''}</div>
+    ${auditBanner()}
     <div class="bacFind"><div class="bacFindH">${ic('search')}<b>Rechercher</b><span class="grow"></span>${fOn||q?`<span class="bacHits"><b>${hits}</b> bac${hits>1?'s':''} trouvé${hits>1?'s':''}</span><button class="btn" data-bk="clr">Effacer</button>`:`<span class="bacStats"><span><b>${nb}</b>remplis</span><span><b>${tot-nb}</b>vides</span></span>`}</div>
       <div class="bacFrow"><span class="bacFl">Public</span>${fch('pub',PUBLICS)}</div>
       <div class="bacFrow"><span class="bacFl">Catégorie</span>${fch('cat',CATS)}</div>
       <div class="bacFrow"><span class="bacFl">Silhouette</span>${fch('sil',SILS)}</div>
-      <div class="bacFrow"><span class="bacFl">Commentaire</span><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Mot du commentaire ou code (A3)…" value="${esc(bacQuery)}" autocomplete="off"></label></div></div>
+      <div class="bacFrow"><span class="bacFl">Commentaire</span><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Mot du commentaire ou code (A3)…" value="${esc(bacQuery)}" autocomplete="off"></label></div>
+      ${fOn||q?`<div class="bacFrow bacRes"><span class="bacFl">Emplacements</span>${hitList.length?`<div class="bacResL">${hitList.sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})).map(c=>{const ls=(bacGet(c)||{}).lignes||[];const l0=ls.find(lineOk)||ls[0]||{};
+        return`<button type="button" class="bacResI" data-bgo="${c}"><b>${c}</b><span style="background:${bacCol(l0)}"></span>${esc(ls.filter(lineOk).map(bacBig).join(' / ')||bacBig(l0))}</button>`}).join('')}</div>`:'<span class="bacResN">Aucun bac ne correspond.</span>'}</div>`:''}</div>
     <div class="bacWall">${cols.join('')}</div>`;
   updateHeader()}
 $('#bacsIn').addEventListener('input',e=>{if(e.target.id!=='bacQ')return;bacQuery=e.target.value;const pos=e.target.selectionStart;renderBacs();const i=$('#bacQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}});
-$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b)return editBac(b.dataset.bac);const f=e.target.closest('[data-bf]');if(f){const a=bacF[f.dataset.bf],v=f.dataset.v,i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);renderBacs();return}
-  const k=e.target.closest('[data-bk]');if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
+$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b){if(state.bacs.audit&&canEdit(true))return(async()=>{const c=b.dataset.bac,r=await auditBac(c);if(r){await bacOk(c,r);const a2=state.bacs.audit;if(a2&&bacCodes().every(x=>a2.res[x]))auditFinish()}})();return editBac(b.dataset.bac)}const g=e.target.closest('[data-bgo]');if(g){const el=document.querySelector(`[data-bac="${g.dataset.bgo}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}return}
+  const f=e.target.closest('[data-bf]');if(f){const a=bacF[f.dataset.bf],v=f.dataset.v,i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);renderBacs();return}
+  const k=e.target.closest('[data-bk]');
+  if(k&&k.dataset.bk==='au-start')return auditStart();if(k&&k.dataset.bk==='au-go')return miseEnBack({audit:true});
+  if(k&&k.dataset.bk==='au-stop'){(async()=>{const A=state.bacs.audit;const m=bacCodes().filter(c=>!A.res[c]).length;
+    if(!await confirmDlg('Clôturer l\'audit ?',`<p>${m?`<b>${m} bac${m>1?'s':''}</b> n\'${m>1?'ont':'a'} pas été contrôlé${m>1?'s':''}. Ils seront notés comme non contrôlés.`:'Tous les bacs sont contrôlés.'}</p>`,'Clôturer','primary'))return;auditFinish(true)})();return}
+  if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
 /* Mise en back : scanner le QR du bac (texte « A1 » ou lien #bac=A1), ou choisir le bac à la main */
 function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,2}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,2})\s*-?\s*(\d{1,2})$/i.exec(t);
   if(!m)return null;return(m[2]?m[1]+m[2]:m[1]).toUpperCase()}
+/* ===== Audit des bacs : tous les N jours, chaque bac scanné puis validé ou corrigé ===== */
+const DAY=864e5;
+const auditLast=()=>(state.bacs.audits||[])[0]||null;
+const auditNext=()=>{const l=auditLast();return l?new Date(new Date(l.end).getTime()+(state.bacs.auditJours||14)*DAY):null};
+const auditDue=()=>{if(state.bacs.audit)return false;const n=auditNext();return!n||Date.now()>=n.getTime()};
+function auditBanner(){const A=state.bacs.audit,tot=bacCodes().length;
+  if(A){const d=bacCodes().filter(c=>A.res[c]).length;return`<div class="auBan run"><span class="auIc">${ic('check')}</span><span class="grow"><b>Audit en cours · ${d}/${tot} bacs contrôlés</b><small>Commencé le ${fmtDT(A.start)}${A.by?' par '+esc(A.by):''}</small><span class="auBar"><i style="width:${d/tot*100}%"></i></span></span><button class="btn primary" data-bk="au-go">${ic('cam')} Continuer l'audit</button>${isAdmin()?`<button class="btn" data-bk="au-stop">Clôturer</button>`:''}</div>`}
+  const l=auditLast(),n=auditNext();
+  if(auditDue())return`<div class="auBan due"><span class="auIc">${ic('warn')}</span><span class="grow"><b>Audit des bacs à faire</b><small>${l?`Dernier audit le ${fmtD(l.end)} · à refaire toutes les ${state.bacs.auditJours===14?'2 semaines':state.bacs.auditJours+' jours'}`:'Aucun audit réalisé pour l\'instant'}</small></span><button class="btn primary" data-bk="au-start">${ic('cam')} Lancer l'audit</button></div>`;
+  return`<div class="auBan"><span class="auIc ok">${ic('check')}</span><span class="grow"><b>Dernier audit le ${fmtD(l.end)}</b><small>${l.ok} validé${l.ok>1?'s':''} · ${l.fix} corrigé${l.fix>1?'s':''}${l.manque?` · ${l.manque} non contrôlé${l.manque>1?'s':''}`:''} · prochain le ${fmtD(n.toISOString())}</small></span><button class="btn" data-bk="au-start">Lancer un audit</button></div>`}
+function auditStart(){if(!canEdit(true))return;if(!state.bacs.audit){const now=new Date().toISOString();bacCommit('Audit des bacs lancé',b=>{b.audit={id:'AU-'+uuid().slice(0,6),start:now,by:user||'',res:{}}})}miseEnBack({audit:true})}
+function auditMark(code,st){const now=new Date().toISOString();bacCommit(`Audit : bac ${code} ${st==='valide'?'validé':'corrigé'}`,b=>{if(b.audit)b.audit.res[code]={s:st,at:now,by:user||''}})}
+async function auditBac(code){const b=bacGet(code),L=b&&b.lignes||[],prev=state.bacs.audit&&state.bacs.audit.res[code];
+  const{value}=await dialog({title:'Audit · bac '+code,wide:true,body:`<div class="bacDlgCode"><b>${code}</b><span>${prev?`Déjà contrôlé (${prev.s==='valide'?'validé':'corrigé'}) · tu peux le refaire`:'Vérifie que le contenu correspond à ce qu\'il y a dans le bac'}</span></div>
+    ${L.length?`<div class="bacLines">${L.map(l=>`<div class="bacLine" style="background:${bacCol(l)};color:#fff"><span class="grow"><b style="font-family:var(--disp);text-transform:uppercase;font-size:24px;line-height:1">${esc(bacBig(l))}</b>${l.note&&bacParts(l).some(Boolean)?`<small style="color:rgba(255,255,255,.85)">${esc(l.note)}</small>`:''}</span></div>`).join('')}</div>`:'<div class="bacLine"><span class="grow"><b style="font-family:var(--disp);text-transform:uppercase;font-size:24px">Bac vide</b><small>Dans l\'appli, ce bac est vide.</small></span></div>'}
+    <p class="note" style="margin:12px 0 0">Le contenu est juste ? <b>Valider</b>. Sinon <b>Corriger</b> pour le mettre à jour.</p>`,
+    buttons:[{label:'Plus tard',value:null},{label:'Corriger',value:'fix'},{label:'Valider · conforme',value:'ok',cls:'primary'}]});
+  if(value==='ok'){auditMark(code,'valide');return'valide'}
+  if(value==='fix'){bacQuiet=true;let r=null;try{r=await editBac(code)}finally{bacQuiet=false}if(!r)return null;auditMark(code,'corrige');return'corrige'}
+  return null}
+async function auditFinish(force){const A=state.bacs.audit;if(!A)return;const codes=bacCodes(),res=A.res;
+  const ok=codes.filter(c=>res[c]&&res[c].s==='valide').length,fix=codes.filter(c=>res[c]&&res[c].s==='corrige').length,manque=codes.length-ok-fix;
+  if(manque&&!force)return;const now=new Date().toISOString();
+  bacCommit('Audit des bacs terminé',b=>{b.audits.unshift({id:A.id,start:A.start,end:now,by:A.by,fin:user||'',ok,fix,manque,total:codes.length});b.audits=b.audits.slice(0,30);b.audit=null});
+  const o=document.createElement('div');o.id='mbOk';o.innerHTML=`<span class="mbOkC"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span><b>Audit terminé</b>
+    <span>${ok} validé${ok>1?'s':''} · ${fix} corrigé${fix>1?'s':''}${manque?` · ${manque} non contrôlé${manque>1?'s':''}`:''}</span><small style="color:#aaa;margin-top:6px">Prochain audit le ${fmtD(new Date(Date.now()+state.bacs.auditJours*DAY).toISOString())}</small>
+    <button class="btn" style="margin-top:22px;background:#FA5400;border-color:#FA5400;color:#fff;min-width:160px;min-height:46px" data-auok>OK</button>`;
+  document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target.closest('[data-auok]')){o.classList.add('out');setTimeout(()=>o.remove(),260)}});try{navigator.vibrate&&navigator.vibrate([30,40,30,40,60])}catch(_){}}
 /* Confirmation plein écran « Bac A1 · ajouté », puis retour à la caméra */
 function bacOk(code,res){return new Promise(ok=>{const o=document.createElement('div');o.id='mbOk';
-  o.innerHTML=`<span class="mbOkC"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span><b>Bac ${code}</b><span>${res==='vide'?'Vidé':'Ajouté'} · OK</span>`;
+  o.innerHTML=`<span class="mbOkC"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span><b>Bac ${code}</b><span>${{vide:'Vidé',valide:'Validé',corrige:'Corrigé'}[res]||'Ajouté'} · OK</span>`;
   document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(_){}
   setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();ok()},260)},1050)})}
 let jsQRp=null;const loadJsQR=()=>jsQRp||(jsQRp=new Promise((ok,ko)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='lib/jsQR.js';sc.onload=()=>window.jsQR?ok(window.jsQR):ko();sc.onerror=()=>{jsQRp=null;ko()};document.head.appendChild(sc)}));
 async function miseEnBack(opt){if(!canEdit(true))return;opt=opt||{};
   const o=document.createElement('div');o.id='mbScan';let stream=null,raf=0,col=null,done=false;const t0=performance.now();
   const hasBD='BarcodeDetector' in window,canScan=hasBD||!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-  o.innerHTML=`<span class="ceSub" style="color:#FA5400">Bacs · mise en back${opt.n?` · ${opt.n} bac${opt.n>1?'s':''} enregistré${opt.n>1?'s':''}`:''}</span><h2>${opt.n?'Bac suivant':'Scanne le bac'}</h2>
+  const A=opt.audit?state.bacs.audit:null;if(opt.audit&&!A)return;
+  const aTodo=A?bacCodes().filter(c=>!A.res[c]):[],aDone=A?bacCodes().length-aTodo.length:0;
+  o.innerHTML=(A?`<span class="ceSub" style="color:#FA5400">Audit des bacs · ${aDone}/${bacCodes().length} contrôlés</span><h2>${aDone?'Bac suivant':'Scanne un bac'}</h2>
+    <span class="auBar"><i style="width:${aDone/bacCodes().length*100}%"></i></span>`
+    :`<span class="ceSub" style="color:#FA5400">Bacs · mise en back${opt.n?` · ${opt.n} bac${opt.n>1?'s':''} enregistré${opt.n>1?'s':''}`:''}</span><h2>${opt.n?'Bac suivant':'Scanne le bac'}</h2>`)+`
     <div class="mbCam"><video playsinline muted autoplay></video><i></i></div>
     <p id="mbMsg">${canScan?'Vise le QR code collé sur le bac, ou choisis le bac ci-dessous.':'Caméra indisponible : choisis le bac ci-dessous.'}</p>
     <div class="mbPick"><div class="mbRow">${Array.from({length:state.bacs.cols},(_,i)=>`<button data-mc="${bacColL(i)}">${bacColL(i)}</button>`).join('')}</div><div class="mbRow" id="mbNums"></div></div>
-    <button class="btn" data-mbx>${opt.n?'Terminer':'Fermer'}</button>`;
+    ${A&&aTodo.length?`<p class="auLeft">Restent : ${aTodo.slice(0,24).join(' · ')}${aTodo.length>24?' …':''}</p>`:''}
+    <button class="btn" data-mbx>${A?'Pause':opt.n?'Terminer':'Fermer'}</button>`;
   document.body.appendChild(o);const v=o.querySelector('video');
   const stop=()=>{done=true;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());o.remove()};
   const open=code=>{if(!bacCodes().includes(code)){o.querySelector('#mbMsg').textContent=`« ${code} » : ce bac n'existe pas dans la configuration.`;return}stop();
     const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
+    if(A){setTimeout(async()=>{const res=await auditBac(code);if(res)await bacOk(code,res);
+      const a2=state.bacs.audit;if(a2&&bacCodes().every(c=>a2.res[c]))return auditFinish();miseEnBack({audit:true,last:code})},200);return}
     setTimeout(async()=>{bacQuiet=true;let res=null;try{res=await editBac(code)}finally{bacQuiet=false}
       if(res)await bacOk(code,res);miseEnBack({n:(opt.n||0)+(res?1:0),last:code})},200)};
   o.addEventListener('click',e=>{if(e.target.closest('[data-mbx]'))return stop();const c=e.target.closest('[data-mc]');
@@ -3240,6 +3309,7 @@ async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
   const{value,dlg}=await dialog({title:'Configurer les bacs',body:`<p class="note" style="margin:0 0 8px">Colonnes nommées A, B, C… et bacs numérotés de 1 (en haut) à N dans chaque colonne.</p>
     <div class="lbl">Nombre de colonnes (A à Z)</div><input type="number" inputmode="numeric" id="bcC" min="1" max="26" value="${B.cols}">
     <div class="lbl">Bacs par colonne</div><input type="number" inputmode="numeric" id="bcR" min="1" max="12" value="${B.rows}">
+    <div class="lbl">Audit : tous les … jours</div><input type="number" inputmode="numeric" id="bcA" min="1" max="90" value="${B.auditJours}">
     <div class="lbl">Pour les tests</div><p class="note" style="margin:0 0 6px">Remplit tous les bacs au hasard : une silhouette par bac, avec un public et une catégorie. Les bacs déjà remplis sont remplacés. Annulable.</p>`,
     buttons:[{label:'Annuler',value:null},{label:'Remplir au hasard',value:'rand'},{label:'Vider tous les bacs',value:'clear',cls:'danger'},{label:'Enregistrer',value:'ok',cls:'primary'}]});
   if(value==='rand'){const pick=a=>a[Math.floor(Math.random()*a.length)],now=new Date().toISOString();
@@ -3250,7 +3320,8 @@ async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
   if(value!=='ok')return;const c=Math.max(1,Math.min(26,Math.round(+dlg.querySelector('#bcC').value)||B.cols)),rr=Math.max(1,Math.min(12,Math.round(+dlg.querySelector('#bcR').value)||B.rows));
   const lost=Object.keys(B.items).filter(k=>k.charCodeAt(0)-65>=c||+k.slice(1)>rr);
   if(lost.length&&!await confirmDlg('Réduire la configuration ?',`<p>Ces bacs remplis sortent de la grille et seront retirés : <b>${lost.join(', ')}</b>. Vous pourrez annuler.</p>`,'Réduire','danger'))return;
-  bacCommit(`Bacs : ${c} colonnes × ${rr}`,b=>{b.cols=c;b.rows=rr;lost.forEach(k=>delete b.items[k])})}
+  const aj=Math.max(1,Math.min(90,Math.round(+dlg.querySelector('#bcA').value)||B.auditJours));
+  bacCommit(`Bacs : ${c} colonnes × ${rr} · audit tous les ${aj} jours`,b=>{b.cols=c;b.rows=rr;b.auditJours=aj;lost.forEach(k=>delete b.items[k])})}
 /* ===================== CERTIFICATION (grilles importées, évaluations dans le fichier du rayon) ===================== */
 const CERT_LV=[{l:'Non acquis',c:'#d93a35'},{l:'En cours d\'acquisition',s:'En cours',c:'#f0a020'},{l:'Acquis',c:'#2f9e5b'}],CERT_K=[0,.5,1];
 let certView='list',certDos=null,certSec=null,certHist=[];
@@ -4197,7 +4268,8 @@ function applySession(){
   setupLoginMode();
   const u=curUser();
   if(!u){session=null;user='';document.body.classList.add('locked');document.body.classList.remove('admin');setTimeout(()=>{const f=$('#lgName');if(f)f.focus()},50);return false}
-  user=u.name;document.body.classList.remove('locked');document.body.classList.toggle('admin',u.role==='admin');$('#userName').textContent=u.name;if(bacPending&&mode==='bacs')setTimeout(bacOpenPending,300);return true;
+  user=u.name;document.body.classList.remove('locked');document.body.classList.toggle('admin',u.role==='admin');$('#userName').textContent=u.name;
+  setTimeout(()=>{try{if(auditDue()&&!bacPending)toast('Audit des bacs à faire · BOH > Bacs')}catch(_){}},1200);if(bacPending&&mode==='bacs')setTimeout(bacOpenPending,300);return true;
 }
 function setupLoginMode(){const first=!state.users.length;
   $('#loginForm h1').textContent=first?'Premier compte':'Connexion';
