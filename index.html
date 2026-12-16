@@ -1089,7 +1089,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.6</div>
+<div id="appVer">v5.7</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3103,9 +3103,11 @@ const bacCodes=()=>{const o=[];for(let c=0;c<state.bacs.cols;c++)for(let r=1;r<=
 const bacGet=code=>state.bacs.items[code]||null;
 const bacFull=code=>{const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.length)};
 const bacFilled=()=>bacCodes().filter(bacFull).length;
-const bacLineTxt=l=>[l.type,l.cat,(BAC_GENRES.find(g=>g.v===l.genre)||{}).l].filter(Boolean).join(' · ');
-const bacBig=l=>[l.type,l.cat,(BAC_GENRES.find(g=>g.v===l.genre)||{}).l].filter(Boolean).join(' ')||l.note||'—';
-const bacCol=l=>(BAC_GENRES.find(g=>g.v===l.genre)||{c:'#111'}).c;
+const bacNew=l=>!!(l.pub||(l.sils&&l.sils.length)||(Array.isArray(l.cat)?l.cat.length:l.cat&&!l.type&&!l.genre&&CAT[l.cat]));
+const bacParts=l=>bacNew(l)?[silsShort(l),catShort(l),l.pub&&PUB[l.pub]?PUB[l.pub].l:'']:[l.type,typeof l.cat==='string'?l.cat:'',(BAC_GENRES.find(g=>g.v===l.genre)||{}).l];
+const bacLineTxt=l=>bacParts(l).filter(Boolean).join(' · ');
+const bacBig=l=>bacParts(l).filter(Boolean).join(' ')||l.note||'—';
+const bacCol=l=>l.pub&&PUB[l.pub]?PUB[l.pub].c:(BAC_GENRES.find(g=>g.v===l.genre)||{c:'#111'}).c;
 const bacLink=code=>location.origin+location.pathname+'#bac='+code;
 function renderBoh(){
   const bi=state.bins.items.length,nb=bacFilled(),tot=state.bacs.cols*state.bacs.rows;
@@ -3123,7 +3125,7 @@ function renderBacs(){
     for(let r=1;r<=B.rows;r++){const code=bacColL(c)+r,b=bacGet(code),full=bacFull(code),m=match(code);if(m)hits++;
       const sh=full?b.lignes.slice(0,3):[];
       h+=`<button class="bac ${full?'full':'empty'}${m===true?' hit':m===false?' miss':''}" data-bac="${code}">
-        ${full?`<span class="bacBands">${sh.map(l=>{const t=bacBig(l),fs=t.length<=7?30:t.length<=12?24:t.length<=18?19:15;return`<span class="bacBand" style="background:${bacCol(l)}"><b style="font-size:${sh.length>1?Math.round(fs*.78):fs}px">${esc(t)}</b>${l.note&&sh.length===1?`<em>${esc(l.note)}</em>`:''}</span>`}).join('')}</span>
+        ${full?`<span class="bacBands">${sh.map(l=>{const t=bacBig(l),fs=t.length<=7?30:t.length<=12?24:t.length<=18?19:15;return`<span class="bacBand" style="background:${bacCol(l)}"><b style="font-size:${sh.length>1?Math.round(fs*.78):fs}px">${esc(t)}</b>${l.note&&sh.length===1&&bacParts(l).some(Boolean)?`<em>${esc(l.note)}</em>`:''}</span>`}).join('')}</span>
           <span class="bacCode">${code}</span>${b.lignes.length>3?`<span class="bacMore">+${b.lignes.length-3}</span>`:''}`
         :`<span class="bacCode">${code}</span><span class="bacVide">Vide</span>`}</button>`}
     cols.push(h+'</div>')}
@@ -3162,32 +3164,36 @@ function bacOpenPending(){if(!bacPending||!curUser())return;const code=bacPendin
   const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}setTimeout(()=>editBac(code),250)}
 function bacCommit(label,fn){const before=clone(state.bacs),after=clone(before);fn(after);return commit(label,'bacs',[{id:'bacs',before,after}])}
 async function editBac(code){
-  const ro=!canEdit(true),cur=clone(bacGet(code)||{lignes:[]});let L=cur.lignes||[];let g=null;
-  const uniq=f=>[...new Set(Object.values(state.bacs.items).flatMap(b=>(b.lignes||[]).map(l=>l[f])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));const used=uniq('type'),usedC=uniq('cat');
-  const body=()=>`<div class="bacDlgCode"><b>${code}</b><span>Colonne ${code[0]} · bac ${code.slice(1)}<br>${cur.updatedAt?`Mis à jour le ${fmtDT(cur.updatedAt)}${cur.by?' par '+esc(cur.by):''}`:'Pas encore rempli'}</span></div>
+  const ro=!canEdit(true),cur=clone(bacGet(code)||{lignes:[]});let L=cur.lignes||[];
+  const blank=()=>({pub:null,cat:null,sils:[],note:''});let it=blank(),editing=-1;
+  const ch=(f,opts,v)=>chips(0,f,opts,v,'').replace(/<button /g,'<button type="button" ');
+  const body=()=>`<div class="bacDlgCode"><b>${code}</b><span>Colonne ${code.replace(/\d+$/,'')} · bac ${code.replace(/^[A-Z]+/,'')}<br>${cur.updatedAt?`Mis à jour le ${fmtDT(cur.updatedAt)}${cur.by?' par '+esc(cur.by):''}`:'Pas encore rempli'}</span></div>
     <div class="lbl">Dans ce bac</div>
-    ${L.length?`<div class="bacLines">${L.map((l,i)=>`<div class="bacLine" style="background:${bacCol(l)};color:#fff"><span class="grow"><b style="font-family:var(--disp);text-transform:uppercase;font-size:22px;line-height:1">${esc(bacBig(l))}</b>${l.note?`<small style="color:rgba(255,255,255,.85)">${esc(l.note)}</small>`:''}</span>${ro?'':`<button type="button" class="ibtn" data-bl="del" data-i="${i}" title="Retirer" style="color:#fff">${ic('trash')}</button>`}</div>`).join('')}</div>`:'<p class="empty" style="margin:4px 0">Bac vide.</p>'}
-    ${ro?'':`<div class="bacAddBox"><div class="lbl" style="margin-top:0">Ajouter un type de textile</div>
-      <div class="chips">${BAC_GENRES.map(x=>`<button type="button" class="chip${g===x.v?' on':''}" data-bl="g" data-v="${x.v}">${x.l}</button>`).join('')}</div>
-      <input type="text" id="bacType" maxlength="30" placeholder="Type : ML, tee, sweat, pant…" style="margin-top:8px" list="bacTypes"><datalist id="bacTypes">${used.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
-      ${used.length?`<div class="chips" style="margin-top:8px">${used.slice(0,14).map(t=>`<button type="button" class="chip" data-bl="t" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
-      <input type="text" id="bacCat" maxlength="30" placeholder="Catégorie : NSW, running, Jordan…" style="margin-top:8px" list="bacCats"><datalist id="bacCats">${usedC.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
-      ${usedC.length?`<div class="chips" style="margin-top:8px">${usedC.slice(0,14).map(t=>`<button type="button" class="chip" data-bl="c" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
-      <input type="text" id="bacNote" maxlength="60" placeholder="Précision (facultatif) : couleur, modèle…" style="margin-top:8px">
-      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" data-bl="add">+ Ajouter au bac</button></div></div>`}`;
-  const add=d=>{const t=d.querySelector('#bacType').value.trim(),c=d.querySelector('#bacCat').value.trim(),n=d.querySelector('#bacNote').value.trim();if(!t&&!c&&!n&&!g)return false;L.push({type:t,cat:c,genre:g,note:n});g=null;return true};
+    ${L.length?`<div class="bacLines">${L.map((l,i)=>`<div class="bacLine" style="background:${bacCol(l)};color:#fff${i===editing?';outline:3px solid #FA5400;outline-offset:2px':''}"><span class="grow"${ro?'':` data-bl="edit" data-i="${i}" style="cursor:pointer"`}><b style="font-family:var(--disp);text-transform:uppercase;font-size:22px;line-height:1">${esc(bacBig(l))}</b>${l.note?`<small style="color:rgba(255,255,255,.85)">${esc(l.note)}</small>`:''}</span>${ro?'':`<button type="button" class="ibtn" data-bl="del" data-i="${i}" title="Retirer" style="color:#fff">${ic('trash')}</button>`}</div>`).join('')}</div>`:'<p class="empty" style="margin:4px 0">Bac vide.</p>'}
+    ${ro?'':`<div class="bacAddBox"><div class="lbl" style="margin-top:0">${editing>=0?'Modifier la ligne':'Ajouter au bac'}</div>
+      <div class="lbl">Public</div>${ch('pub',PUBLICS,it.pub)}
+      <div class="lbl">Catégorie</div>${ch('cat',CATS,catsOf(it))}
+      <div class="lbl">Silhouette(s)</div>${ch('sil',SILS,it.sils)}
+      <div class="lbl">Commentaire (facultatif)</div><input type="text" id="bacNote" maxlength="80" value="${esc(it.note||'')}" placeholder="ex. couleur, modèle, à trier…">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">${editing>=0?`<button type="button" class="btn" data-bl="cancel">Annuler la modification</button>`:''}<button type="button" class="btn primary" data-bl="add">${editing>=0?'Valider la ligne':'+ Ajouter au bac'}</button></div></div>`}`;
+  const add=d=>{const n=d.querySelector('#bacNote');it.note=n?n.value.trim():'';if(!it.pub&&!catsOf(it).length&&!it.sils.length&&!it.note)return false;
+    if(editing>=0)L[editing]=it;else L.push(it);it=blank();editing=-1;if(n)n.value='';return true};
   const buttons=ro?[{label:'Fermer',value:null,cls:'primary'}]:[{label:'Annuler',value:null},...(L.length?[{label:'Vider le bac',value:'empty',cls:'danger'}]:[]),{label:'Enregistrer',value:'ok',cls:'primary'}];
   const{value,dlg}=await dialog({title:'Bac '+code,body:body(),wide:true,buttons,
-    onOpen:d=>{const db=d.querySelector('.dbody');db.addEventListener('click',e=>{const b=e.target.closest('[data-bl]');if(!b)return;e.preventDefault();const a=b.dataset.bl;
-      const keep=()=>({t:d.querySelector('#bacType')?.value||'',c:d.querySelector('#bacCat')?.value||'',n:d.querySelector('#bacNote')?.value||''});
-      if(a==='g'){const k=keep();g=g===b.dataset.v?null:b.dataset.v;db.innerHTML=body();d.querySelector('#bacType').value=k.t;d.querySelector('#bacCat').value=k.c;d.querySelector('#bacNote').value=k.n;return}
-      if(a==='t'){d.querySelector('#bacType').value=b.dataset.v;return}
-      if(a==='c'){d.querySelector('#bacCat').value=b.dataset.v;return}
-      if(a==='del'){const k=keep();L.splice(+b.dataset.i,1);db.innerHTML=body();if(d.querySelector('#bacType')){d.querySelector('#bacType').value=k.t;d.querySelector('#bacCat').value=k.c;d.querySelector('#bacNote').value=k.n}return}
-      if(a==='add'){if(add(d)){db.innerHTML=body();d.querySelector('#bacType').focus()}else toast('Indiquez au moins un type')}});
-      db.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='bacType'||e.target.id==='bacCat'||e.target.id==='bacNote')){e.preventDefault();if(add(d)){db.innerHTML=body();d.querySelector('#bacType').focus()}}})}});
+    onOpen:d=>{const db=d.querySelector('.dbody');
+      const redraw=()=>{const n=d.querySelector('#bacNote');if(n)it.note=n.value;const sc=db.scrollTop;db.innerHTML=body();db.scrollTop=sc};
+      db.addEventListener('click',e=>{const f=e.target.closest('[data-f]');
+        if(f){e.preventDefault();const k=f.dataset.f,v=f.dataset.v;
+          if(k==='sil')it.sils=it.sils.includes(v)?it.sils.filter(x=>x!==v):sortSils(it.sils.concat(v));else if(k==='cat')it.cat=catToggle(it.cat,v);else if(k==='pub')it.pub=it.pub===v?null:v;
+          return redraw()}
+        const b=e.target.closest('[data-bl]');if(!b)return;e.preventDefault();const a=b.dataset.bl;
+        if(a==='del'){const i=+b.dataset.i;L.splice(i,1);if(editing===i){editing=-1;it=blank()}else if(editing>i)editing--;return redraw()}
+        if(a==='edit'){const i=+b.dataset.i,l=L[i];if(!bacNew(l)&&!l.note){toast('Ancienne ligne : supprimez-la et recréez-la avec les boutons');return}editing=i;it=Object.assign(blank(),clone(l));delete it.type;delete it.genre;return redraw()}
+        if(a==='cancel'){editing=-1;it=blank();return redraw()}
+        if(a==='add'){if(add(d))redraw();else toast('Choisissez au moins un public, une catégorie ou une silhouette')}});
+      db.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bacNote'){e.preventDefault();if(add(d))redraw()}})}});
   if(ro||value==null)return;
-  if(value==='ok'&&dlg.querySelector('#bacType'))add(dlg);
+  if(value==='ok')add(dlg);
   const now=new Date().toISOString(),by=user||'';
   if(value==='empty'||!L.length){if(!bacGet(code))return;bacCommit(`Bac ${code} vidé`,b=>{delete b.items[code]});toast(`Bac ${code} vidé`);return}
   bacCommit(`Bac ${code} : ${L.map(bacLineTxt).filter(Boolean).join(', ')||'rempli'}`,b=>{b.items[code]={lignes:L,updatedAt:now,by}});toast(`Bac ${code} enregistré`);
