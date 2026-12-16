@@ -1105,7 +1105,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.0</div>
+<div id="appVer">v6.1</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3239,8 +3239,14 @@ async function editBac(code){
 async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
   const{value,dlg}=await dialog({title:'Configurer les bacs',body:`<p class="note" style="margin:0 0 8px">Colonnes nommées A, B, C… et bacs numérotés de 1 (en haut) à N dans chaque colonne.</p>
     <div class="lbl">Nombre de colonnes (A à Z)</div><input type="number" inputmode="numeric" id="bcC" min="1" max="26" value="${B.cols}">
-    <div class="lbl">Bacs par colonne</div><input type="number" inputmode="numeric" id="bcR" min="1" max="12" value="${B.rows}">`,
-    buttons:[{label:'Annuler',value:null},{label:'Enregistrer',value:'ok',cls:'primary'}]});
+    <div class="lbl">Bacs par colonne</div><input type="number" inputmode="numeric" id="bcR" min="1" max="12" value="${B.rows}">
+    <div class="lbl">Pour les tests</div><p class="note" style="margin:0 0 6px">Remplit tous les bacs au hasard : une silhouette par bac, avec un public et une catégorie. Les bacs déjà remplis sont remplacés. Annulable.</p>`,
+    buttons:[{label:'Annuler',value:null},{label:'Remplir au hasard',value:'rand'},{label:'Vider tous les bacs',value:'clear',cls:'danger'},{label:'Enregistrer',value:'ok',cls:'primary'}]});
+  if(value==='rand'){const pick=a=>a[Math.floor(Math.random()*a.length)],now=new Date().toISOString();
+    bacCommit('Bacs remplis au hasard (test)',b=>{for(const code of bacCodes())b.items[code]={lignes:[{pub:pick(PUBLICS).v,cat:[pick(CATS).v],sils:[pick(SILS).v],note:''}],updatedAt:now,by:user||''}});
+    toast(`${bacCodes().length} bacs remplis au hasard · annulable`);return}
+  if(value==='clear'){if(!await confirmDlg('Vider tous les bacs ?','<p>Le contenu de tous les bacs sera effacé. Vous pourrez annuler.</p>','Vider','danger'))return;
+    bacCommit('Tous les bacs vidés',b=>{b.items={}});return}
   if(value!=='ok')return;const c=Math.max(1,Math.min(26,Math.round(+dlg.querySelector('#bcC').value)||B.cols)),rr=Math.max(1,Math.min(12,Math.round(+dlg.querySelector('#bcR').value)||B.rows));
   const lost=Object.keys(B.items).filter(k=>k.charCodeAt(0)-65>=c||+k.slice(1)>rr);
   if(lost.length&&!await confirmDlg('Réduire la configuration ?',`<p>Ces bacs remplis sortent de la grille et seront retirés : <b>${lost.join(', ')}</b>. Vous pourrez annuler.</p>`,'Réduire','danger'))return;
