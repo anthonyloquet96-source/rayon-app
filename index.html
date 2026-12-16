@@ -1089,7 +1089,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.7</div>
+<div id="appVer">v5.8</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3139,12 +3139,13 @@ $('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]')
 /* Mise en back : scanner le QR du bac (texte « A1 » ou lien #bac=A1), ou choisir le bac à la main */
 function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,2}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,2})\s*-?\s*(\d{1,2})$/i.exec(t);
   if(!m)return null;return(m[2]?m[1]+m[2]:m[1]).toUpperCase()}
+let jsQRp=null;const loadJsQR=()=>jsQRp||(jsQRp=new Promise((ok,ko)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='lib/jsQR.js';sc.onload=()=>window.jsQR?ok(window.jsQR):ko();sc.onerror=()=>{jsQRp=null;ko()};document.head.appendChild(sc)}));
 async function miseEnBack(){if(!canEdit(true))return;
   const o=document.createElement('div');o.id='mbScan';let stream=null,raf=0,col=null,done=false;
-  const hasBD='BarcodeDetector' in window;
+  const hasBD='BarcodeDetector' in window,canScan=hasBD||!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   o.innerHTML=`<span class="ceSub" style="color:#FA5400">Bacs · mise en back</span><h2>Scanne le bac</h2>
     <div class="mbCam"><video playsinline muted autoplay></video><i></i></div>
-    <p id="mbMsg">${hasBD?'Vise le QR code collé sur le bac.':'Lecture des QR codes indisponible dans ce navigateur : choisis le bac ci-dessous.'}</p>
+    <p id="mbMsg">${canScan?'Vise le QR code collé sur le bac, ou choisis le bac ci-dessous.':'Caméra indisponible : choisis le bac ci-dessous.'}</p>
     <div class="mbPick"><div class="mbRow">${Array.from({length:state.bacs.cols},(_,i)=>`<button data-mc="${bacColL(i)}">${bacColL(i)}</button>`).join('')}</div><div class="mbRow" id="mbNums"></div></div>
     <button class="btn" data-mbx>Fermer</button>`;
   document.body.appendChild(o);const v=o.querySelector('video');
@@ -3157,8 +3158,15 @@ async function miseEnBack(){if(!canEdit(true))return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){o.querySelector('.mbCam').style.display='none';return}
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(done){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play().catch(()=>{})}
   catch(_){o.querySelector('.mbCam').style.display='none';o.querySelector('#mbMsg').textContent='Caméra non autorisée : choisis le bac ci-dessous.';return}
-  if(!hasBD)return;let bd;try{bd=new BarcodeDetector({formats:['qr_code']})}catch(_){return}
-  let last=0;const tick=async now=>{if(done)return;if(now-last>250&&v.readyState>=2){last=now;try{const r=await bd.detect(v);for(const x of r){const code=bacFromScan(x.rawValue);if(code){open(code);return}}}catch(_){}}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+  let detect=null;
+  if(hasBD){try{const bd=new BarcodeDetector({formats:['qr_code']});detect=async()=>(await bd.detect(v)).map(x=>x.rawValue)}catch(_){}}
+  if(!detect){try{const jq=await loadJsQR();const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+      detect=async()=>{const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return[];const k=Math.min(1,640/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+        cx.drawImage(v,0,0,cv.width,cv.height);const im=cx.getImageData(0,0,cv.width,cv.height);const r=jq(im.data,cv.width,cv.height,{inversionAttempts:'dontInvert'});return r&&r.data?[r.data]:[]}}
+    catch(_){o.querySelector('#mbMsg').textContent='Lecteur de QR indisponible (hors connexion ?) : choisis le bac ci-dessous.';return}}
+  if(done)return;
+  let last=0,busy=false;const tick=async now=>{if(done)return;if(!busy&&now-last>220&&v.readyState>=2){last=now;busy=true;try{for(const t of await detect()){const code=bacFromScan(t);if(code){open(code);return}
+        if(t)o.querySelector('#mbMsg').textContent=`QR lu : « ${String(t).slice(0,40)} » — ce n'est pas un code de bac (ex. A1).`}}catch(_){}busy=false}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 function bacOpenPending(){if(!bacPending||!curUser())return;const code=bacPending;bacPending=null;if(bacQuery){bacQuery='';renderBacs()}
   if(!bacCodes().includes(code)){toast(`Bac ${code} introuvable dans la configuration`);return}
   const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}setTimeout(()=>editBac(code),250)}
