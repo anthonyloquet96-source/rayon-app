@@ -1126,7 +1126,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.4</div>
+<div id="appVer">v6.5</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3184,10 +3184,10 @@ function renderBacs(){
     <div class="bacWall">${cols.join('')}</div>`;
   updateHeader()}
 $('#bacsIn').addEventListener('input',e=>{if(e.target.id!=='bacQ')return;bacQuery=e.target.value;const pos=e.target.selectionStart;renderBacs();const i=$('#bacQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}});
-$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b){if(state.bacs.audit&&canEdit(true))return(async()=>{const c=b.dataset.bac,r=await auditBac(c);if(r){await bacOk(c,r);const a2=state.bacs.audit;if(a2&&bacCodes().every(x=>a2.res[x]))auditFinish()}})();return editBac(b.dataset.bac)}const g=e.target.closest('[data-bgo]');if(g){const el=document.querySelector(`[data-bac="${g.dataset.bgo}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}return}
+$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b){if(state.bacs.audit&&canEdit(true)&&!auditRunning)return(async()=>{const c=b.dataset.bac,r=await auditBac(c);if(r){await bacOk(c,r,650);const a2=state.bacs.audit;if(a2&&bacCodes().every(x=>a2.res[x]))auditFinish()}})();return editBac(b.dataset.bac)}const g=e.target.closest('[data-bgo]');if(g){const el=document.querySelector(`[data-bac="${g.dataset.bgo}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}return}
   const f=e.target.closest('[data-bf]');if(f){const a=bacF[f.dataset.bf],v=f.dataset.v,i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);renderBacs();return}
   const k=e.target.closest('[data-bk]');
-  if(k&&k.dataset.bk==='au-start')return auditStart();if(k&&k.dataset.bk==='au-go')return miseEnBack({audit:true});
+  if(k&&k.dataset.bk==='au-start')return auditStart();if(k&&k.dataset.bk==='au-go')return auditRun();
   if(k&&k.dataset.bk==='au-stop'){(async()=>{const A=state.bacs.audit;const m=bacCodes().filter(c=>!A.res[c]).length;
     if(!await confirmDlg('Clôturer l\'audit ?',`<p>${m?`<b>${m} bac${m>1?'s':''}</b> n\'${m>1?'ont':'a'} pas été contrôlé${m>1?'s':''}. Ils seront notés comme non contrôlés.`:'Tous les bacs sont contrôlés.'}</p>`,'Clôturer','primary'))return;auditFinish(true)})();return}
   if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
@@ -3200,17 +3200,24 @@ const auditLast=()=>(state.bacs.audits||[])[0]||null;
 const auditNext=()=>{const l=auditLast();return l?new Date(new Date(l.end).getTime()+(state.bacs.auditJours||14)*DAY):null};
 const auditDue=()=>{if(state.bacs.audit)return false;const n=auditNext();return!n||Date.now()>=n.getTime()};
 function auditBanner(){const A=state.bacs.audit,tot=bacCodes().length;
-  if(A){const d=bacCodes().filter(c=>A.res[c]).length;return`<div class="auBan run"><span class="auIc">${ic('check')}</span><span class="grow"><b>Audit en cours · ${d}/${tot} bacs contrôlés</b><small>Commencé le ${fmtDT(A.start)}${A.by?' par '+esc(A.by):''}</small><span class="auBar"><i style="width:${d/tot*100}%"></i></span></span><button class="btn primary" data-bk="au-go">${ic('cam')} Continuer l'audit</button>${isAdmin()?`<button class="btn" data-bk="au-stop">Clôturer</button>`:''}</div>`}
+  if(A){const d=bacCodes().filter(c=>A.res[c]).length;return`<div class="auBan run"><span class="auIc">${ic('check')}</span><span class="grow"><b>Audit en cours · ${d}/${tot} bacs contrôlés</b><small>Commencé le ${fmtDT(A.start)}${A.by?' par '+esc(A.by):''}</small><span class="auBar"><i style="width:${d/tot*100}%"></i></span></span><button class="btn primary" data-bk="au-go">Continuer l'audit</button>${isAdmin()?`<button class="btn" data-bk="au-stop">Clôturer</button>`:''}</div>`}
   const l=auditLast(),n=auditNext();
-  if(auditDue())return`<div class="auBan due"><span class="auIc">${ic('warn')}</span><span class="grow"><b>Audit des bacs à faire</b><small>${l?`Dernier audit le ${fmtD(l.end)} · à refaire toutes les ${state.bacs.auditJours===14?'2 semaines':state.bacs.auditJours+' jours'}`:'Aucun audit réalisé pour l\'instant'}</small></span><button class="btn primary" data-bk="au-start">${ic('cam')} Lancer l'audit</button></div>`;
+  if(auditDue())return`<div class="auBan due"><span class="auIc">${ic('warn')}</span><span class="grow"><b>Audit des bacs à faire</b><small>${l?`Dernier audit le ${fmtD(l.end)} · à refaire toutes les ${state.bacs.auditJours===14?'2 semaines':state.bacs.auditJours+' jours'}`:'Aucun audit réalisé pour l\'instant'}</small></span><button class="btn primary" data-bk="au-start">Lancer l'audit</button></div>`;
   return`<div class="auBan"><span class="auIc ok">${ic('check')}</span><span class="grow"><b>Dernier audit le ${fmtD(l.end)}</b><small>${l.ok} validé${l.ok>1?'s':''} · ${l.fix} corrigé${l.fix>1?'s':''}${l.manque?` · ${l.manque} non contrôlé${l.manque>1?'s':''}`:''} · prochain le ${fmtD(n.toISOString())}</small></span><button class="btn" data-bk="au-start">Lancer un audit</button></div>`}
-function auditStart(){if(!canEdit(true))return;if(!state.bacs.audit){const now=new Date().toISOString();bacCommit('Audit des bacs lancé',b=>{b.audit={id:'AU-'+uuid().slice(0,6),start:now,by:user||'',res:{}}})}miseEnBack({audit:true})}
+function auditStart(){if(!canEdit(true))return;if(!state.bacs.audit){const now=new Date().toISOString();bacCommit('Audit des bacs lancé',b=>{b.audit={id:'AU-'+uuid().slice(0,6),start:now,by:user||'',res:{}}})}auditRun()}
+/* Parcours guidé : chaque bac restant, un par un, valider ou corriger, puis le suivant */
+let auditRunning=false;
+async function auditRun(){if(auditRunning||!canEdit(true))return;auditRunning=true;
+  try{for(;;){const A=state.bacs.audit;if(!A)return;const codes=bacCodes(),todo=codes.filter(c=>!A.res[c]);if(!todo.length)return auditFinish();
+      const code=todo[0],el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+      const res=await auditBac(code,{pos:codes.length-todo.length+1,tot:codes.length});if(!res)return;await bacOk(code,res,650)}}
+  finally{auditRunning=false}}
 function auditMark(code,st){const now=new Date().toISOString();bacCommit(`Audit : bac ${code} ${st==='valide'?'validé':'corrigé'}`,b=>{if(b.audit)b.audit.res[code]={s:st,at:now,by:user||''}})}
-async function auditBac(code){const b=bacGet(code),L=b&&b.lignes||[],prev=state.bacs.audit&&state.bacs.audit.res[code];
-  const{value}=await dialog({title:'Audit · bac '+code,wide:true,body:`<div class="bacDlgCode"><b>${code}</b><span>${prev?`Déjà contrôlé (${prev.s==='valide'?'validé':'corrigé'}) · tu peux le refaire`:'Vérifie que le contenu correspond à ce qu\'il y a dans le bac'}</span></div>
+async function auditBac(code,pg){const b=bacGet(code),L=b&&b.lignes||[],prev=state.bacs.audit&&state.bacs.audit.res[code];
+  const{value}=await dialog({title:pg?`Audit · bac ${pg.pos} sur ${pg.tot}`:'Audit · bac '+code,wide:true,body:`${pg?`<span class="auBar" style="margin:-4px 0 12px"><i style="width:${(pg.pos-1)/pg.tot*100}%"></i></span>`:''}<div class="bacDlgCode"><b>${code}</b><span>${prev?`Déjà contrôlé (${prev.s==='valide'?'validé':'corrigé'}) · tu peux le refaire`:'Vérifie que le contenu correspond à ce qu\'il y a dans le bac'}</span></div>
     ${L.length?`<div class="bacLines">${L.map(l=>`<div class="bacLine" style="background:${bacCol(l)};color:#fff"><span class="grow"><b style="font-family:var(--disp);text-transform:uppercase;font-size:24px;line-height:1">${esc(bacBig(l))}</b>${l.note&&bacParts(l).some(Boolean)?`<small style="color:rgba(255,255,255,.85)">${esc(l.note)}</small>`:''}</span></div>`).join('')}</div>`:'<div class="bacLine"><span class="grow"><b style="font-family:var(--disp);text-transform:uppercase;font-size:24px">Bac vide</b><small>Dans l\'appli, ce bac est vide.</small></span></div>'}
     <p class="note" style="margin:12px 0 0">Le contenu est juste ? <b>Valider</b>. Sinon <b>Corriger</b> pour le mettre à jour.</p>`,
-    buttons:[{label:'Plus tard',value:null},{label:'Corriger',value:'fix'},{label:'Valider · conforme',value:'ok',cls:'primary'}]});
+    buttons:[{label:pg?'Pause':'Plus tard',value:null},{label:'Corriger',value:'fix'},{label:'Valider · conforme',value:'ok',cls:'primary'}]});
   if(value==='ok'){auditMark(code,'valide');return'valide'}
   if(value==='fix'){bacQuiet=true;let r=null;try{r=await editBac(code)}finally{bacQuiet=false}if(!r)return null;auditMark(code,'corrige');return'corrige'}
   return null}
@@ -3223,10 +3230,10 @@ async function auditFinish(force){const A=state.bacs.audit;if(!A)return;const co
     <button class="btn" style="margin-top:22px;background:#FA5400;border-color:#FA5400;color:#fff;min-width:160px;min-height:46px" data-auok>OK</button>`;
   document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target.closest('[data-auok]')){o.classList.add('out');setTimeout(()=>o.remove(),260)}});try{navigator.vibrate&&navigator.vibrate([30,40,30,40,60])}catch(_){}}
 /* Confirmation plein écran « Bac A1 · ajouté », puis retour à la caméra */
-function bacOk(code,res){return new Promise(ok=>{const o=document.createElement('div');o.id='mbOk';
+function bacOk(code,res,ms){return new Promise(ok=>{const o=document.createElement('div');o.id='mbOk';
   o.innerHTML=`<span class="mbOkC"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span><b>Bac ${code}</b><span>${{vide:'Vidé',valide:'Validé',corrige:'Corrigé'}[res]||'Ajouté'} · OK</span>`;
   document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(_){}
-  setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();ok()},260)},1050)})}
+  setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();ok()},220)},ms||1050)})}
 let jsQRp=null;const loadJsQR=()=>jsQRp||(jsQRp=new Promise((ok,ko)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='lib/jsQR.js';sc.onload=()=>window.jsQR?ok(window.jsQR):ko();sc.onerror=()=>{jsQRp=null;ko()};document.head.appendChild(sc)}));
 async function miseEnBack(opt){if(!canEdit(true))return;opt=opt||{};
   const o=document.createElement('div');o.id='mbScan';let stream=null,raf=0,col=null,done=false;const t0=performance.now();
