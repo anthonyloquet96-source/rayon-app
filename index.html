@@ -716,16 +716,41 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .bacWall{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 30px;-webkit-overflow-scrolling:touch}
 .bacCol{flex:1 0 190px;max-width:260px;display:flex;flex-direction:column;gap:8px}
 .bacColH{display:flex;align-items:center;justify-content:center;height:48px;border-radius:4px;background:#111;color:#fff;font-family:var(--disp);font-weight:700;font-size:30px}
-.bac{position:relative;display:flex;flex-direction:column;gap:6px;min-height:104px;text-align:left;border:0;border-radius:4px;padding:12px 12px 10px;cursor:pointer;font:inherit;color:inherit;
+.bac{position:relative;display:flex;flex-direction:column;gap:6px;min-height:118px;overflow:hidden;text-align:left;border:0;border-radius:4px;padding:12px 12px 10px;cursor:pointer;font:inherit;color:inherit;
   background:linear-gradient(#fff,#fff) padding-box;box-shadow:inset 0 -6px 0 #d9dadc;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .2s}
 .bac:active{transform:scale(.98)}
 .bac .bacCode{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:24px;line-height:1}
 .bac .bacCode i{font-style:normal;font-family:inherit;font-size:11px;letter-spacing:.12em;color:#999;text-transform:uppercase;font-weight:800;margin-left:auto}
 .bac.empty{background:#f6f6f6;box-shadow:inset 0 0 0 1.5px #ddd,inset 0 -6px 0 #e4e4e4}.bac.empty .bacCode{color:#aaa}
-.bac.full{box-shadow:inset 0 -6px 0 #FA5400}
+.bac.full{padding:0;background:#111;box-shadow:none}
+.bacBands{position:absolute;inset:0;display:flex;flex-direction:column}
+.bacBand{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 12px 6px 14px;color:#fff;position:relative;min-height:0}
+.bacBand+.bacBand{border-top:2px solid rgba(255,255,255,.85)}
+.bacBand::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 55%);pointer-events:none}
+.bacBand b{font-family:var(--disp);font-weight:700;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;word-break:break-word}
+.bacBand em{font-style:normal;font-size:11.5px;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bac.full .bacCode{position:absolute;right:6px;top:6px;z-index:2;font-size:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:2px;padding:3px 6px;font-family:var(--disp)}
+.bacMore{position:absolute;right:6px;bottom:6px;z-index:2;font-size:11px;font-weight:800;background:#fff;color:#111;border-radius:2px;padding:2px 6px}
+.bacVide{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#aaa;font-weight:800;margin-top:auto}
+.bac.full.hit{box-shadow:0 0 0 3px #FA5400,0 6px 18px rgba(250,84,0,.35)}
 .bac.hit{box-shadow:inset 0 0 0 3px #FA5400,inset 0 -6px 0 #FA5400;transform:translateY(-2px)}.bac.miss{opacity:.28}
 .bac.flash{animation:bacFlash 1.4s ease}
-@keyframes bacFlash{0%,100%{box-shadow:inset 0 -6px 0 #FA5400}30%{box-shadow:inset 0 0 0 4px #FA5400,0 0 0 6px rgba(250,84,0,.25)}}
+@keyframes bacFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.25)}}
+.mbBtn{display:inline-flex;align-items:center;gap:10px;background:#FA5400;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:15px;padding:0 20px 0 8px;min-height:50px;cursor:pointer;box-shadow:0 8px 22px rgba(250,84,0,.35)}
+.mbBtn span{width:36px;height:36px;border-radius:50%;background:#111;display:grid;place-items:center}.mbBtn .ic{width:19px;height:19px}
+#mbScan{position:fixed;inset:0;z-index:260;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;animation:fadeUp .3s both}
+#mbScan h2{font-family:var(--disp);text-transform:uppercase;font-size:40px;margin:0}
+#mbScan p{margin:0;color:#aaa;text-align:center;max-width:520px}
+.mbCam{position:relative;width:min(440px,86vw);aspect-ratio:1;border-radius:6px;overflow:hidden;background:#1a1a1a}
+.mbCam video{width:100%;height:100%;object-fit:cover}
+.mbCam i{position:absolute;inset:16%;border:3px solid #FA5400;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.mbCam i::after{content:'';position:absolute;left:4%;right:4%;height:2px;background:#FA5400;top:10%;animation:mbLine 1.8s ease-in-out infinite alternate;box-shadow:0 0 12px #FA5400}
+@keyframes mbLine{to{top:88%}}
+.mbPick{display:flex;flex-direction:column;gap:10px;align-items:center}
+.mbRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mbRow button{min-width:56px;height:56px;border-radius:4px;border:0;background:#222;color:#fff;font-family:var(--disp);font-weight:700;font-size:26px;cursor:pointer}
+.mbRow button.on{background:#FA5400}
+#mbScan .btn{min-height:46px;min-width:140px;background:#222;border-color:#333;color:#fff}
 .bacTags{display:flex;flex-wrap:wrap;gap:4px}
 .bacTag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:#f1f1f1;border-radius:2px;padding:3px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bacTag i{width:7px;height:7px;border-radius:50%;flex:none}
@@ -1064,7 +1089,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.5</div>
+<div id="appVer">v5.6</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3072,13 +3097,15 @@ $('#processIn').addEventListener('change',e=>{const i=e.target.closest('[data-fi
 
 /* ===================== BOH : Bins + Bacs ===================== */
 let bacPending=null,bacQuery='';
-const BAC_GENRES=[{v:'H',l:'Homme',c:'#2563eb'},{v:'F',l:'Femme',c:'#db2777'},{v:'K',l:'Kids',c:'#0d9488'},{v:'U',l:'Mixte',c:'#6b7280'}];
+const BAC_GENRES=[{v:'H',l:'Homme',c:'#1d4ed8'},{v:'F',l:'Femme',c:'#db2777'},{v:'K',l:'Kids',c:'#0d9488'},{v:'U',l:'Mixte',c:'#3f3f46'}];
 const bacColL=i=>String.fromCharCode(65+i);
 const bacCodes=()=>{const o=[];for(let c=0;c<state.bacs.cols;c++)for(let r=1;r<=state.bacs.rows;r++)o.push(bacColL(c)+r);return o};
 const bacGet=code=>state.bacs.items[code]||null;
 const bacFull=code=>{const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.length)};
 const bacFilled=()=>bacCodes().filter(bacFull).length;
-const bacLineTxt=l=>[(BAC_GENRES.find(g=>g.v===l.genre)||{}).l,l.type].filter(Boolean).join(' · ');
+const bacLineTxt=l=>[l.type,l.cat,(BAC_GENRES.find(g=>g.v===l.genre)||{}).l].filter(Boolean).join(' · ');
+const bacBig=l=>[l.type,l.cat,(BAC_GENRES.find(g=>g.v===l.genre)||{}).l].filter(Boolean).join(' ')||l.note||'—';
+const bacCol=l=>(BAC_GENRES.find(g=>g.v===l.genre)||{c:'#111'}).c;
 const bacLink=code=>location.origin+location.pathname+'#bac='+code;
 function renderBoh(){
   const bi=state.bins.items.length,nb=bacFilled(),tot=state.bacs.cols*state.bacs.rows;
@@ -3094,43 +3121,71 @@ function renderBacs(){
   let hits=0;const cols=[];
   for(let c=0;c<B.cols;c++){let h=`<div class="bacCol"><div class="bacColH">${bacColL(c)}</div>`;
     for(let r=1;r<=B.rows;r++){const code=bacColL(c)+r,b=bacGet(code),full=bacFull(code),m=match(code);if(m)hits++;
-      h+=`<button class="bac ${full?'full':'empty'}${m===true?' hit':m===false?' miss':''}" data-bac="${code}"><span class="bacCode">${code}<i>${full?'':'Vide'}</i></span>
-        ${full?`<span class="bacTags">${b.lignes.slice(0,4).map(l=>`<span class="bacTag"><i style="background:${(BAC_GENRES.find(g=>g.v===l.genre)||{c:'#bbb'}).c}"></i>${esc(bacLineTxt(l)||l.note||'—')}</span>`).join('')}${b.lignes.length>4?`<span class="bacTag">+${b.lignes.length-4}</span>`:''}</span>
-        <small>${fmtD(b.updatedAt)}${b.by?' · '+esc(b.by):''}</small>`:''}</button>`}
+      const sh=full?b.lignes.slice(0,3):[];
+      h+=`<button class="bac ${full?'full':'empty'}${m===true?' hit':m===false?' miss':''}" data-bac="${code}">
+        ${full?`<span class="bacBands">${sh.map(l=>{const t=bacBig(l),fs=t.length<=7?30:t.length<=12?24:t.length<=18?19:15;return`<span class="bacBand" style="background:${bacCol(l)}"><b style="font-size:${sh.length>1?Math.round(fs*.78):fs}px">${esc(t)}</b>${l.note&&sh.length===1?`<em>${esc(l.note)}</em>`:''}</span>`}).join('')}</span>
+          <span class="bacCode">${code}</span>${b.lignes.length>3?`<span class="bacMore">+${b.lignes.length-3}</span>`:''}`
+        :`<span class="bacCode">${code}</span><span class="bacVide">Vide</span>`}</button>`}
     cols.push(h+'</div>')}
-  $('#bacsIn').innerHTML=`<div class="bhead"><h1>Bacs</h1><span class="grow"></span>${isAdmin()?`<button class="btn" data-bk="cfg">${ic('gear')} Configurer</button>`:''}</div>
+  $('#bacsIn').innerHTML=`<div class="bhead"><h1>Bacs</h1><span class="grow"></span><button class="mbBtn" data-bk="mb"><span>${ic('cam')}</span>Mise en back</button>${isAdmin()?`<button class="btn" data-bk="cfg">${ic('gear')} Configurer</button>`:''}</div>
     <div class="bacTools"><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Chercher : tee, pant, femme, A3…" value="${esc(bacQuery)}" autocomplete="off"></label>
       <span class="bacStats"><span><b>${nb}</b>remplis</span><span><b>${tot-nb}</b>vides</span>${q?`<span><b>${hits}</b>trouvé${hits>1?'s':''}</span>`:''}</span></div>
     <div class="bacWall">${cols.join('')}</div>`;
   updateHeader()}
 $('#bacsIn').addEventListener('input',e=>{if(e.target.id!=='bacQ')return;bacQuery=e.target.value;const pos=e.target.selectionStart;renderBacs();const i=$('#bacQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}});
-$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b)return editBac(b.dataset.bac);const k=e.target.closest('[data-bk]');if(k&&k.dataset.bk==='cfg')bacConfig()});
+$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b)return editBac(b.dataset.bac);const k=e.target.closest('[data-bk]');if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
+/* Mise en back : scanner le QR du bac (texte « A1 » ou lien #bac=A1), ou choisir le bac à la main */
+function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,2}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,2})\s*-?\s*(\d{1,2})$/i.exec(t);
+  if(!m)return null;return(m[2]?m[1]+m[2]:m[1]).toUpperCase()}
+async function miseEnBack(){if(!canEdit(true))return;
+  const o=document.createElement('div');o.id='mbScan';let stream=null,raf=0,col=null,done=false;
+  const hasBD='BarcodeDetector' in window;
+  o.innerHTML=`<span class="ceSub" style="color:#FA5400">Bacs · mise en back</span><h2>Scanne le bac</h2>
+    <div class="mbCam"><video playsinline muted autoplay></video><i></i></div>
+    <p id="mbMsg">${hasBD?'Vise le QR code collé sur le bac.':'Lecture des QR codes indisponible dans ce navigateur : choisis le bac ci-dessous.'}</p>
+    <div class="mbPick"><div class="mbRow">${Array.from({length:state.bacs.cols},(_,i)=>`<button data-mc="${bacColL(i)}">${bacColL(i)}</button>`).join('')}</div><div class="mbRow" id="mbNums"></div></div>
+    <button class="btn" data-mbx>Fermer</button>`;
+  document.body.appendChild(o);const v=o.querySelector('video');
+  const stop=()=>{done=true;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());o.remove()};
+  const open=code=>{if(!bacCodes().includes(code)){o.querySelector('#mbMsg').textContent=`« ${code} » : ce bac n'existe pas dans la configuration.`;return}stop();
+    const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}setTimeout(()=>editBac(code),200)};
+  o.addEventListener('click',e=>{if(e.target.closest('[data-mbx]'))return stop();const c=e.target.closest('[data-mc]');
+    if(c){col=c.dataset.mc;o.querySelectorAll('[data-mc]').forEach(b=>b.classList.toggle('on',b===c));o.querySelector('#mbNums').innerHTML=Array.from({length:state.bacs.rows},(_,i)=>`<button data-mn="${i+1}">${i+1}</button>`).join('');return}
+    const n=e.target.closest('[data-mn]');if(n&&col)open(col+n.dataset.mn)});
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){o.querySelector('.mbCam').style.display='none';return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(done){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play().catch(()=>{})}
+  catch(_){o.querySelector('.mbCam').style.display='none';o.querySelector('#mbMsg').textContent='Caméra non autorisée : choisis le bac ci-dessous.';return}
+  if(!hasBD)return;let bd;try{bd=new BarcodeDetector({formats:['qr_code']})}catch(_){return}
+  let last=0;const tick=async now=>{if(done)return;if(now-last>250&&v.readyState>=2){last=now;try{const r=await bd.detect(v);for(const x of r){const code=bacFromScan(x.rawValue);if(code){open(code);return}}}catch(_){}}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 function bacOpenPending(){if(!bacPending||!curUser())return;const code=bacPending;bacPending=null;if(bacQuery){bacQuery='';renderBacs()}
   if(!bacCodes().includes(code)){toast(`Bac ${code} introuvable dans la configuration`);return}
   const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}setTimeout(()=>editBac(code),250)}
 function bacCommit(label,fn){const before=clone(state.bacs),after=clone(before);fn(after);return commit(label,'bacs',[{id:'bacs',before,after}])}
 async function editBac(code){
   const ro=!canEdit(true),cur=clone(bacGet(code)||{lignes:[]});let L=cur.lignes||[];let g=null;
-  const used=[...new Set(Object.values(state.bacs.items).flatMap(b=>(b.lignes||[]).map(l=>l.type)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const uniq=f=>[...new Set(Object.values(state.bacs.items).flatMap(b=>(b.lignes||[]).map(l=>l[f])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));const used=uniq('type'),usedC=uniq('cat');
   const body=()=>`<div class="bacDlgCode"><b>${code}</b><span>Colonne ${code[0]} · bac ${code.slice(1)}<br>${cur.updatedAt?`Mis à jour le ${fmtDT(cur.updatedAt)}${cur.by?' par '+esc(cur.by):''}`:'Pas encore rempli'}</span></div>
     <div class="lbl">Dans ce bac</div>
-    ${L.length?`<div class="bacLines">${L.map((l,i)=>`<div class="bacLine"><span class="ceDot" style="background:${(BAC_GENRES.find(x=>x.v===l.genre)||{c:'#bbb'}).c}"></span><span class="grow"><b>${esc(l.type||'—')}</b><small>${esc([(BAC_GENRES.find(x=>x.v===l.genre)||{}).l,l.note].filter(Boolean).join(' · '))}</small></span>${ro?'':`<button type="button" class="ibtn" data-bl="del" data-i="${i}" title="Retirer">${ic('trash')}</button>`}</div>`).join('')}</div>`:'<p class="empty" style="margin:4px 0">Bac vide.</p>'}
+    ${L.length?`<div class="bacLines">${L.map((l,i)=>`<div class="bacLine" style="background:${bacCol(l)};color:#fff"><span class="grow"><b style="font-family:var(--disp);text-transform:uppercase;font-size:22px;line-height:1">${esc(bacBig(l))}</b>${l.note?`<small style="color:rgba(255,255,255,.85)">${esc(l.note)}</small>`:''}</span>${ro?'':`<button type="button" class="ibtn" data-bl="del" data-i="${i}" title="Retirer" style="color:#fff">${ic('trash')}</button>`}</div>`).join('')}</div>`:'<p class="empty" style="margin:4px 0">Bac vide.</p>'}
     ${ro?'':`<div class="bacAddBox"><div class="lbl" style="margin-top:0">Ajouter un type de textile</div>
       <div class="chips">${BAC_GENRES.map(x=>`<button type="button" class="chip${g===x.v?' on':''}" data-bl="g" data-v="${x.v}">${x.l}</button>`).join('')}</div>
-      <input type="text" id="bacType" maxlength="40" placeholder="Type : tee, sweat, pant, short…" style="margin-top:8px" list="bacTypes"><datalist id="bacTypes">${used.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+      <input type="text" id="bacType" maxlength="30" placeholder="Type : ML, tee, sweat, pant…" style="margin-top:8px" list="bacTypes"><datalist id="bacTypes">${used.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
       ${used.length?`<div class="chips" style="margin-top:8px">${used.slice(0,14).map(t=>`<button type="button" class="chip" data-bl="t" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+      <input type="text" id="bacCat" maxlength="30" placeholder="Catégorie : NSW, running, Jordan…" style="margin-top:8px" list="bacCats"><datalist id="bacCats">${usedC.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+      ${usedC.length?`<div class="chips" style="margin-top:8px">${usedC.slice(0,14).map(t=>`<button type="button" class="chip" data-bl="c" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
       <input type="text" id="bacNote" maxlength="60" placeholder="Précision (facultatif) : couleur, modèle…" style="margin-top:8px">
       <div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" data-bl="add">+ Ajouter au bac</button></div></div>`}`;
-  const add=d=>{const t=d.querySelector('#bacType').value.trim(),n=d.querySelector('#bacNote').value.trim();if(!t&&!n&&!g)return false;L.push({type:t,genre:g,note:n});g=null;return true};
+  const add=d=>{const t=d.querySelector('#bacType').value.trim(),c=d.querySelector('#bacCat').value.trim(),n=d.querySelector('#bacNote').value.trim();if(!t&&!c&&!n&&!g)return false;L.push({type:t,cat:c,genre:g,note:n});g=null;return true};
   const buttons=ro?[{label:'Fermer',value:null,cls:'primary'}]:[{label:'Annuler',value:null},...(L.length?[{label:'Vider le bac',value:'empty',cls:'danger'}]:[]),{label:'Enregistrer',value:'ok',cls:'primary'}];
   const{value,dlg}=await dialog({title:'Bac '+code,body:body(),wide:true,buttons,
     onOpen:d=>{const db=d.querySelector('.dbody');db.addEventListener('click',e=>{const b=e.target.closest('[data-bl]');if(!b)return;e.preventDefault();const a=b.dataset.bl;
-      const keep=()=>({t:d.querySelector('#bacType')?.value||'',n:d.querySelector('#bacNote')?.value||''});
-      if(a==='g'){const k=keep();g=g===b.dataset.v?null:b.dataset.v;db.innerHTML=body();d.querySelector('#bacType').value=k.t;d.querySelector('#bacNote').value=k.n;return}
+      const keep=()=>({t:d.querySelector('#bacType')?.value||'',c:d.querySelector('#bacCat')?.value||'',n:d.querySelector('#bacNote')?.value||''});
+      if(a==='g'){const k=keep();g=g===b.dataset.v?null:b.dataset.v;db.innerHTML=body();d.querySelector('#bacType').value=k.t;d.querySelector('#bacCat').value=k.c;d.querySelector('#bacNote').value=k.n;return}
       if(a==='t'){d.querySelector('#bacType').value=b.dataset.v;return}
-      if(a==='del'){const k=keep();L.splice(+b.dataset.i,1);db.innerHTML=body();if(d.querySelector('#bacType')){d.querySelector('#bacType').value=k.t;d.querySelector('#bacNote').value=k.n}return}
+      if(a==='c'){d.querySelector('#bacCat').value=b.dataset.v;return}
+      if(a==='del'){const k=keep();L.splice(+b.dataset.i,1);db.innerHTML=body();if(d.querySelector('#bacType')){d.querySelector('#bacType').value=k.t;d.querySelector('#bacCat').value=k.c;d.querySelector('#bacNote').value=k.n}return}
       if(a==='add'){if(add(d)){db.innerHTML=body();d.querySelector('#bacType').focus()}else toast('Indiquez au moins un type')}});
-      db.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='bacType'||e.target.id==='bacNote')){e.preventDefault();if(add(d)){db.innerHTML=body();d.querySelector('#bacType').focus()}}})}});
+      db.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='bacType'||e.target.id==='bacCat'||e.target.id==='bacNote')){e.preventDefault();if(add(d)){db.innerHTML=body();d.querySelector('#bacType').focus()}}})}});
   if(ro||value==null)return;
   if(value==='ok'&&dlg.querySelector('#bacType'))add(dlg);
   const now=new Date().toISOString(),by=user||'';
