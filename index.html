@@ -719,25 +719,41 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .bac{position:relative;display:flex;flex-direction:column;gap:6px;min-height:118px;overflow:hidden;text-align:left;border:0;border-radius:4px;padding:12px 12px 10px;cursor:pointer;font:inherit;color:inherit;
   background:linear-gradient(#fff,#fff) padding-box;box-shadow:inset 0 -6px 0 #d9dadc;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .2s}
 .bac:active{transform:scale(.98)}
-.bac .bacCode{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:24px;line-height:1}
+.bac .bacCode{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:30px;line-height:1}
 .bac .bacCode i{font-style:normal;font-family:inherit;font-size:11px;letter-spacing:.12em;color:#999;text-transform:uppercase;font-weight:800;margin-left:auto}
 .bac.empty{background:#f6f6f6;box-shadow:inset 0 0 0 1.5px #ddd,inset 0 -6px 0 #e4e4e4}.bac.empty .bacCode{color:#aaa}
 .bac.full{padding:0;background:#111;box-shadow:none}
 .bacBands{position:absolute;inset:0;display:flex;flex-direction:column}
 .bacBand{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 12px 6px 14px;color:#fff;position:relative;min-height:0}
-.bacBand+.bacBand{border-top:2px solid rgba(255,255,255,.85)}
+.bacBand+.bacBand{border-top:2px solid rgba(255,255,255,.85)}.bacBand:first-child:not(:only-child){padding-right:58px}.bacBand:only-child{justify-content:flex-end;padding-top:40px;padding-bottom:12px}
 .bacBand::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 55%);pointer-events:none}
 .bacBand b{font-family:var(--disp);font-weight:700;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;word-break:break-word}
 .bacBand em{font-style:normal;font-size:11.5px;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bac.full .bacCode{position:absolute;right:6px;top:6px;z-index:2;font-size:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:2px;padding:3px 6px;font-family:var(--disp)}
+.bac.full .bacCode{position:absolute;right:6px;top:6px;z-index:2;font-size:21px;line-height:1;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;padding:5px 8px 4px;font-family:var(--disp)}
 .bacMore{position:absolute;right:6px;bottom:6px;z-index:2;font-size:11px;font-weight:800;background:#fff;color:#111;border-radius:2px;padding:2px 6px}
 .bacVide{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#aaa;font-weight:800;margin-top:auto}
-.bac.full.hit{box-shadow:0 0 0 3px #FA5400,0 6px 18px rgba(250,84,0,.35)}
-.bac.hit{box-shadow:inset 0 0 0 3px #FA5400,inset 0 -6px 0 #FA5400;transform:translateY(-2px)}.bac.miss{opacity:.28}
+
+.bac.hit{box-shadow:0 0 0 4px #FA5400,0 10px 26px rgba(250,84,0,.45);transform:scale(1.04);z-index:2;animation:bacHit 1.6s ease-in-out infinite}
+.bac.miss{opacity:.16;filter:grayscale(1)}
+@keyframes bacHit{50%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.18),0 10px 26px rgba(250,84,0,.45)}}
+.bacFind{background:#fff;border-radius:4px;padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.bacFindH{display:flex;align-items:center;gap:10px;min-height:40px}.bacFindH b{font-family:var(--disp);text-transform:uppercase;font-size:20px}
+.bacHits{font-size:14px;font-weight:700;color:#FA5400}.bacHits b{font-size:22px;margin-right:2px}
+.bacFrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bacFl{width:96px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}
+.bacFrow .chips{flex:1;margin:0;gap:6px}.bacF .chip{min-height:38px;padding:6px 14px;flex:0 0 auto;min-width:64px}.bacFrow .bacSearch{flex:1;background:#f4f4f4;min-height:42px}
 .bac.flash{animation:bacFlash 1.4s ease}
 @keyframes bacFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.25)}}
 .mbBtn{display:inline-flex;align-items:center;gap:10px;background:#FA5400;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:15px;padding:0 20px 0 8px;min-height:50px;cursor:pointer;box-shadow:0 8px 22px rgba(250,84,0,.35)}
 .mbBtn span{width:36px;height:36px;border-radius:50%;background:#111;display:grid;place-items:center}.mbBtn .ic{width:19px;height:19px}
+#mbOk{position:fixed;inset:0;z-index:270;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;animation:fadeUp .25s both;transition:opacity .25s}
+#mbOk.out{opacity:0}
+#mbOk b{font-family:var(--disp);text-transform:uppercase;font-size:72px;line-height:1;margin-top:10px}
+#mbOk>span:last-child{font-size:18px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#FA5400}
+.mbOkC{width:120px;height:120px}.mbOkC svg{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mbOkC circle{stroke:#FA5400;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:mbDraw .45s ease forwards}
+.mbOkC path{stroke:#fff;stroke-width:4;stroke-dasharray:40;stroke-dashoffset:40;animation:mbDraw .3s .35s ease forwards}
+@keyframes mbDraw{to{stroke-dashoffset:0}}
 #mbScan{position:fixed;inset:0;z-index:260;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;animation:fadeUp .3s both}
 #mbScan h2{font-family:var(--disp);text-transform:uppercase;font-size:40px;margin:0}
 #mbScan p{margin:0;color:#aaa;text-align:center;max-width:520px}
@@ -1089,7 +1105,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.8</div>
+<div id="appVer">v6.0</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3096,7 +3112,7 @@ $('#processIn').addEventListener('change',e=>{const i=e.target.closest('[data-fi
     if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const n=procStep+(dx<0?1:-1);if(n>=0&&n<SC.length){procStep=n;renderProcess()}}},{passive:true})})();
 
 /* ===================== BOH : Bins + Bacs ===================== */
-let bacPending=null,bacQuery='';
+let bacPending=null,bacQuery='',bacQuiet=false;const bacF={pub:[],cat:[],sil:[]};
 const BAC_GENRES=[{v:'H',l:'Homme',c:'#1d4ed8'},{v:'F',l:'Femme',c:'#db2777'},{v:'K',l:'Kids',c:'#0d9488'},{v:'U',l:'Mixte',c:'#3f3f46'}];
 const bacColL=i=>String.fromCharCode(65+i);
 const bacCodes=()=>{const o=[];for(let c=0;c<state.bacs.cols;c++)for(let r=1;r<=state.bacs.rows;r++)o.push(bacColL(c)+r);return o};
@@ -3119,7 +3135,10 @@ function renderBoh(){
 $('#bohIn').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)go(b.dataset.go2)});
 function renderBacs(){
   const B=state.bacs,q=normName(bacQuery),nb=bacFilled(),tot=B.cols*B.rows;
-  const match=code=>{if(!q)return null;const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.some(l=>normName(bacLineTxt(l)+' '+(l.note||'')).includes(q)))||normName(code)===q};
+  const fOn=bacF.pub.length||bacF.cat.length||bacF.sil.length;
+  const lineOk=l=>(!bacF.pub.length||bacF.pub.includes(l.pub))&&(!bacF.cat.length||catsOf(l).some(c=>bacF.cat.includes(c)))&&(!bacF.sil.length||(l.sils||[]).some(x=>bacF.sil.includes(x)))&&(!q||normName(bacLineTxt(l)+' '+(l.note||'')).includes(q));
+  const match=code=>{if(!q&&!fOn)return null;if(q&&!fOn&&normName(code)===q)return true;const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.some(lineOk))};
+  const fch=(f,opts)=>`<div class="chips bacF">${opts.map(o=>`<button type="button" class="chip${f==='pub'?' pub':''}${bacF[f].includes(o.v)?' on':''}" ${f==='pub'?`style="--pc:${o.c}"`:''} data-bf="${f}" data-v="${o.v}">${f==='pub'?`<span class="dot" style="background:${o.c}"></span>`:''}${esc(f==='pub'?o.l:(o.s||o.l))}</button>`).join('')}</div>`;
   let hits=0;const cols=[];
   for(let c=0;c<B.cols;c++){let h=`<div class="bacCol"><div class="bacColH">${bacColL(c)}</div>`;
     for(let r=1;r<=B.rows;r++){const code=bacColL(c)+r,b=bacGet(code),full=bacFull(code),m=match(code);if(m)hits++;
@@ -3130,28 +3149,39 @@ function renderBacs(){
         :`<span class="bacCode">${code}</span><span class="bacVide">Vide</span>`}</button>`}
     cols.push(h+'</div>')}
   $('#bacsIn').innerHTML=`<div class="bhead"><h1>Bacs</h1><span class="grow"></span><button class="mbBtn" data-bk="mb"><span>${ic('cam')}</span>Mise en back</button>${isAdmin()?`<button class="btn" data-bk="cfg">${ic('gear')} Configurer</button>`:''}</div>
-    <div class="bacTools"><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Chercher : tee, pant, femme, A3…" value="${esc(bacQuery)}" autocomplete="off"></label>
-      <span class="bacStats"><span><b>${nb}</b>remplis</span><span><b>${tot-nb}</b>vides</span>${q?`<span><b>${hits}</b>trouvé${hits>1?'s':''}</span>`:''}</span></div>
+    <div class="bacFind"><div class="bacFindH">${ic('search')}<b>Rechercher</b><span class="grow"></span>${fOn||q?`<span class="bacHits"><b>${hits}</b> bac${hits>1?'s':''} trouvé${hits>1?'s':''}</span><button class="btn" data-bk="clr">Effacer</button>`:`<span class="bacStats"><span><b>${nb}</b>remplis</span><span><b>${tot-nb}</b>vides</span></span>`}</div>
+      <div class="bacFrow"><span class="bacFl">Public</span>${fch('pub',PUBLICS)}</div>
+      <div class="bacFrow"><span class="bacFl">Catégorie</span>${fch('cat',CATS)}</div>
+      <div class="bacFrow"><span class="bacFl">Silhouette</span>${fch('sil',SILS)}</div>
+      <div class="bacFrow"><span class="bacFl">Commentaire</span><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Mot du commentaire ou code (A3)…" value="${esc(bacQuery)}" autocomplete="off"></label></div></div>
     <div class="bacWall">${cols.join('')}</div>`;
   updateHeader()}
 $('#bacsIn').addEventListener('input',e=>{if(e.target.id!=='bacQ')return;bacQuery=e.target.value;const pos=e.target.selectionStart;renderBacs();const i=$('#bacQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}});
-$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b)return editBac(b.dataset.bac);const k=e.target.closest('[data-bk]');if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
+$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b)return editBac(b.dataset.bac);const f=e.target.closest('[data-bf]');if(f){const a=bacF[f.dataset.bf],v=f.dataset.v,i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);renderBacs();return}
+  const k=e.target.closest('[data-bk]');if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
 /* Mise en back : scanner le QR du bac (texte « A1 » ou lien #bac=A1), ou choisir le bac à la main */
 function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,2}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,2})\s*-?\s*(\d{1,2})$/i.exec(t);
   if(!m)return null;return(m[2]?m[1]+m[2]:m[1]).toUpperCase()}
+/* Confirmation plein écran « Bac A1 · ajouté », puis retour à la caméra */
+function bacOk(code,res){return new Promise(ok=>{const o=document.createElement('div');o.id='mbOk';
+  o.innerHTML=`<span class="mbOkC"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span><b>Bac ${code}</b><span>${res==='vide'?'Vidé':'Ajouté'} · OK</span>`;
+  document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(_){}
+  setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();ok()},260)},1050)})}
 let jsQRp=null;const loadJsQR=()=>jsQRp||(jsQRp=new Promise((ok,ko)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='lib/jsQR.js';sc.onload=()=>window.jsQR?ok(window.jsQR):ko();sc.onerror=()=>{jsQRp=null;ko()};document.head.appendChild(sc)}));
-async function miseEnBack(){if(!canEdit(true))return;
-  const o=document.createElement('div');o.id='mbScan';let stream=null,raf=0,col=null,done=false;
+async function miseEnBack(opt){if(!canEdit(true))return;opt=opt||{};
+  const o=document.createElement('div');o.id='mbScan';let stream=null,raf=0,col=null,done=false;const t0=performance.now();
   const hasBD='BarcodeDetector' in window,canScan=hasBD||!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-  o.innerHTML=`<span class="ceSub" style="color:#FA5400">Bacs · mise en back</span><h2>Scanne le bac</h2>
+  o.innerHTML=`<span class="ceSub" style="color:#FA5400">Bacs · mise en back${opt.n?` · ${opt.n} bac${opt.n>1?'s':''} enregistré${opt.n>1?'s':''}`:''}</span><h2>${opt.n?'Bac suivant':'Scanne le bac'}</h2>
     <div class="mbCam"><video playsinline muted autoplay></video><i></i></div>
     <p id="mbMsg">${canScan?'Vise le QR code collé sur le bac, ou choisis le bac ci-dessous.':'Caméra indisponible : choisis le bac ci-dessous.'}</p>
     <div class="mbPick"><div class="mbRow">${Array.from({length:state.bacs.cols},(_,i)=>`<button data-mc="${bacColL(i)}">${bacColL(i)}</button>`).join('')}</div><div class="mbRow" id="mbNums"></div></div>
-    <button class="btn" data-mbx>Fermer</button>`;
+    <button class="btn" data-mbx>${opt.n?'Terminer':'Fermer'}</button>`;
   document.body.appendChild(o);const v=o.querySelector('video');
   const stop=()=>{done=true;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());o.remove()};
   const open=code=>{if(!bacCodes().includes(code)){o.querySelector('#mbMsg').textContent=`« ${code} » : ce bac n'existe pas dans la configuration.`;return}stop();
-    const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}setTimeout(()=>editBac(code),200)};
+    const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
+    setTimeout(async()=>{bacQuiet=true;let res=null;try{res=await editBac(code)}finally{bacQuiet=false}
+      if(res)await bacOk(code,res);miseEnBack({n:(opt.n||0)+(res?1:0),last:code})},200)};
   o.addEventListener('click',e=>{if(e.target.closest('[data-mbx]'))return stop();const c=e.target.closest('[data-mc]');
     if(c){col=c.dataset.mc;o.querySelectorAll('[data-mc]').forEach(b=>b.classList.toggle('on',b===c));o.querySelector('#mbNums').innerHTML=Array.from({length:state.bacs.rows},(_,i)=>`<button data-mn="${i+1}">${i+1}</button>`).join('');return}
     const n=e.target.closest('[data-mn]');if(n&&col)open(col+n.dataset.mn)});
@@ -3165,7 +3195,7 @@ async function miseEnBack(){if(!canEdit(true))return;
         cx.drawImage(v,0,0,cv.width,cv.height);const im=cx.getImageData(0,0,cv.width,cv.height);const r=jq(im.data,cv.width,cv.height,{inversionAttempts:'dontInvert'});return r&&r.data?[r.data]:[]}}
     catch(_){o.querySelector('#mbMsg').textContent='Lecteur de QR indisponible (hors connexion ?) : choisis le bac ci-dessous.';return}}
   if(done)return;
-  let last=0,busy=false;const tick=async now=>{if(done)return;if(!busy&&now-last>220&&v.readyState>=2){last=now;busy=true;try{for(const t of await detect()){const code=bacFromScan(t);if(code){open(code);return}
+  let last=0,busy=false;const tick=async now=>{if(done)return;if(!busy&&now-last>220&&v.readyState>=2){last=now;busy=true;try{for(const t of await detect()){const code=bacFromScan(t);if(code&&code===opt.last&&now-t0<6000)continue;if(code){open(code);return}
         if(t)o.querySelector('#mbMsg').textContent=`QR lu : « ${String(t).slice(0,40)} » — ce n'est pas un code de bac (ex. A1).`}}catch(_){}busy=false}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 function bacOpenPending(){if(!bacPending||!curUser())return;const code=bacPending;bacPending=null;if(bacQuery){bacQuery='';renderBacs()}
   if(!bacCodes().includes(code)){toast(`Bac ${code} introuvable dans la configuration`);return}
@@ -3200,11 +3230,11 @@ async function editBac(code){
         if(a==='cancel'){editing=-1;it=blank();return redraw()}
         if(a==='add'){if(add(d))redraw();else toast('Choisissez au moins un public, une catégorie ou une silhouette')}});
       db.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bacNote'){e.preventDefault();if(add(d))redraw()}})}});
-  if(ro||value==null)return;
+  if(ro||value==null)return null;
   if(value==='ok')add(dlg);
   const now=new Date().toISOString(),by=user||'';
-  if(value==='empty'||!L.length){if(!bacGet(code))return;bacCommit(`Bac ${code} vidé`,b=>{delete b.items[code]});toast(`Bac ${code} vidé`);return}
-  bacCommit(`Bac ${code} : ${L.map(bacLineTxt).filter(Boolean).join(', ')||'rempli'}`,b=>{b.items[code]={lignes:L,updatedAt:now,by}});toast(`Bac ${code} enregistré`);
+  if(value==='empty'||!L.length){if(!bacGet(code))return null;bacCommit(`Bac ${code} vidé`,b=>{delete b.items[code]});if(!bacQuiet)toast(`Bac ${code} vidé`);return'vide'}
+  bacCommit(`Bac ${code} : ${L.map(bacLineTxt).filter(Boolean).join(', ')||'rempli'}`,b=>{b.items[code]={lignes:L,updatedAt:now,by}});if(!bacQuiet)toast(`Bac ${code} enregistré`);return'ok';
 }
 async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
   const{value,dlg}=await dialog({title:'Configurer les bacs',body:`<p class="note" style="margin:0 0 8px">Colonnes nommées A, B, C… et bacs numérotés de 1 (en haut) à N dans chaque colonne.</p>
