@@ -1126,7 +1126,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.5</div>
+<div id="appVer">v6.6</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1246,7 +1246,7 @@ function normalize(st){
   st.formations=st.formations&&typeof st.formations==='object'?st.formations:{};
   st.promos=st.promos&&typeof st.promos==='object'?st.promos:{};if(!Array.isArray(st.promos.remises))st.promos.remises=[];if(!Array.isArray(st.promos.articles))st.promos.articles=[];
   st.certifs=st.certifs&&typeof st.certifs==='object'?st.certifs:{};if(!st.certifs.grilles||typeof st.certifs.grilles!=='object')st.certifs.grilles={};if(!Array.isArray(st.certifs.dossiers))st.certifs.dossiers=[];
-  st.bacs=st.bacs&&typeof st.bacs==='object'?st.bacs:{};st.bacs.cols=Math.max(1,Math.min(26,+st.bacs.cols||4));st.bacs.rows=Math.max(1,Math.min(12,+st.bacs.rows||5));if(!st.bacs.items||typeof st.bacs.items!=='object')st.bacs.items={};if(!Array.isArray(st.bacs.audits))st.bacs.audits=[];st.bacs.auditJours=Math.max(1,Math.min(90,+st.bacs.auditJours||14));if(st.bacs.audit&&typeof st.bacs.audit!=='object')st.bacs.audit=null;
+  st.bacs=st.bacs&&typeof st.bacs==='object'?st.bacs:{};st.bacs.cols=Math.max(1,Math.min(104,+st.bacs.cols||4));st.bacs.rows=Math.max(1,Math.min(12,+st.bacs.rows||5));if(!st.bacs.items||typeof st.bacs.items!=='object')st.bacs.items={};if(!Array.isArray(st.bacs.audits))st.bacs.audits=[];st.bacs.auditJours=Math.max(1,Math.min(90,+st.bacs.auditJours||14));if(st.bacs.audit&&typeof st.bacs.audit!=='object')st.bacs.audit=null;
   st.bins=st.bins||{items:[]};if(!Array.isArray(st.bins.items))st.bins.items=[];
   st.plans=st.plans||{};{const ds=Object.keys(st.plans).sort();while(ds.length>45)delete st.plans[ds.shift()]}
   // Migration : ancien suivi « par jour et par case » → suivi rattaché au portant (dernière journée connue).
@@ -2387,7 +2387,7 @@ $('#statsIn').addEventListener('change',e=>{const t=e.target.closest('[data-sdat
 /* ---------- Navigation : accueil / plan / merch ---------- */
 function setMode(m,fromHash){
   const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos','certif','boh','bacs'];
-  {const mb=/^bac=([A-Za-z]{1,2}\d{1,2})$/.exec(m||'');if(mb){bacPending=mb[1].toUpperCase();m='bacs';fromHash=false;try{history.replaceState(null,'','#bacs')}catch(_){}}}
+  {const mb=/^bac=([A-Za-z]{1,3}\d{1,2})$/.exec(m||'');if(mb){bacPending=mb[1].toUpperCase();m='bacs';fromHash=false;try{history.replaceState(null,'','#bacs')}catch(_){}}}
   if(m==='stats'&&!isAdmin())m='home';
   if(!MODES.includes(m))m='home';
   mode=m;document.body.classList.remove('prvideo');MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
@@ -3137,7 +3137,11 @@ $('#processIn').addEventListener('change',e=>{const i=e.target.closest('[data-fi
 /* ===================== BOH : Bins + Bacs ===================== */
 let bacPending=null,bacQuery='',bacQuiet=false;const bacF={pub:[],cat:[],sil:[]};
 const BAC_GENRES=[{v:'H',l:'Homme',c:'#1d4ed8'},{v:'F',l:'Femme',c:'#db2777'},{v:'K',l:'Kids',c:'#0d9488'},{v:'U',l:'Mixte',c:'#3f3f46'}];
-const bacColL=i=>String.fromCharCode(65+i);
+/* Colonnes façon Excel : A … Z, puis AA, AB … AZ, BA … */
+const bacColL=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const bacColI=l=>{let n=0;for(const ch of String(l).toUpperCase())n=n*26+(ch.charCodeAt(0)-64);return n-1};
+const bacSplit=code=>{const m=/^([A-Z]+)(\d+)$/.exec(code||'');return m?{c:bacColI(m[1]),r:+m[2]}:null};
+const bacCmp=(a,b)=>{const x=bacSplit(a),y=bacSplit(b);return x&&y?x.c-y.c||x.r-y.r:String(a).localeCompare(b)};
 const bacCodes=()=>{const o=[];for(let c=0;c<state.bacs.cols;c++)for(let r=1;r<=state.bacs.rows;r++)o.push(bacColL(c)+r);return o};
 const bacGet=code=>state.bacs.items[code]||null;
 const bacFull=code=>{const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.length)};
@@ -3179,7 +3183,7 @@ function renderBacs(){
       <div class="bacFrow"><span class="bacFl">Catégorie</span>${fch('cat',CATS)}</div>
       <div class="bacFrow"><span class="bacFl">Silhouette</span>${fch('sil',SILS)}</div>
       <div class="bacFrow"><span class="bacFl">Commentaire</span><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Mot du commentaire ou code (A3)…" value="${esc(bacQuery)}" autocomplete="off"></label></div>
-      ${fOn||q?`<div class="bacFrow bacRes"><span class="bacFl">Emplacements</span>${hitList.length?`<div class="bacResL">${hitList.sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})).map(c=>{const ls=(bacGet(c)||{}).lignes||[];const l0=ls.find(lineOk)||ls[0]||{};
+      ${fOn||q?`<div class="bacFrow bacRes"><span class="bacFl">Emplacements</span>${hitList.length?`<div class="bacResL">${hitList.sort(bacCmp).map(c=>{const ls=(bacGet(c)||{}).lignes||[];const l0=ls.find(lineOk)||ls[0]||{};
         return`<button type="button" class="bacResI" data-bgo="${c}" style="--bc:${bacCol(l0)}" title="${esc(ls.filter(lineOk).map(bacBig).join(' / ')||bacBig(l0))}">${c}</button>`}).join('')}</div>`:'<span class="bacResN">Aucun bac ne correspond.</span>'}</div>`:''}</div>
     <div class="bacWall">${cols.join('')}</div>`;
   updateHeader()}
@@ -3192,7 +3196,7 @@ $('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]')
     if(!await confirmDlg('Clôturer l\'audit ?',`<p>${m?`<b>${m} bac${m>1?'s':''}</b> n\'${m>1?'ont':'a'} pas été contrôlé${m>1?'s':''}. Ils seront notés comme non contrôlés.`:'Tous les bacs sont contrôlés.'}</p>`,'Clôturer','primary'))return;auditFinish(true)})();return}
   if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
 /* Mise en back : scanner le QR du bac (texte « A1 » ou lien #bac=A1), ou choisir le bac à la main */
-function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,2}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,2})\s*-?\s*(\d{1,2})$/i.exec(t);
+function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,3}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,3})\s*-?\s*(\d{1,2})$/i.exec(t);
   if(!m)return null;return(m[2]?m[1]+m[2]:m[1]).toUpperCase()}
 /* ===== Audit des bacs : tous les N jours, chaque bac scanné puis validé ou corrigé ===== */
 const DAY=864e5;
@@ -3312,7 +3316,8 @@ async function editBac(code){
 }
 async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
   const{value,dlg}=await dialog({title:'Configurer les bacs',body:`<p class="note" style="margin:0 0 8px">Colonnes nommées A, B, C… et bacs numérotés de 1 (en haut) à N dans chaque colonne.</p>
-    <div class="lbl">Nombre de colonnes (A à Z)</div><input type="number" inputmode="numeric" id="bcC" min="1" max="26" value="${B.cols}">
+    <div class="lbl">Nombre de colonnes</div><input type="number" inputmode="numeric" id="bcC" min="1" max="104" value="${B.cols}">
+    <p class="note" style="margin:4px 0 0">A à Z, puis AA, AB… AZ, BA… (comme Excel). Actuellement : A → ${bacColL(B.cols-1)}.</p>
     <div class="lbl">Bacs par colonne</div><input type="number" inputmode="numeric" id="bcR" min="1" max="12" value="${B.rows}">
     <div class="lbl">Audit : tous les … jours</div><input type="number" inputmode="numeric" id="bcA" min="1" max="90" value="${B.auditJours}">
     <div class="lbl">Pour les tests</div><p class="note" style="margin:0 0 6px">Remplit tous les bacs au hasard : une silhouette par bac, avec un public et une catégorie. Les bacs déjà remplis sont remplacés. Annulable.</p>`,
@@ -3322,8 +3327,8 @@ async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
     toast(`${bacCodes().length} bacs remplis au hasard · annulable`);return}
   if(value==='clear'){if(!await confirmDlg('Vider tous les bacs ?','<p>Le contenu de tous les bacs sera effacé. Vous pourrez annuler.</p>','Vider','danger'))return;
     bacCommit('Tous les bacs vidés',b=>{b.items={}});return}
-  if(value!=='ok')return;const c=Math.max(1,Math.min(26,Math.round(+dlg.querySelector('#bcC').value)||B.cols)),rr=Math.max(1,Math.min(12,Math.round(+dlg.querySelector('#bcR').value)||B.rows));
-  const lost=Object.keys(B.items).filter(k=>k.charCodeAt(0)-65>=c||+k.slice(1)>rr);
+  if(value!=='ok')return;const c=Math.max(1,Math.min(104,Math.round(+dlg.querySelector('#bcC').value)||B.cols)),rr=Math.max(1,Math.min(12,Math.round(+dlg.querySelector('#bcR').value)||B.rows));
+  const lost=Object.keys(B.items).filter(k=>{const x=bacSplit(k);return!x||x.c>=c||x.r>rr}).sort(bacCmp);
   if(lost.length&&!await confirmDlg('Réduire la configuration ?',`<p>Ces bacs remplis sortent de la grille et seront retirés : <b>${lost.join(', ')}</b>. Vous pourrez annuler.</p>`,'Réduire','danger'))return;
   const aj=Math.max(1,Math.min(90,Math.round(+dlg.querySelector('#bcA').value)||B.auditJours));
   bacCommit(`Bacs : ${c} colonnes × ${rr} · audit tous les ${aj} jours`,b=>{b.cols=c;b.rows=rr;b.auditJours=aj;lost.forEach(k=>delete b.items[k])})}
