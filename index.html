@@ -696,6 +696,49 @@ html.standalone header.top,html.touch header.top{padding-top:calc(12px + env(saf
 .prmGrid.pick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.prmGrid.pick.small{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .prmGrid.pick .prmTile{border:2px solid transparent;background:#f6f6f6}.prmGrid.pick .prmTile.on{border-color:#FA5400}
 
+#bohPage,#bacsPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
+body.mode-boh #bohPage,body.mode-bacs #bacsPage{display:block}
+body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-bacs #btnSwap{display:none}
+#bohPage .bhead h1,#bacsPage .bhead h1{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:48px;line-height:1;margin:0}
+.bohGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:14px}
+.bohCard{position:relative;display:flex;flex-direction:column;gap:10px;min-height:190px;text-align:left;background:#fff;border:0;border-radius:4px;padding:24px;cursor:pointer;font:inherit;color:inherit;overflow:hidden;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .15s}
+.bohCard:hover{background:#fafafa}.bohCard:active{transform:scale(.99)}
+.bohCard .hcIcon{width:52px;height:52px;border-radius:50%;background:#111;color:#FA5400;display:grid;place-items:center}
+.bohCard h2{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:40px;line-height:1;margin:6px 0 0}
+.bohCard p{margin:0;color:#666;font-size:14px}
+.bohCard .bohBig{position:absolute;right:20px;bottom:6px;font-family:var(--disp);font-weight:700;font-size:96px;line-height:1;color:#f1f1f1;pointer-events:none}
+#bohPage.enter .bohCard{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}#bohPage.enter .bohCard:nth-child(2){animation-delay:.08s}
+.bacTools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.bacSearch{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:4px;padding:0 14px;min-height:46px}
+.bacSearch input{flex:1;border:0;outline:0;font:inherit;font-size:16px;background:transparent}
+.bacStats{display:flex;gap:18px;font-size:13px;color:#666;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.bacStats b{font-family:var(--disp);font-size:22px;color:#111;margin-right:4px}
+.bacWall{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 30px;-webkit-overflow-scrolling:touch}
+.bacCol{flex:1 0 190px;max-width:260px;display:flex;flex-direction:column;gap:8px}
+.bacColH{display:flex;align-items:center;justify-content:center;height:48px;border-radius:4px;background:#111;color:#fff;font-family:var(--disp);font-weight:700;font-size:30px}
+.bac{position:relative;display:flex;flex-direction:column;gap:6px;min-height:104px;text-align:left;border:0;border-radius:4px;padding:12px 12px 10px;cursor:pointer;font:inherit;color:inherit;
+  background:linear-gradient(#fff,#fff) padding-box;box-shadow:inset 0 -6px 0 #d9dadc;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .2s}
+.bac:active{transform:scale(.98)}
+.bac .bacCode{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:24px;line-height:1}
+.bac .bacCode i{font-style:normal;font-family:inherit;font-size:11px;letter-spacing:.12em;color:#999;text-transform:uppercase;font-weight:800;margin-left:auto}
+.bac.empty{background:#f6f6f6;box-shadow:inset 0 0 0 1.5px #ddd,inset 0 -6px 0 #e4e4e4}.bac.empty .bacCode{color:#aaa}
+.bac.full{box-shadow:inset 0 -6px 0 #FA5400}
+.bac.hit{box-shadow:inset 0 0 0 3px #FA5400,inset 0 -6px 0 #FA5400;transform:translateY(-2px)}.bac.miss{opacity:.28}
+.bac.flash{animation:bacFlash 1.4s ease}
+@keyframes bacFlash{0%,100%{box-shadow:inset 0 -6px 0 #FA5400}30%{box-shadow:inset 0 0 0 4px #FA5400,0 0 0 6px rgba(250,84,0,.25)}}
+.bacTags{display:flex;flex-wrap:wrap;gap:4px}
+.bacTag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:#f1f1f1;border-radius:2px;padding:3px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bacTag i{width:7px;height:7px;border-radius:50%;flex:none}
+.bac small{font-size:11px;color:#999;margin-top:auto}
+#bacsPage.enter .bacCol{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
+#bacsPage.enter .bacCol:nth-child(2){animation-delay:.05s}#bacsPage.enter .bacCol:nth-child(3){animation-delay:.1s}#bacsPage.enter .bacCol:nth-child(4){animation-delay:.15s}#bacsPage.enter .bacCol:nth-child(n+5){animation-delay:.2s}
+.bacDlgCode{display:flex;align-items:center;gap:12px;margin:-4px 0 10px}
+.bacDlgCode b{font-family:var(--disp);font-size:44px;line-height:1;background:#111;color:#fff;border-radius:4px;padding:6px 14px}
+.bacDlgCode span{font-size:13px;color:#777}
+.bacLines{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.bacLine{display:flex;align-items:center;gap:10px;background:#f6f6f6;border-radius:4px;padding:10px 12px}
+.bacLine .grow{display:flex;flex-direction:column}.bacLine small{color:#777}
+.bacAddBox{border:1.5px dashed #ccc;border-radius:4px;padding:12px;margin-top:10px}
 #certifPage{position:absolute;inset:0;z-index:40;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(90% 70% at 100% 0%,rgba(250,84,0,.10),transparent 50%),#ececec}
 body.mode-certif #certifPage{display:block}
 body.mode-certif #btnSwap{display:none}
@@ -966,9 +1009,9 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
           <span class="hcMeta" id="homePAMeta"></span>
           <span class="hcBtns"><button class="btn" data-go="pa-create">Préparer (veille)</button><button class="btn primary" data-go="pa-refill">Refill (matin)</button></span>
         </div>
-        <button class="homeCard" data-go="bins">
-           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18"/></svg></span>
-          <span class="hcTitle">Bins</span>
+        <button class="homeCard" data-go="boh">
+           <span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5v11H3z"/><path d="M8 20v-6h8v6"/></svg></span>
+          <span class="hcTitle">BOH</span>
           <span class="hcMeta" id="homeBinsMeta"></span>
         </button>
         <button class="homeCard" data-go="promos">
@@ -1002,6 +1045,8 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
   <section id="binsPage"><div class="homeIn" id="binsIn"></div></section>
   <section id="statsPage"><div class="homeIn" id="statsIn"></div></section>
   <section id="promosPage"><div class="homeIn" id="promosIn"></div></section>
+  <section id="bohPage"><div class="homeIn" id="bohIn"></div></section>
+  <section id="bacsPage"><div class="homeIn" id="bacsIn"></div></section>
   <section id="certifPage"><div class="homeIn" id="certifIn"></div></section>
   <section id="processPage"><div class="homeIn" id="processIn"></div></section>
   <section id="planWrap">
@@ -1019,7 +1064,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v5.4</div>
+<div id="appVer">v5.5</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1108,7 +1153,7 @@ function describeC(c){if(!c)return'—';if(c.equip==='mural')return describeA(c.
 function buildLayout(){return{version:2,slots:[],landmarks:[]}}
 function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
-  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{},promos:{remises:[],articles:[]},certifs:{grilles:{},dossiers:[]}}}
+  donneesFictives:false,layout:buildLayout(),content:{},settings:{remiseBW:-50},merchP:{},merchPrio:{},merchHist:[],bins:{items:[]},plans:{},users:[],vocab:null,formations:{},promos:{remises:[],articles:[]},certifs:{grilles:{},dossiers:[]},bacs:{cols:4,rows:5,items:{}}}}
 // Vocabulaire : catégories et libellés des statuts, stockés dans le fichier du rayon.
 // Si le fichier n'en a pas encore, on le déduit des codes présents (l'admin peut les renommer dans les paramètres).
 function normVocab(v,st){
@@ -1139,6 +1184,7 @@ function normalize(st){
   st.formations=st.formations&&typeof st.formations==='object'?st.formations:{};
   st.promos=st.promos&&typeof st.promos==='object'?st.promos:{};if(!Array.isArray(st.promos.remises))st.promos.remises=[];if(!Array.isArray(st.promos.articles))st.promos.articles=[];
   st.certifs=st.certifs&&typeof st.certifs==='object'?st.certifs:{};if(!st.certifs.grilles||typeof st.certifs.grilles!=='object')st.certifs.grilles={};if(!Array.isArray(st.certifs.dossiers))st.certifs.dossiers=[];
+  st.bacs=st.bacs&&typeof st.bacs==='object'?st.bacs:{};st.bacs.cols=Math.max(1,Math.min(26,+st.bacs.cols||4));st.bacs.rows=Math.max(1,Math.min(12,+st.bacs.rows||5));if(!st.bacs.items||typeof st.bacs.items!=='object')st.bacs.items={};
   st.bins=st.bins||{items:[]};if(!Array.isArray(st.bins.items))st.bins.items=[];
   st.plans=st.plans||{};{const ds=Object.keys(st.plans).sort();while(ds.length>45)delete st.plans[ds.shift()]}
   // Migration : ancien suivi « par jour et par case » → suivi rattaché au portant (dernière journée connue).
@@ -1195,7 +1241,7 @@ const normName=x=>String(x||'').trim().toLowerCase();
 let state=newState();
 let meta={dirty:false,baseRevision:0,lastSaved:null,folderName:null};
 let sel=null, swapFrom=null;
-const stacks={plan:{u:[],r:[]},merch:{u:[],r:[]},'pa-create':{u:[],r:[]},'pa-refill':{u:[],r:[]},bins:{u:[],r:[]},stats:{u:[],r:[]},promos:{u:[],r:[]},certif:{u:[],r:[]}};
+const stacks={plan:{u:[],r:[]},merch:{u:[],r:[]},'pa-create':{u:[],r:[]},'pa-refill':{u:[],r:[]},bins:{u:[],r:[]},stats:{u:[],r:[]},promos:{u:[],r:[]},certif:{u:[],r:[]},bacs:{u:[],r:[]}};
 let undoStack=stacks.plan.u,redoStack=stacks.plan.r;
 let mode='home';
 let pendingJournal=[],sessionJournal=[];
@@ -1529,6 +1575,7 @@ function setVal(id,v){
   if(id==='settings'){state.settings=clone(v);return}
   if(id==='vocab'){state.vocab=clone(v);applyVocab();return}
   if(id==='formations'){state.formations=clone(v)||{};return}
+  if(id==='bacs'){state.bacs=clone(v)||{cols:4,rows:5,items:{}};return}
   if(id==='certifs'){state.certifs=clone(v)||{grilles:{},dossiers:[]};return}
   if(id==='promos'){state.promos=clone(v)||{remises:[],articles:[]};return}
   if(id.indexOf('pa|')===0){const d=id.slice(3);if(v==null)delete state.plans[d];else state.plans[d]=clone(v);return}
@@ -1542,7 +1589,7 @@ function commit(label,action,changes){
   undoStack.push(op);if(undoStack.length>300)undoStack.shift();redoStack.length=0;
   logOp(op.id,action,label,changes);markDirty();refreshView();return true;
 }
-function refreshView(){if(mode==='stats')renderStats();else if(mode==='bins')renderBins();else if(mode==='promos')renderPromos();else if(mode==='certif')renderCertif();else if(mode==='process')renderProcess();else if(mode==='home')updateHome();else{render();renderPanel()}updateHeader()}
+function refreshView(){if(mode==='stats')renderStats();else if(mode==='bins')renderBins();else if(mode==='promos')renderPromos();else if(mode==='certif')renderCertif();else if(mode==='boh')renderBoh();else if(mode==='bacs')renderBacs();else if(mode==='process')renderProcess();else if(mode==='home')updateHome();else{render();renderPanel()}updateHeader()}
 function editContent(id,mut,label,action){
   if(!canEdit())return;
   if(mode==='pa-create'){const pl=getPlan(paCreateDate);if(pl&&pl.final){toast('Plan d\'action terminé : annulez « terminé » pour modifier');return}}
@@ -2277,7 +2324,8 @@ $('#statsIn').addEventListener('change',e=>{const t=e.target.closest('[data-sdat
 
 /* ---------- Navigation : accueil / plan / merch ---------- */
 function setMode(m,fromHash){
-  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos','certif'];
+  const MODES=['home','plan','merch','pa-create','pa-refill','bins','stats','process','promos','certif','boh','bacs'];
+  {const mb=/^bac=([A-Za-z]{1,2}\d{1,2})$/.exec(m||'');if(mb){bacPending=mb[1].toUpperCase();m='bacs';fromHash=false;try{history.replaceState(null,'','#bacs')}catch(_){}}}
   if(m==='stats'&&!isAdmin())m='home';
   if(!MODES.includes(m))m='home';
   mode=m;document.body.classList.remove('prvideo');MODES.forEach(x=>document.body.classList.remove('mode-'+x));document.body.classList.add('mode-'+m);
@@ -2287,11 +2335,11 @@ function setMode(m,fromHash){
   if(m==='pa-refill')paRefillDate=defaultRefillDate();
   undoStack=(stacks[m]||stacks.plan).u;redoStack=(stacks[m]||stacks.plan).r;
   if(swapFrom)setSwap(null);
-  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions',certif:'Certification'}[m];
+  $('#brandTitle').textContent={home:'Rayon APP',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action · préparation','pa-refill':'Plan d\'action · refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions',certif:'Certification',boh:'BOH',bacs:'Bacs'}[m];
   $('#brandSub').textContent=m==='home'?'':'Rayon APP';
   if(!fromHash&&location.hash!=='#'+m){try{history.pushState(null,'','#'+m);navDepth++}catch(_){location.hash=m}}
-  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='promos')renderPromos();else if(m==='certif'){if(!fromHash){certView='list';certHist=[]}renderCertif()}else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video'){procView='menu';procHist=[]}renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
-  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='promos'?'#promosPage':m==='certif'?'#certifPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
+  if(m==='home')updateHome();else if(m==='bins')renderBins();else if(m==='promos')renderPromos();else if(m==='boh')renderBoh();else if(m==='bacs'){renderBacs();bacOpenPending()}else if(m==='certif'){if(!fromHash){certView='list';certHist=[]}renderCertif()}else if(m==='stats')renderStats();else if(m==='process'){if(!fromHash||procView==='video'){procView='menu';procHist=[]}renderProcess()}else{sel=null;render();renderPanel();requestAnimationFrame(fitView)}
+  replayAnim(m==='home'?'#home':m==='bins'?'#binsPage':m==='promos'?'#promosPage':m==='certif'?'#certifPage':m==='boh'?'#bohPage':m==='bacs'?'#bacsPage':m==='stats'?'#statsPage':m==='process'?'#processPage':'main');
   updateHeader();
 }
 function updateHome(){
@@ -2309,10 +2357,10 @@ function updateHome(){
     $('#homeCertMeta').textContent=isAdmin()?(D.length?`${D.length} certification${D.length>1?'s':''} · ${ok} validée${ok>1?'s':''}`:'Évaluer les goalkeepers'):
       (D.length?D.map(d=>{const c=certScore(d);return c?`Ma certification : ${c.complete?(c.ok?'validée':'non validée'):'en cours'} · ${c.pct} %`:'Ma certification'}).join(' · '):'Aucune certification à ton nom')}
   const bi=state.bins.items.length;
-  $('#homeBinsMeta').textContent=bi?`${bi} article${bi>1?'s':''} en bin${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}`:'Aucun article en bin';
+  {const nb=bacFilled();$('#homeBinsMeta').textContent=`Bins : ${bi} article${bi>1?'s':''} · Bacs : ${nb}/${state.bacs.cols*state.bacs.rows} remplis`}
 }
 /* Icônes dessinées (jamais d'emoji dans l'app) */
-const ICONS={"vol":"<path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/>","mute":"<path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M17 9l5 6M22 9l-5 6\"/>","edit":"<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M14 6l4 4\"/>","cam":"<path d=\"M3 8h4l2-3h6l2 3h4v12H3z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>","tag":"<path d=\"M3 12V3h9l9 9-9 9z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>","save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21v-7h8v7\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "folder": "<path d=\"M3 6h6l2 2h10v11H3z\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "action": "<path d=\"M12 4v12M7 9l5-5 5 5M5 20h14\"/>", "bins": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1\"/><path d=\"M3 9h18M3 14h18\"/>", "play": "<path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/>", "stats": "<path d=\"M5 20V11M11 20V5M17 20v-6M3 20h18\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"1.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "up": "<path d=\"M12 16V5M7 10l5-5 5 5M5 20h14\"/>", "print": "<path d=\"M7 9V3h10v6M7 17H4V9h16v8h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1\"/>", "warn": "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "prev": "<path d=\"M6 5v14\"/><path d=\"M19 5 9 12l10 7z\" fill=\"currentColor\"/>", "next": "<path d=\"M18 5v14\"/><path d=\"M5 5l10 7-10 7z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3.6\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M4 16V4h12\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"1.5\"/><path d=\"M9 4V2h6v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5\"/>", "doc": "<path d=\"M5 3h14v18H5z\"/><path d=\"M9 8h6M9 12h6M9 16h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "logout": "<path d=\"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11\"/>"};
+const ICONS={"vol":"<path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/>","mute":"<path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M17 9l5 6M22 9l-5 6\"/>","edit":"<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M14 6l4 4\"/>","cam":"<path d=\"M3 8h4l2-3h6l2 3h4v12H3z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>","tag":"<path d=\"M3 12V3h9l9 9-9 9z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>","save": "<path d=\"M5 3h11l4 4v14H4V3z\"/><path d=\"M8 3v5h8V3M8 21v-7h8v7\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "folder": "<path d=\"M3 6h6l2 2h10v11H3z\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "action": "<path d=\"M12 4v12M7 9l5-5 5 5M5 20h14\"/>", "bins": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1\"/><path d=\"M3 9h18M3 14h18\"/>", "play": "<path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/>", "stats": "<path d=\"M5 20V11M11 20V5M17 20v-6M3 20h18\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"1.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "down": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "up": "<path d=\"M12 16V5M7 10l5-5 5 5M5 20h14\"/>", "print": "<path d=\"M7 9V3h10v6M7 17H4V9h16v8h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1\"/>", "warn": "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "prev": "<path d=\"M6 5v14\"/><path d=\"M19 5 9 12l10 7z\" fill=\"currentColor\"/>", "next": "<path d=\"M18 5v14\"/><path d=\"M5 5l10 7-10 7z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"3.6\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M4 16V4h12\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"1.5\"/><path d=\"M9 4V2h6v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "reset": "<path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5\"/>", "doc": "<path d=\"M5 3h14v18H5z\"/><path d=\"M9 8h6M9 12h6M9 16h4\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M16.5 16.5 21 21\"/>", "logout": "<path d=\"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11\"/>"};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 /* ===================== PROCESS : formations pas à pas ===================== */
 const PC={blanc:'#f4f4f2',jaune:'#f5d63d',orange:'#f58a3c',rouge:'#d93a35',rose:'#ee8fb6',violet:'#8e5bd1',bleu:'#2f6fd6',vert:'#2f9e5b',marron:'#7a4a2a',gris:'#9a9da3',noir:'#1b1c1f',marine:'#1f2a44',anthra:'#45484f'};
@@ -3022,6 +3070,82 @@ $('#processIn').addEventListener('change',e=>{const i=e.target.closest('[data-fi
   el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
     if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const n=procStep+(dx<0?1:-1);if(n>=0&&n<SC.length){procStep=n;renderProcess()}}},{passive:true})})();
 
+/* ===================== BOH : Bins + Bacs ===================== */
+let bacPending=null,bacQuery='';
+const BAC_GENRES=[{v:'H',l:'Homme',c:'#2563eb'},{v:'F',l:'Femme',c:'#db2777'},{v:'K',l:'Kids',c:'#0d9488'},{v:'U',l:'Mixte',c:'#6b7280'}];
+const bacColL=i=>String.fromCharCode(65+i);
+const bacCodes=()=>{const o=[];for(let c=0;c<state.bacs.cols;c++)for(let r=1;r<=state.bacs.rows;r++)o.push(bacColL(c)+r);return o};
+const bacGet=code=>state.bacs.items[code]||null;
+const bacFull=code=>{const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.length)};
+const bacFilled=()=>bacCodes().filter(bacFull).length;
+const bacLineTxt=l=>[(BAC_GENRES.find(g=>g.v===l.genre)||{}).l,l.type].filter(Boolean).join(' · ');
+const bacLink=code=>location.origin+location.pathname+'#bac='+code;
+function renderBoh(){
+  const bi=state.bins.items.length,nb=bacFilled(),tot=state.bacs.cols*state.bacs.rows;
+  $('#bohIn').innerHTML=`<div class="bhead"><h1>BOH</h1><span class="sub">Back of house · le stock derrière</span></div>
+    <div class="bohGrid">
+      <button class="bohCard" data-go2="bins"><span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V10M3 19l9-8 9 8z"/></svg></span><h2>Bins</h2><p>Le stock déjà cintré</p><p><b>${bi}</b> article${bi>1?'s':''}${state.bins.updatedAt?' · mis à jour le '+fmtD(state.bins.updatedAt):''}</p><span class="bohBig">${bi}</span></button>
+      <button class="bohCard" data-go2="bacs"><span class="hcIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M12 4v16"/></svg></span><h2>Bacs</h2><p>Le stockage en back, bac par bac</p><p><b>${nb}</b> / ${tot} bacs remplis</p><span class="bohBig">${nb}</span></button>
+    </div>`;updateHeader()}
+$('#bohIn').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)go(b.dataset.go2)});
+function renderBacs(){
+  const B=state.bacs,q=normName(bacQuery),nb=bacFilled(),tot=B.cols*B.rows;
+  const match=code=>{if(!q)return null;const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.some(l=>normName(bacLineTxt(l)+' '+(l.note||'')).includes(q)))||normName(code)===q};
+  let hits=0;const cols=[];
+  for(let c=0;c<B.cols;c++){let h=`<div class="bacCol"><div class="bacColH">${bacColL(c)}</div>`;
+    for(let r=1;r<=B.rows;r++){const code=bacColL(c)+r,b=bacGet(code),full=bacFull(code),m=match(code);if(m)hits++;
+      h+=`<button class="bac ${full?'full':'empty'}${m===true?' hit':m===false?' miss':''}" data-bac="${code}"><span class="bacCode">${code}<i>${full?'':'Vide'}</i></span>
+        ${full?`<span class="bacTags">${b.lignes.slice(0,4).map(l=>`<span class="bacTag"><i style="background:${(BAC_GENRES.find(g=>g.v===l.genre)||{c:'#bbb'}).c}"></i>${esc(bacLineTxt(l)||l.note||'—')}</span>`).join('')}${b.lignes.length>4?`<span class="bacTag">+${b.lignes.length-4}</span>`:''}</span>
+        <small>${fmtD(b.updatedAt)}${b.by?' · '+esc(b.by):''}</small>`:''}</button>`}
+    cols.push(h+'</div>')}
+  $('#bacsIn').innerHTML=`<div class="bhead"><h1>Bacs</h1><span class="grow"></span>${isAdmin()?`<button class="btn" data-bk="cfg">${ic('gear')} Configurer</button>`:''}</div>
+    <div class="bacTools"><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Chercher : tee, pant, femme, A3…" value="${esc(bacQuery)}" autocomplete="off"></label>
+      <span class="bacStats"><span><b>${nb}</b>remplis</span><span><b>${tot-nb}</b>vides</span>${q?`<span><b>${hits}</b>trouvé${hits>1?'s':''}</span>`:''}</span></div>
+    <div class="bacWall">${cols.join('')}</div>`;
+  updateHeader()}
+$('#bacsIn').addEventListener('input',e=>{if(e.target.id!=='bacQ')return;bacQuery=e.target.value;const pos=e.target.selectionStart;renderBacs();const i=$('#bacQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}});
+$('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]');if(b)return editBac(b.dataset.bac);const k=e.target.closest('[data-bk]');if(k&&k.dataset.bk==='cfg')bacConfig()});
+function bacOpenPending(){if(!bacPending||!curUser())return;const code=bacPending;bacPending=null;if(bacQuery){bacQuery='';renderBacs()}
+  if(!bacCodes().includes(code)){toast(`Bac ${code} introuvable dans la configuration`);return}
+  const el=document.querySelector(`[data-bac="${code}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('flash')}setTimeout(()=>editBac(code),250)}
+function bacCommit(label,fn){const before=clone(state.bacs),after=clone(before);fn(after);return commit(label,'bacs',[{id:'bacs',before,after}])}
+async function editBac(code){
+  const ro=!canEdit(true),cur=clone(bacGet(code)||{lignes:[]});let L=cur.lignes||[];let g=null;
+  const used=[...new Set(Object.values(state.bacs.items).flatMap(b=>(b.lignes||[]).map(l=>l.type)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const body=()=>`<div class="bacDlgCode"><b>${code}</b><span>Colonne ${code[0]} · bac ${code.slice(1)}<br>${cur.updatedAt?`Mis à jour le ${fmtDT(cur.updatedAt)}${cur.by?' par '+esc(cur.by):''}`:'Pas encore rempli'}</span></div>
+    <div class="lbl">Dans ce bac</div>
+    ${L.length?`<div class="bacLines">${L.map((l,i)=>`<div class="bacLine"><span class="ceDot" style="background:${(BAC_GENRES.find(x=>x.v===l.genre)||{c:'#bbb'}).c}"></span><span class="grow"><b>${esc(l.type||'—')}</b><small>${esc([(BAC_GENRES.find(x=>x.v===l.genre)||{}).l,l.note].filter(Boolean).join(' · '))}</small></span>${ro?'':`<button type="button" class="ibtn" data-bl="del" data-i="${i}" title="Retirer">${ic('trash')}</button>`}</div>`).join('')}</div>`:'<p class="empty" style="margin:4px 0">Bac vide.</p>'}
+    ${ro?'':`<div class="bacAddBox"><div class="lbl" style="margin-top:0">Ajouter un type de textile</div>
+      <div class="chips">${BAC_GENRES.map(x=>`<button type="button" class="chip${g===x.v?' on':''}" data-bl="g" data-v="${x.v}">${x.l}</button>`).join('')}</div>
+      <input type="text" id="bacType" maxlength="40" placeholder="Type : tee, sweat, pant, short…" style="margin-top:8px" list="bacTypes"><datalist id="bacTypes">${used.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+      ${used.length?`<div class="chips" style="margin-top:8px">${used.slice(0,14).map(t=>`<button type="button" class="chip" data-bl="t" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+      <input type="text" id="bacNote" maxlength="60" placeholder="Précision (facultatif) : couleur, modèle…" style="margin-top:8px">
+      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" data-bl="add">+ Ajouter au bac</button></div></div>`}`;
+  const add=d=>{const t=d.querySelector('#bacType').value.trim(),n=d.querySelector('#bacNote').value.trim();if(!t&&!n&&!g)return false;L.push({type:t,genre:g,note:n});g=null;return true};
+  const buttons=ro?[{label:'Fermer',value:null,cls:'primary'}]:[{label:'Annuler',value:null},...(L.length?[{label:'Vider le bac',value:'empty',cls:'danger'}]:[]),{label:'Enregistrer',value:'ok',cls:'primary'}];
+  const{value,dlg}=await dialog({title:'Bac '+code,body:body(),wide:true,buttons,
+    onOpen:d=>{const db=d.querySelector('.dbody');db.addEventListener('click',e=>{const b=e.target.closest('[data-bl]');if(!b)return;e.preventDefault();const a=b.dataset.bl;
+      const keep=()=>({t:d.querySelector('#bacType')?.value||'',n:d.querySelector('#bacNote')?.value||''});
+      if(a==='g'){const k=keep();g=g===b.dataset.v?null:b.dataset.v;db.innerHTML=body();d.querySelector('#bacType').value=k.t;d.querySelector('#bacNote').value=k.n;return}
+      if(a==='t'){d.querySelector('#bacType').value=b.dataset.v;return}
+      if(a==='del'){const k=keep();L.splice(+b.dataset.i,1);db.innerHTML=body();if(d.querySelector('#bacType')){d.querySelector('#bacType').value=k.t;d.querySelector('#bacNote').value=k.n}return}
+      if(a==='add'){if(add(d)){db.innerHTML=body();d.querySelector('#bacType').focus()}else toast('Indiquez au moins un type')}});
+      db.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='bacType'||e.target.id==='bacNote')){e.preventDefault();if(add(d)){db.innerHTML=body();d.querySelector('#bacType').focus()}}})}});
+  if(ro||value==null)return;
+  if(value==='ok'&&dlg.querySelector('#bacType'))add(dlg);
+  const now=new Date().toISOString(),by=user||'';
+  if(value==='empty'||!L.length){if(!bacGet(code))return;bacCommit(`Bac ${code} vidé`,b=>{delete b.items[code]});toast(`Bac ${code} vidé`);return}
+  bacCommit(`Bac ${code} : ${L.map(bacLineTxt).filter(Boolean).join(', ')||'rempli'}`,b=>{b.items[code]={lignes:L,updatedAt:now,by}});toast(`Bac ${code} enregistré`);
+}
+async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
+  const{value,dlg}=await dialog({title:'Configurer les bacs',body:`<p class="note" style="margin:0 0 8px">Colonnes nommées A, B, C… et bacs numérotés de 1 (en haut) à N dans chaque colonne.</p>
+    <div class="lbl">Nombre de colonnes (A à Z)</div><input type="number" inputmode="numeric" id="bcC" min="1" max="26" value="${B.cols}">
+    <div class="lbl">Bacs par colonne</div><input type="number" inputmode="numeric" id="bcR" min="1" max="12" value="${B.rows}">`,
+    buttons:[{label:'Annuler',value:null},{label:'Enregistrer',value:'ok',cls:'primary'}]});
+  if(value!=='ok')return;const c=Math.max(1,Math.min(26,Math.round(+dlg.querySelector('#bcC').value)||B.cols)),rr=Math.max(1,Math.min(12,Math.round(+dlg.querySelector('#bcR').value)||B.rows));
+  const lost=Object.keys(B.items).filter(k=>k.charCodeAt(0)-65>=c||+k.slice(1)>rr);
+  if(lost.length&&!await confirmDlg('Réduire la configuration ?',`<p>Ces bacs remplis sortent de la grille et seront retirés : <b>${lost.join(', ')}</b>. Vous pourrez annuler.</p>`,'Réduire','danger'))return;
+  bacCommit(`Bacs : ${c} colonnes × ${rr}`,b=>{b.cols=c;b.rows=rr;lost.forEach(k=>delete b.items[k])})}
 /* ===================== CERTIFICATION (grilles importées, évaluations dans le fichier du rayon) ===================== */
 const CERT_LV=[{l:'Non acquis',c:'#d93a35'},{l:'En cours d\'acquisition',s:'En cours',c:'#f0a020'},{l:'Acquis',c:'#2f9e5b'}],CERT_K=[0,.5,1];
 let certView='list',certDos=null,certSec=null,certHist=[];
@@ -3326,7 +3450,7 @@ async function viewPromoArticle(id){const a=state.promos.articles.find(r=>r.id==
 
 /* Transition plein écran entre les menus */
 let navDepth=0,wiping=false;
-const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions',certif:'Certification'};
+const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions',certif:'Certification',boh:'BOH',bacs:'Bacs'};
 function go(m,fromHash){
   if(m===mode||wiping||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.classList.contains('ready')){setMode(m,fromHash);return}
   wiping=true;const w=$('#wipe');w.querySelector('b').textContent=MODE_LABEL[m]||'';
@@ -3338,6 +3462,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go)
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${b.dataset.soon} : bientôt disponible`)});
 $('#btnHome').onclick=()=>go('home');
 $('#btnBack').onclick=()=>{if(navDepth>0)history.back();else go('home')};
+window.addEventListener('hashchange',()=>{if(/^#bac=/i.test(location.hash))go(location.hash.slice(1))});
 window.addEventListener('popstate',()=>{navDepth=Math.max(0,navDepth-1);
   if(mode==='certif'&&location.hash==='#certif'&&certHist.length){const h=certHist.pop();certView=h.v;certDos=h.d;certSec=h.s;renderCertif();$('#certifPage').scrollTop=0;return}
   if(mode==='process'&&location.hash==='#process'&&procHist.length){procView=procHist.pop();renderProcess();$('#processPage').scrollTop=0;return}
@@ -3582,7 +3707,8 @@ if(t.dataset.act!=='remise')return;const s=slotById(sel);if(!s)return;const i=+t
 function updateHeader(){
   if(mode==='home'){updateStatus();return}
   if(mode==='stats'||mode==='process'){updateStatus();return}
-  if(mode==='bins'||mode==='promos'||mode==='certif'){$('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;updateStatus();return}
+  if(mode==='boh'){updateStatus();return}
+  if(mode==='bins'||mode==='promos'||mode==='certif'||mode==='bacs'){$('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;updateStatus();return}
   $('#btnUndo').disabled=!undoStack.length;$('#btnRedo').disabled=!redoStack.length;
   $('#btnSwap').disabled=!sel;$('#btnSwap').classList.toggle('on',!!swapFrom);
   updateStatus();
@@ -3966,7 +4092,7 @@ function applySession(){
   setupLoginMode();
   const u=curUser();
   if(!u){session=null;user='';document.body.classList.add('locked');document.body.classList.remove('admin');setTimeout(()=>{const f=$('#lgName');if(f)f.focus()},50);return false}
-  user=u.name;document.body.classList.remove('locked');document.body.classList.toggle('admin',u.role==='admin');$('#userName').textContent=u.name;return true;
+  user=u.name;document.body.classList.remove('locked');document.body.classList.toggle('admin',u.role==='admin');$('#userName').textContent=u.name;if(bacPending&&mode==='bacs')setTimeout(bacOpenPending,300);return true;
 }
 function setupLoginMode(){const first=!state.users.length;
   $('#loginForm h1').textContent=first?'Premier compte':'Connexion';
