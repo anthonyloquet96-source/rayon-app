@@ -1165,7 +1165,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v8.0</div>
+<div id="appVer">v8.1</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3752,7 +3752,19 @@ async function viewPromoArticle(id){const a=state.promos.articles.find(r=>r.id==
 /* Transition plein écran entre les menus */
 let navDepth=0,wiping=false;
 const MODE_LABEL={home:'Accueil',plan:'Plan de masse',merch:'Merch','pa-create':'Plan d\'action','pa-refill':'Refill',bins:'Bins',stats:'Stats',process:'Process',promos:'Promotions',certif:'Certification',boh:'BOH',bacs:'Bacs'};
+/* En quittant la préparation du plan d'action sans l'avoir terminé : proposer de le valider */
+let paLeaveOK=false;
+function paNeedsFinish(){if(mode!=='pa-create')return false;const d=paCreateDate,p=getPlan(d);return!!(p&&!p.final&&paRackCount(d)>0&&canEdit(true))}
+async function paLeaveGuard(m,fromHash){const d=paCreateDate,n=paRackCount(d);
+  const{value}=await dialog({title:'Valider le plan d\'action ?',body:`<p>Le plan d'action pour <b>${esc(fmtDay(d).toLowerCase())}</b> n'est pas terminé (${n} portant${n>1?'s':''} prévu${n>1?'s':''}).</p>
+    <p><b>Tant qu'il n'est pas terminé, l'équipe ne le trouvera pas demain matin dans « Refill (matin) ».</b></p>`,
+    buttons:[{label:'Rester',value:null},{label:'Quitter sans valider',value:'leave',cls:'danger'},{label:'Terminer le plan d\'action',value:'finish',cls:'primary'}]});
+  if(value==null){if(fromHash){try{history.pushState(null,'','#pa-create');navDepth++}catch(_){}}return}
+  if(value==='finish'){paCommitPlan(d,x=>{x.final={by:user||'(inconnu)',at:new Date().toISOString()}},`Plan d'action du ${d} terminé`);toast('Plan d\'action terminé ✓')}
+  paLeaveOK=true;try{go(m,fromHash)}finally{paLeaveOK=false}
+  if(value==='finish')askSave('Plan d\'action terminé ✓')}
 function go(m,fromHash){
+  if(m!=='pa-create'&&!paLeaveOK&&paNeedsFinish()){paLeaveGuard(m,fromHash);return}
   if(m===mode||wiping||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.classList.contains('ready')){setMode(m,fromHash);return}
   wiping=true;const w=$('#wipe');w.querySelector('b').textContent=MODE_LABEL[m]||'';
   w.className='on';
