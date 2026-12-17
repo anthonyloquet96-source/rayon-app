@@ -1127,7 +1127,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.7</div>
+<div id="appVer">v6.8</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1213,6 +1213,18 @@ function describeC(c){if(!c)return'—';if(c.equip==='mural')return describeA(c.
    Unités relatives : aucune dimension physique n'est supposée.
    ========================================================= */
 // Coquille : la géométrie du rayon vient uniquement du fichier chargé depuis Box.
+/* Murs plus épais : les bandes murales fines (≤ 16) du pourtour passent à WALL_T, vers l'extérieur du plan.
+   Les éléments fins alignés sur la même bande (cabine, miroir, mur…) suivent, pour garder une ligne régulière. Idempotent. */
+const WALL_T=26;
+function widenWalls(L){if(!L||!Array.isArray(L.slots))return;const S=L.slots,M=(L.landmarks||[]).filter(o=>o&&o.type==='struct'&&o.w!=null);
+  const cells=S.filter(s=>s.kind!=='wall');if(!cells.length)return;
+  const cx=(Math.min(...cells.map(s=>s.x))+Math.max(...cells.map(s=>s.x+s.w)))/2,cy=(Math.min(...cells.map(s=>s.y))+Math.max(...cells.map(s=>s.y+s.h)))/2;
+  const bands=[];
+  for(const w of S.filter(s=>s.kind==='wall')){const hor=w.w>=w.h;const t=hor?w.h:w.w;if(t>16)continue;
+    const out=hor?(w.y+w.h/2<cy?-1:1):(w.x+w.w/2<cx?-1:1);bands.push({hor,out,pos:hor?w.y:w.x,t})}
+  const grow=o=>{for(const b of bands){const hor=o.w>=o.h,t=hor?o.h:o.w;if(hor!==b.hor||t!==b.t||(hor?o.y:o.x)!==b.pos)continue;
+    const d=WALL_T-t;if(d<=0)return;if(hor){if(b.out<0)o.y-=d;o.h+=d}else{if(b.out<0)o.x-=d;o.w+=d}return}};
+  S.filter(s=>s.kind==='wall').forEach(grow);M.forEach(grow)}
 function buildLayout(){return{version:2,slots:[],landmarks:[]}}
 function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
@@ -1267,6 +1279,7 @@ function normalize(st){
     for(const a of c.a)if(a&&!Array.isArray(a.sils)){a.sils=a.sil?[a.sil]:[];delete a.sil}}
   // Migration v1 → v2 : la barre horizontale près des caisses est divisée en deux (son contenu passe sur la 1re).
 
+  widenWalls(st.layout);
   st.schema=SCHEMA;
   for(const s of st.layout.slots)if(!st.content[s.id])st.content[s.id]=s.kind==='wall'?{pid:newPid(),equip:'mural',a:[null,null]}:{pid:newPid(),equip:null,a:[null,null]};
   return st;
@@ -1430,7 +1443,7 @@ function drawInner(g,w,h,s,c){
     E('rect',{x:0,y:0,width:w,height:h,fill:'url(#hatch)',opacity:col0?.28:.7},g);
     const p0=partsOf(a0);const str=p0?[p0.l1,p0.l2].filter(Boolean).join(' · '):'mur · à affecter';
     if(p0&&p0.badge)pastille(0,0,w,h,a0);
-    fitText(g,w/2,h/2+.3,str,w-4,Math.min(9,h-3),{fill:isEmptyA(a0)?'#64748b':'#0f172a','font-weight':isEmptyA(a0)?400:700});
+    fitText(g,w/2,h/2+.3,str,w-4,Math.min(12,h-4),{fill:isEmptyA(a0)?'#64748b':'#0f172a','font-weight':isEmptyA(a0)?400:700});
     return;
   }
   const eq=c.equip;
