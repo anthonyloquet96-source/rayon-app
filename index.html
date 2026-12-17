@@ -1166,7 +1166,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v8.4</div>
+<div id="appVer">v8.5</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2188,7 +2188,7 @@ function drawPALayer(root){
           T.push({sh:{t:'r',x:3,y:gap+i*(bh+gap),w:W-6,h:bh,rx:Math.min(4,bh/3)},m:0,cols:[its.some(x=>x.src==='prep')&&PCOL.P,its.some(x=>x.src==='bin')&&PCOL.B].filter(Boolean),rot:rb.includes(i)})}}
       else{const m=sh.t==='c'?Math.min(W,H)/2-sh.r:Math.min(sh.x,sh.y,W-sh.x-sh.w,H-sh.y-sh.h);
         T.push({sh,m,cols:done?['#16a34a']:[r.prep&&PCOL.P,r.bin&&PCOL.B].filter(Boolean),rot:!done&&!!rot})}
-      T.forEach((t,ti)=>{const cols=t.cols;if(!cols.length)return; // la rotation n'entoure pas : seulement la pastille Rconst q=t.sh;
+      T.forEach((t,ti)=>{/* la rotation n'entoure pas : seulement la pastille R */const cols=t.cols;if(!cols.length)return;const q=t.sh;
         const o=Math.max(-sw/2,Math.min(1.8,t.m-sw/2-.4)); // trait posé sur le bord de la forme, sans sortir de la cellule
         const ring=(col,par)=>q.t==='c'?E('circle',{cx:q.cx,cy:q.cy,r:Math.max(2,q.r+o),fill:'none',stroke:col,'stroke-width':sw},par)
           :E('rect',{x:q.x-o,y:q.y-o,width:Math.max(2,q.w+o*2),height:Math.max(2,q.h+o*2),rx:Math.max(1,(q.rx||2)+o),fill:'none',stroke:col,'stroke-width':sw},par);
