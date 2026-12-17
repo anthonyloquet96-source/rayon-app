@@ -1166,7 +1166,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v8.7</div>
+<div id="appVer">v8.8</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2200,17 +2200,17 @@ function drawPALayer(root){
     let x,y;if(!vert&&sh.t==='c'){x=s.x+sh.cx-sh.r*.72;y=s.y+sh.cy-sh.r*.72}else if(!vert){x=s.x+sh.x+(small?1:4);y=s.y+sh.y-(small?1:2)}else{x=s.x+(small?3:9);y=s.y+(small?3:9)}
     const dot=(t,c,px,py)=>{E('circle',{cx:px,cy:py,r:r0,fill:c,stroke:'#fff','stroke-width':1.4},g);T(g,px,py+.3,t,{'font-size':small?6.5:9.5,'font-weight':800,fill:t==='P'?'#422006':'#fff'})};
     const cc=state.content[s.id],rd=(p&&p.rotDone)||{},rotLeft=i=>rotBars(r).includes(i)&&!(rd[pidOf(s.id)+':'+i]&&rd[pidOf(s.id)+':'+i].v==='oui');
-    if(cc&&cc.equip==='double'&&!done){ // pastilles posées sur la barre concernée
-      // barre 1 : sur le bord haut de la cellule ; barre 2 : sur le bord bas, côté gauche (le nom au centre reste lisible)
-      const W=vert?s.h:s.w,H=vert?s.w:s.h,G=(lx,ly)=>vert?[s.x+ly,s.y+s.h-lx]:[s.x+lx,s.y+ly];
+    // Pastilles dans les coins de la cellule (écran) : réparties de part et d'autre pour ne jamais cacher le nom
+    const corner=(k,n)=>{const L=k==='TL'||k==='BL',T=k==='TL'||k==='TR',st=n*(r0*2+1);const ix=Math.min(r0+1,s.w/4),iy=Math.min(r0+1,s.h/4);return[L?s.x+ix+st:s.x+s.w-ix-st,T?s.y+iy:s.y+s.h-iy]}; // à l'intérieur de la cellule : pas de chevauchement avec la voisine
+    const place=(mk,slots)=>{const cnt={};mk.forEach((m,j)=>{const k=slots[j%slots.length];cnt[k]=(cnt[k]||0);const[px,py]=corner(k,cnt[k]++);dot(m[0],m[1],px,py)})};
+    if(cc&&cc.equip==='double'&&!done){
       for(const i of[0,1]){const its=r.items.filter(x=>x.bar===i||(x.bar==null&&i===0));
         const mk=[its.some(x=>x.src==='prep')&&['P',PCOL.P],its.some(x=>x.src==='bin')&&['B',PCOL.B],rotLeft(i)&&['R',PCOL.R],i===0&&note&&['!',PCOL.M]].filter(Boolean);
-        let lx=r0*.8;const ly=i?H-.5:.5;for(const[t,c]of mk){const[px,py]=G(lx,ly);dot(t,c,px,py);lx+=r0*2+1}}}
+        place(mk,vert?(i?['TR','BR']:['TL','BL']):(i?['BL','BR']:['TL','TR']))}}
     else{const marks=done?[['✓','#16a34a']]:[r.prep&&['P',PCOL.P],r.bin&&['B',PCOL.B]].filter(Boolean);
       if(rot&&!done&&!(r.rotation===true&&rd[pidOf(s.id)]&&rd[pidOf(s.id)].v==='oui'))marks.push(['R',PCOL.R]);
       if(note)marks.push(['!',PCOL.M]);
-      // dans le coin haut gauche de la cellule, sur son bord : ne cache pas le nom
-      {const G=(lx,ly)=>vert?[s.x+ly,s.y+s.h-lx]:[s.x+lx,s.y+ly];let lx=r0*.8;for(const[t,c]of marks){const[px,py]=G(lx,.5);dot(t,c,px,py);lx+=r0*2+1}}}
+      place(marks,['TL','TR','BL','BR'])}
   }
 }
 
