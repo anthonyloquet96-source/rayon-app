@@ -841,6 +841,7 @@ body.mode-certif #btnSwap{display:none}
 .ceItem.elimi{box-shadow:inset 0 0 0 1.5px #111}
 .ceEl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
 .ceElR{display:flex;align-items:center;gap:10px;background:#fff;border-radius:4px;padding:10px 14px;font-size:14px}.ceElR .grow{display:flex;flex-direction:column}.ceElR small{color:#777;font-size:12px}
+.ceMom{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 2px}.ceMom span{font-size:11.5px;font-weight:800;border-radius:2px;padding:2px 6px;background:#eee;color:#888}.ceMom span.ok{background:#e3f4ea;color:#1f7a45}.ceMom span.ko{background:#fdecea;color:#b3261e}
 .ceElS{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eee;color:#999}.ceElS .ic{width:15px;height:15px}
 .ceElS.ok{background:#2f9e5b;color:#fff}.ceElS.ko{background:#d93a35;color:#fff}.ceType.good{background:#e6e6e6;color:#555}
 .ceSticky{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#111;color:#fff;border-radius:0 0 4px 4px;padding:16px 22px;margin:0 0 14px}
@@ -1126,7 +1127,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.6</div>
+<div id="appVer">v6.7</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3421,20 +3422,28 @@ function renderCertif(){
     const g=certG(d),c=certScore(d);
     const todo=[];g.sections.forEach((s,si)=>{const ev=d.sections[s.id];if(!ev)return;certItems(g,s).forEach(it=>{const n=ev.notes&&ev.notes[it.id];if(n!=null&&n<2)todo.push({it,n,s,si})})});
     todo.sort((a,b)=>(a.it.elim?0:1)-(b.it.elim?0:1)||(a.it.type==='must'?0:1)-(b.it.type==='must'?0:1)||a.n-b.n||a.si-b.si);
+    const grp=list=>{const m=new Map();for(const x of list){const k=x.it.commun?'c|'+x.it.id:x.si+'|'+x.it.id;if(!m.has(k))m.set(k,{it:x.it,rows:[]});m.get(k).rows.push(x)}return[...m.values()]};
+    const mom=x=>`${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)}`;
+    const elG=grp(c.elim).map(gp=>{const R=gp.rows;return Object.assign(gp,{pass:R.every(x=>x.pass),ko:R.some(x=>x.n!=null&&!x.pass)})});
+    const todoG=grp(todo).map(gp=>Object.assign(gp,{n:Math.min(...gp.rows.map(x=>x.n))}));
+    const blockedN=elG.filter(x=>x.ko).length;
     el.innerHTML=`<div class="bhead"><h1>${esc(d.candidat)}</h1><span class="grow"></span>${ro?`<span class="ceBadge">${ic('lock')} Consultation</span>`:`<button class="btn" data-cact="ren">${ic('edit')} Renommer</button>`}</div>
       <div class="ceHero">${certRing(c.pct,g.seuil,150,true,!c.ok)}<span class="grow"><span class="ceSub" style="color:#FA5400">${esc(g.titre)}</span>
         <h2>${c.complete?(c.ok?'Certification validée':'Certification non validée'):'Évaluation en cours'}</h2>
-        ${c.blocked.length?`<p style="color:#ff8a80"><b>${c.blocked.length} point${c.blocked.length>1?'s':''} éliminatoire${c.blocked.length>1?'s':''} non ${g.elimMin===1?'commencé':'acquis'}</b> : la certification ne peut pas être validée tant qu'il${c.blocked.length>1?'s ne sont':' n\'est'} pas ${g.elimMin===1?'en cours ou acquis':'acquis'}.</p>`:''}
+        ${blockedN?`<p style="color:#ff8a80"><b>${blockedN} point${blockedN>1?'s':''} éliminatoire${blockedN>1?'s':''} non ${g.elimMin===1?'commencé':'acquis'}</b> : la certification ne peut pas être validée tant qu'il${blockedN>1?'s ne sont':' n\'est'} pas ${g.elimMin===1?'en cours ou acquis':'acquis'}.</p>`:''}
         <p>${c.complete?`Note globale ${c.pct} % · seuil ${g.seuil} %`:`${c.secs.filter(x=>x.complete).length} grille${c.secs.filter(x=>x.complete).length>1?'s':''} sur ${g.sections.length} terminée${c.secs.filter(x=>x.complete).length>1?'s':''} · note provisoire ${c.pct} % · validation à ${g.seuil} %`}</p>
         ${certBar(c.pct,g.seuil,true)}${c.ok?`<button class="btn" data-cact="cele" style="align-self:flex-start;margin-top:6px">${ic('target')} Revoir la célébration</button>`:''}</span></div>
       <div class="ceSecs">${g.sections.map((s,i)=>{const r=c.secs[i],ev=d.sections[s.id];
         return`<button class="ceSec" data-cact="sec" data-sec="${s.id}"><span class="ceNum">${String(i+1).padStart(2,'0')}</span><span class="ceSub">${esc(s.moment)}</span><h3>${esc(s.titre)}</h3>
           <span class="cePct">${r.done?r.pct:'—'}<span>${r.done?' %':''}</span></span>${certBar(r.done?r.pct:0,g.seuil)}
           <small>${r.complete?`Évaluée le ${fmtD(ev.date)}${ev.evaluateur?` par ${esc(ev.evaluateur)}`:''}`:r.done?`Commencée · ${r.done}/${r.tot} points notés`:'À évaluer'}</small></button>`}).join('')}</div>
-      ${c.elim.length?`<h2 class="ceH2">Points éliminatoires <small style="font-size:15px;color:#777;font-family:inherit;text-transform:none">${c.elim.filter(x=>x.pass).length}/${c.elim.length} ${g.elimMin===1?'validés':'acquis'}</small></h2>
-      <div class="ceEl">${c.elim.map(x=>`<div class="ceElR"><span class="ceElS ${x.pass?'ok':x.n!=null?'ko':''}">${ic(x.pass?'check':x.n!=null?'warn':'clock')}</span><span class="grow"><b>${esc(x.it.titre)}</b><small>${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)} · ${x.n!=null?esc(CERT_LV[x.n].s||CERT_LV[x.n].l):'pas encore noté'}</small></span></div>`).join('')}</div>`:''}
+      ${elG.length?`<h2 class="ceH2">Points éliminatoires <small style="font-size:15px;color:#777;font-family:inherit;text-transform:none">${elG.filter(x=>x.pass).length}/${elG.length} ${g.elimMin===1?'validés':'acquis'}</small></h2>
+      <div class="ceEl">${elG.map(gp=>{const R=gp.rows,st=gp.pass?'ok':gp.ko?'ko':'';
+        return`<div class="ceElR"><span class="ceElS ${st}">${ic(gp.pass?'check':gp.ko?'warn':'clock')}</span><span class="grow"><b>${esc(gp.it.titre)}</b>
+          ${gp.it.commun?`<span class="ceMom">${R.map(x=>`<span class="${x.pass?'ok':x.n!=null?'ko':''}" title="${esc(x.s.titre)}">${String(x.si+1).padStart(2,'0')} ${x.n!=null?esc(CERT_LV[x.n].s||CERT_LV[x.n].l):'—'}</span>`).join('')}</span><small>Commun à chaque moment</small>`
+            :`<small>${mom(R[0])} · ${R[0].n!=null?esc(CERT_LV[R[0].n].s||CERT_LV[R[0].n].l):'pas encore noté'}</small>`}</span></div>`}).join('')}</div>`:''}
       <h2 class="ceH2">Points à travailler</h2>
-      ${todo.length?`<div class="ceTodo">${todo.map(x=>`<div class="ceTodoR"><span class="ceDot" style="background:${CERT_LV[x.n].c}"></span><span class="grow"><b>${esc(x.it.titre)}</b><small>${String(x.si+1).padStart(2,'0')} · ${esc(x.s.titre)} · ${esc(CERT_LV[x.n].s||CERT_LV[x.n].l)}</small></span>${x.it.elim?`<span class="ceType elim">${ic('lock')} Éliminatoire</span>`:''}<span class="ceType ${x.it.type}">${x.it.type==='must'?'Must-have':'Good to have'}</span></div>`).join('')}</div>`:'<p class="empty">Rien à signaler pour l\'instant.</p>'}
+      ${todoG.length?`<div class="ceTodo">${todoG.map(gp=>{const x=gp.rows[0];return`<div class="ceTodoR"><span class="ceDot" style="background:${CERT_LV[gp.n].c}"></span><span class="grow"><b>${esc(x.it.titre)}</b><small>${gp.it.commun?gp.rows.map(y=>`${String(y.si+1).padStart(2,'0')} ${esc(CERT_LV[y.n].s||CERT_LV[y.n].l)}`).join(' · ')+' · commun à chaque moment':`${mom(x)} · ${esc(CERT_LV[x.n].s||CERT_LV[x.n].l)}`}</small></span>${x.it.elim?`<span class="ceType elim">${ic('lock')} Éliminatoire</span>`:''}<span class="ceType ${x.it.type}">${x.it.type==='must'?'Must-have':'Good to have'}</span></div>`}).join('')}</div>`:'<p class="empty">Rien à signaler pour l\'instant.</p>'}
       ${ro?'':`<div class="ceFoot"><button class="btn danger" data-cact="ddel">${ic('trash')} Supprimer cette certification</button></div>`}`;
   }else{
     const g=certG(d),s=g.sections.find(x=>x.id===certSec);if(!s){certView='dos';return renderCertif()}
