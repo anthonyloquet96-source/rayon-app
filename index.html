@@ -858,6 +858,17 @@ body.mode-certif #btnSwap{display:none}
 .ceSeg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#555;padding:10px 12px;border-radius:3px;min-height:44px;cursor:pointer;transition:background .15s,color .15s,transform .12s}
 .ceSeg button:active{transform:scale(.96)}
 .ceSeg button.on{color:#fff}.ceSeg button:disabled{cursor:default}.ceSeg button:disabled:not(.on){opacity:.45}
+.ceItem.hasQ{flex-wrap:wrap}
+.ceQBtn{display:inline-flex;align-items:center;gap:8px;border:0;background:#111;color:#fff;border-radius:999px;font:inherit;font-size:13px;font-weight:800;padding:0 14px;min-height:38px;cursor:pointer;flex-basis:auto}
+.ceQBtn b{background:#FA5400;border-radius:999px;padding:1px 7px;font-size:12px}.ceQBtn .chev{font-size:9px;opacity:.7}.ceQBtn .ic{width:15px;height:15px}
+.ceQBtn.on{background:#FA5400}.ceQBtn.on b{background:#111}
+.ceQs{flex-basis:100%;background:#fafafa;border-radius:4px;padding:12px 16px 6px;animation:fadeUp .3s cubic-bezier(.2,.8,.2,1) both}
+.ceQsrc{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#999;margin-bottom:6px}
+.ceQs ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.ceQs li{font-size:15px;line-height:1.35}.ceQs li::marker{color:#FA5400;font-weight:800}
+.ceQs details{margin-top:3px}.ceQs summary{font-size:12.5px;color:#FA5400;font-weight:700;cursor:pointer;list-style:none}.ceQs summary::-webkit-details-marker{display:none}
+.ceQs summary::before{content:'+ '}.ceQs details[open] summary::before{content:'− '}
+.ceQs details p{margin:4px 0 2px;font-size:14px;color:#444;background:#fff;border-left:3px solid #FA5400;padding:6px 10px;border-radius:2px}
 .ceNote{width:100%;min-height:90px;border:1px solid #ddd;border-radius:4px;padding:12px;font:inherit;font-size:15px;resize:vertical;background:#fff}
 .ceFoot{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 40px}
 .ceEmpty{background:#fff;border-radius:4px;padding:28px;margin-top:14px}
@@ -1127,7 +1138,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.8</div>
+<div id="appVer">v6.9</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3348,11 +3359,12 @@ async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
   bacCommit(`Bacs : ${c} colonnes × ${rr} · audit tous les ${aj} jours`,b=>{b.cols=c;b.rows=rr;b.auditJours=aj;lost.forEach(k=>delete b.items[k])})}
 /* ===================== CERTIFICATION (grilles importées, évaluations dans le fichier du rayon) ===================== */
 const CERT_LV=[{l:'Non acquis',c:'#d93a35'},{l:'En cours d\'acquisition',s:'En cours',c:'#f0a020'},{l:'Acquis',c:'#2f9e5b'}],CERT_K=[0,.5,1];
-let certView='list',certDos=null,certSec=null,certHist=[];
+let certView='list',certDos=null,certSec=null,certHist=[];const certQOpen=new Set();
 function normGrille(g){
   if(!g||g.type!=='certification-rayon-app'||!Array.isArray(g.sections)||!g.sections.length)throw new Error('Ce fichier n\'est pas une grille de certification.');
   const txt=(v,n)=>String(v==null?'':v).slice(0,n||200),sid=(v,i)=>txt(v,30).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'')||('x'+i);
-  const item=(it,i)=>({id:sid(it&&(it.id||it.titre),i),titre:txt(it&&it.titre,90),detail:txt(it&&it.detail,240),type:it&&it.type==='good'?'good':'must',elim:!!(it&&it.eliminatoire)});
+  const item=(it,i)=>({id:sid(it&&(it.id||it.titre),i),titre:txt(it&&it.titre,90),detail:txt(it&&it.detail,240),type:it&&it.type==='good'?'good':'must',elim:!!(it&&it.eliminatoire),
+    source:txt(it&&it.source,80),questions:(it&&Array.isArray(it.questions)?it.questions:[]).slice(0,40).map(q=>typeof q==='string'?{q:txt(q,240),r:''}:{q:txt(q&&q.question,240),r:txt(q&&q.reponse,400)}).filter(q=>q.q)});
   const po=g.poids||{};
   return{type:'certification-rayon-app',version:1,id:sid(g.id||g.titre,0),titre:txt(g.titre||'Certification',50),description:txt(g.description,240),
     seuil:Math.max(1,Math.min(100,+g.seuil||80)),elimMin:g.niveauEliminatoire==='en-cours'?1:2,poids:{must:Math.max(1,Math.min(10,+po.must||3)),good:Math.max(1,Math.min(10,+po.good||1))},
@@ -3462,8 +3474,11 @@ function renderCertif(){
     const g=certG(d),s=g.sections.find(x=>x.id===certSec);if(!s){certView='dos';return renderCertif()}
     const i0=g.sections.indexOf(s),ev=d.sections[s.id]||{},r=certSecScore(g,s,ev),its=certItems(g,s);
     const row=it=>{const n=ev.notes?ev.notes[it.id]:null;
-      return`<div class="ceItem ${it.type}${it.elim?' elimi':''}"><span class="grow"><b>${esc(it.titre)}</b>${it.detail?`<small>${esc(it.detail)}</small>`:''}<span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ceType ${it.type}">${it.type==='must'?'Must-have':'Good to have'} · ×${certW(g,it)}</span>${it.elim?`<span class="ceType elim">${ic('lock')} Éliminatoire</span>`:''}</span></span>
-        <span class="ceSeg">${CERT_LV.map((l,k)=>`<button type="button" ${ro?'disabled':''} class="${n===k?'on':''}" style="${n===k?`background:${l.c}`:''}" data-cact="note" data-it="${it.id}" data-v="${k}">${esc(l.s||l.l)}</button>`).join('')}</span></div>`};
+      const qs=it.questions||[],open=certQOpen.has(it.id);
+      return`<div class="ceItem ${it.type}${it.elim?' elimi':''}${qs.length?' hasQ':''}"><span class="grow"><b>${esc(it.titre)}</b>${it.detail?`<small>${esc(it.detail)}</small>`:''}<span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ceType ${it.type}">${it.type==='must'?'Must-have':'Good to have'} · ×${certW(g,it)}</span>${it.elim?`<span class="ceType elim">${ic('lock')} Éliminatoire</span>`:''}</span></span>
+        <span class="ceSeg">${CERT_LV.map((l,k)=>`<button type="button" ${ro?'disabled':''} class="${n===k?'on':''}" style="${n===k?`background:${l.c}`:''}" data-cact="note" data-it="${it.id}" data-v="${k}">${esc(l.s||l.l)}</button>`).join('')}</span>
+        ${qs.length?`<button type="button" class="ceQBtn${open?' on':''}" data-cact="qs" data-it="${it.id}">${ic('doc')} Questions à poser <b>${qs.length}</b><span class="chev">${open?'▲':'▼'}</span></button>
+          ${open?`<div class="ceQs">${it.source?`<div class="ceQsrc">D'après la formation « ${esc(it.source)} » · pour guider l'échange, pas de note par question</div>`:''}<ol>${qs.map((q,j)=>`<li><b>${esc(q.q)}</b>${q.r?`<details${ro?'':' '}><summary>Réponse attendue</summary><p>${esc(q.r)}</p></details>`:''}</li>`).join('')}</ol></div>`:''}`:''}</div>`};
     const own=its.filter(x=>!x.commun),com=its.filter(x=>x.commun);
     el.innerHTML=`<div class="ceSticky"><span class="ceNum">${String(i0+1).padStart(2,'0')}</span><span class="grow"><span class="ceSub" style="color:#FA5400">${esc(d.candidat)} · ${esc(s.moment)}${ro?' · consultation':''}</span><h2>${esc(s.titre)}</h2>${certBar(r.pct,g.seuil,true)}</span>
         <span class="cePct" style="font-size:44px">${r.pct}<span> %</span></span><small style="color:#aaa">${r.done}/${r.tot} notés</small></div>
@@ -3488,6 +3503,7 @@ $('#certifIn').addEventListener('click',async e=>{const b=e.target.closest('[dat
   if(a==='done')return history.back();
   if(a==='nextsec'){const d=certDosCur(),g=certG(d),i=g.sections.findIndex(x=>x.id===certSec);certSec=g.sections[i+1].id;renderCertif();$('#certifPage').scrollTop=0;replayAnim('#certifPage');return}
   if(a==='cele'){const d=certDosCur();if(d)certCelebrate(d);return}
+  if(a==='qs'){const k=b.dataset.it;certQOpen.has(k)?certQOpen.delete(k):certQOpen.add(k);const sc=$('#certifPage').scrollTop;$('#certifPage').classList.remove('enter');renderCertif();$('#certifPage').scrollTop=sc;return}
   if(a==='note'){if(!canEdit())return;const d=certDosCur(),g=certG(d);const wasOk=(certScore(d)||{}).ok;const it=b.dataset.it,v=+b.dataset.v,s=g.sections.find(x=>x.id===certSec);
     const nt=document.getElementById('ceNote'),com=nt?nt.value.trim():null;
     const sc=$('#certifPage').scrollTop;
