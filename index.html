@@ -858,11 +858,14 @@ body.mode-certif #btnSwap{display:none}
 .ceSeg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#555;padding:10px 12px;border-radius:3px;min-height:44px;cursor:pointer;transition:background .15s,color .15s,transform .12s}
 .ceSeg button:active{transform:scale(.96)}
 .ceSeg button.on{color:#fff}.ceSeg button:disabled{cursor:default}.ceSeg button:disabled:not(.on){opacity:.45}
-.ceItem.hasQ{flex-wrap:wrap}
-.ceQBtn{display:inline-flex;align-items:center;gap:8px;border:0;background:#111;color:#fff;border-radius:999px;font:inherit;font-size:13px;font-weight:800;padding:0 14px;min-height:38px;cursor:pointer;flex-basis:auto}
-.ceQBtn b{background:#FA5400;border-radius:999px;padding:1px 7px;font-size:12px}.ceQBtn .chev{font-size:9px;opacity:.7}.ceQBtn .ic{width:15px;height:15px}
-.ceQBtn.on{background:#FA5400}.ceQBtn.on b{background:#111}
-.ceQs{flex-basis:100%;background:#fafafa;border-radius:4px;padding:12px 16px 6px;animation:fadeUp .3s cubic-bezier(.2,.8,.2,1) both}
+.ceItem.hasQ{flex-wrap:wrap;border:3px solid #111;border-left-width:6px;padding-bottom:0;overflow:hidden}
+.ceItem.hasQ.must{border-left-color:#FA5400}.ceItem.hasQ.elimi{box-shadow:none}
+.ceQBtn{flex-basis:calc(100% + 32px);margin:6px -16px 0;display:flex;align-items:center;gap:10px;border:0;border-top:3px solid #111;background:#111;color:#fff;border-radius:0;font:inherit;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:0 16px;min-height:46px;cursor:pointer;text-align:left}
+.ceQBtn span:first-of-type{flex:none}.ceQBtn b{background:#FA5400;border-radius:999px;padding:2px 8px;font-size:12px;letter-spacing:0}
+.ceQBtn .chev{margin-left:auto;font-size:11px;letter-spacing:.1em;opacity:.8}.ceQBtn .ic{width:16px;height:16px}
+.ceQBtn.on{background:#FA5400;border-top-color:#FA5400}.ceQBtn.on b{background:#111}
+.ceQBtn:active{filter:brightness(1.15)}
+.ceQs{flex-basis:100%;margin-top:6px;background:#fafafa;border-radius:4px;padding:12px 16px 6px;animation:fadeUp .3s cubic-bezier(.2,.8,.2,1) both}
 .ceQsrc{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#999;margin-bottom:6px}
 .ceQs ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
 .ceQs li{font-size:15px;line-height:1.35}.ceQs li::marker{color:#FA5400;font-weight:800}
@@ -1138,7 +1141,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v7.0</div>
+<div id="appVer">v7.1</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3485,8 +3488,8 @@ function renderCertif(){
       const qs=it.questions||[],open=certQOpen.has(it.id);
       return`<div class="ceItem ${it.type}${it.elim?' elimi':''}${qs.length?' hasQ':''}"><span class="grow"><b>${esc(it.titre)}</b>${it.detail?`<small>${esc(it.detail)}</small>`:''}<span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ceType ${it.type}">${it.type==='must'?'Must-have':'Good to have'} · ×${certW(g,it)}</span>${it.elim?`<span class="ceType elim">${ic('lock')} Éliminatoire</span>`:''}</span></span>
         <span class="ceSeg">${CERT_LV.map((l,k)=>`<button type="button" ${ro?'disabled':''} class="${n===k?'on':''}" style="${n===k?`background:${l.c}`:''}" data-cact="note" data-it="${it.id}" data-v="${k}">${esc(l.s||l.l)}</button>`).join('')}</span>
-        ${qs.length?`<button type="button" class="ceQBtn${open?' on':''}" data-cact="qs" data-it="${it.id}">${ic('doc')} Questions à poser <b>${qs.length}</b><span class="chev">${open?'▲':'▼'}</span></button>
-          ${open?`<div class="ceQs">${it.source?`<div class="ceQsrc">D'après la formation « ${esc(it.source)} » · pour guider l'échange, pas de note par question</div>`:''}<ol>${qs.map((q,j)=>`<li><b>${esc(q.q)}</b>${q.r?`<details${ro?'':' '}><summary>Réponse attendue</summary><p>${esc(q.r)}</p></details>`:''}</li>`).join('')}</ol></div>`:''}`:''}</div>`};
+        ${qs.length?`${open?`<div class="ceQs">${it.source?`<div class="ceQsrc">D'après la formation « ${esc(it.source)} » · pour guider l'échange, pas de note par question</div>`:''}<ol>${qs.map((q,j)=>`<li><b>${esc(q.q)}</b>${q.r?`<details${ro?'':' '}><summary>Réponse attendue</summary><p>${esc(q.r)}</p></details>`:''}</li>`).join('')}</ol></div>`:''}
+          <button type="button" class="ceQBtn${open?' on':''}" data-cact="qs" data-it="${it.id}">${ic('doc')}<span>Questions à poser</span><b>${qs.length}</b><span class="chev">${open?'Masquer ▲':'Afficher ▼'}</span></button>`:''}</div>`};
     const own=its.filter(x=>!x.commun),com=its.filter(x=>x.commun);
     el.innerHTML=`<div class="ceSticky"><span class="ceNum">${String(i0+1).padStart(2,'0')}</span><span class="grow"><span class="ceSub" style="color:#FA5400">${esc(d.candidat)} · ${esc(s.moment)}${ro?' · consultation':''}</span><h2>${esc(s.titre)}</h2>${certBar(r.pct,g.seuil,true)}</span>
         <span class="cePct" style="font-size:44px">${r.pct}<span> %</span></span><small style="color:#aaa">${r.done}/${r.tot} notés</small></div>
