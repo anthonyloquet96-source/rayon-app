@@ -1138,7 +1138,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v6.9</div>
+<div id="appVer">v7.0</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1235,7 +1235,15 @@ function widenWalls(L){if(!L||!Array.isArray(L.slots))return;const S=L.slots,M=(
     const out=hor?(w.y+w.h/2<cy?-1:1):(w.x+w.w/2<cx?-1:1);bands.push({hor,out,pos:hor?w.y:w.x,t})}
   const grow=o=>{for(const b of bands){const hor=o.w>=o.h,t=hor?o.h:o.w;if(hor!==b.hor||t!==b.t||(hor?o.y:o.x)!==b.pos)continue;
     const d=WALL_T-t;if(d<=0)return;if(hor){if(b.out<0)o.y-=d;o.h+=d}else{if(b.out<0)o.x-=d;o.w+=d}return}};
-  S.filter(s=>s.kind==='wall').forEach(grow);M.forEach(grow)}
+  S.filter(s=>s.kind==='wall').forEach(grow);M.forEach(grow);
+  // Petit segment carré en bout de mur latéral : allongé jusqu'au coin (bord extérieur de la bande murale perpendiculaire).
+  for(const w of S.filter(s=>s.kind==='wall')){const r=w.w/w.h;if(r<.6||r>1.6||Math.max(w.w,w.h)>40)continue;
+    const hz=S.filter(o=>o.kind==='wall'&&o!==w&&o.w>o.h*1.3),vt=S.filter(o=>o.kind==='wall'&&o!==w&&o.h>o.w*1.3);
+    const sameCol=vt.some(o=>Math.abs(o.x-w.x)<2&&Math.abs(o.w-w.w)<2),sameRow=hz.some(o=>Math.abs(o.y-w.y)<2&&Math.abs(o.h-w.h)<2);
+    if(sameCol){const up=hz.filter(o=>o.y+o.h<=w.y+1&&o.x<=w.x+w.w+30&&o.x+o.w>=w.x-30),dn=hz.filter(o=>o.y>=w.y+w.h-1&&o.x<=w.x+w.w+30&&o.x+o.w>=w.x-30);
+      if(up.length){const t=Math.min(...up.map(o=>o.y));w.h=w.y+w.h-t;w.y=t}else if(dn.length){const b=Math.max(...dn.map(o=>o.y+o.h));w.h=b-w.y}}
+    else if(sameRow){const lf=vt.filter(o=>o.x+o.w<=w.x+1&&o.y<=w.y+w.h+30&&o.y+o.h>=w.y-30),rt=vt.filter(o=>o.x>=w.x+w.w-1&&o.y<=w.y+w.h+30&&o.y+o.h>=w.y-30);
+      if(lf.length){const t=Math.min(...lf.map(o=>o.x));w.w=w.x+w.w-t;w.x=t}else if(rt.length){const b=Math.max(...rt.map(o=>o.x+o.w));w.w=b-w.x}}}}
 function buildLayout(){return{version:2,slots:[],landmarks:[]}}
 function demoContent(){return{}}
 function newState(){return{schema:SCHEMA,app:'plan-rayon-app',revision:0,updatedAt:null,updatedBy:null,
