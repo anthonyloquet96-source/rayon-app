@@ -1147,7 +1147,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v7.3</div>
+<div id="appVer">v7.4</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1165,7 +1165,7 @@ window.onerror=function(m,src,l){var e=document.getElementById('nojsErr');if(e&&
 const PUBLICS=[{v:'H',l:'Homme',s:'H',c:'#2563eb'},{v:'F',l:'Femme',s:'F',c:'#db2777'},{v:'B',l:'Boys',s:'Boys',c:'#0d9488'},{v:'G',l:'Girls',s:'Girls',c:'#9333ea'}];
 const CATS=[];
 const SILS=[['ML','Manches longues','ML'],['PANT','Pant','Pant'],['SHORT','Short','Short'],['TEE','Tee','Tee'],['DEB','Débardeur','Déb.'],
-  ['WU','Warm-up','WU',['B','G']],['BB','BB','BB',['B','G']],['BRA','Brassière','Bra'],['JKT','Jacket','Jkt'],['DOUD','Doudoune','Doud.']].map(([v,l,s,pubs])=>pubs?{v,l,s,pubs}:{v,l,s});
+  ['WU','Warm-up','WU',['B','G']],['BB','Baby','Baby',['B','G']],['BRA','Brassière','Bra'],['JKT','Jacket','Jkt'],['DOUD','Doudoune','Doud.']].map(([v,l,s,pubs])=>pubs?{v,l,s,pubs}:{v,l,s});
 /* Silhouettes proposées selon le genre choisi (certaines sont réservées aux enfants) */
 const silFor=pub=>SILS.filter(o=>!o.pubs||!pub||o.pubs.includes(pub));
 const STATUTS=[{v:'PSP',l:'Statut 1'},{v:'BW',l:'Statut 2'}];
