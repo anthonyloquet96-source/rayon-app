@@ -1166,7 +1166,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v8.8</div>
+<div id="appVer">v9.0</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1478,16 +1478,19 @@ function labelBlock(g,cx,cy,a,maxW,maxH,opt){
   fitText(g,cx,cy+gap,l2,maxW,f*.92,{fill:ink2,'font-weight':500});
 }
 // Petit rectangle de barre, texte écrit dedans.
+let barPad=0; // place laissée aux pastilles du plan d'action aux deux bouts de la barre
 function barRect(g,x,y,w,h,a,emptyTxt){
   const col=pubColor(a);
   E('rect',{x,y,width:w,height:h,rx:Math.min(4,h/3),fill:col?tint(col,.3):'#fff',stroke:col||'#64748b','stroke-width':1.6},g);
   const b=badgeOf(a);let bw=0;
-  if(b&&w>60&&h>=15){bw=b.length*4.6+7;drawBadge(g,x+w-2,y+2,b)}
+  if(barPad){} // plan d'action : la place des coins va aux pastilles P / B / R
+  else if(b&&w>60&&h>=15){bw=b.length*4.6+7;drawBadge(g,x+w-2,y+2,b)}
   else if(b)pastille(x,y,w,h,a);
-  labelBlock(g,x+(w-bw)/2,y+h/2,a,w-6-bw,h-2,{empty:emptyTxt,max:10});
+  labelBlock(g,x+(w-bw)/2,y+h/2,a,w-6-bw-barPad*2,h-2,{empty:emptyTxt,max:10});
 }
 function drawInner(g,w,h,s,c){
   const a0=c.a[0],a1=c.a[1],col0=pubColor(a0);
+  barPad=0;if(mode==='pa-create'||mode==='pa-refill'){const d=mode==='pa-create'?paCreateDate:paRefillDate,pl=getPlan(d);if(pl&&(mode==='pa-create'||pl.final)&&pl.racks[c.pid])barPad=Math.min(9,w/9)}
   if(s.kind==='wall'){
     E('rect',{class:'base',x:0,y:0,width:w,height:h,rx:2,fill:col0?tint(col0,.32):'#e5e7eb',stroke:col0||'#94a3b8','stroke-width':1},g);
     E('rect',{x:0,y:0,width:w,height:h,fill:'url(#hatch)',opacity:col0?.28:.7},g);
@@ -2200,17 +2203,22 @@ function drawPALayer(root){
     let x,y;if(!vert&&sh.t==='c'){x=s.x+sh.cx-sh.r*.72;y=s.y+sh.cy-sh.r*.72}else if(!vert){x=s.x+sh.x+(small?1:4);y=s.y+sh.y-(small?1:2)}else{x=s.x+(small?3:9);y=s.y+(small?3:9)}
     const dot=(t,c,px,py)=>{E('circle',{cx:px,cy:py,r:r0,fill:c,stroke:'#fff','stroke-width':1.4},g);T(g,px,py+.3,t,{'font-size':small?6.5:9.5,'font-weight':800,fill:t==='P'?'#422006':'#fff'})};
     const cc=state.content[s.id],rd=(p&&p.rotDone)||{},rotLeft=i=>rotBars(r).includes(i)&&!(rd[pidOf(s.id)+':'+i]&&rd[pidOf(s.id)+':'+i].v==='oui');
-    // Pastilles dans les coins de la cellule (écran) : réparties de part et d'autre pour ne jamais cacher le nom
-    const corner=(k,n)=>{const L=k==='TL'||k==='BL',T=k==='TL'||k==='TR',st=n*(r0*2+1);const ix=Math.min(r0+1,s.w/4),iy=Math.min(r0+1,s.h/4);return[L?s.x+ix+st:s.x+s.w-ix-st,T?s.y+iy:s.y+s.h-iy]}; // à l'intérieur de la cellule : pas de chevauchement avec la voisine
-    const place=(mk,slots)=>{const cnt={};mk.forEach((m,j)=>{const k=slots[j%slots.length];cnt[k]=(cnt[k]||0);const[px,py]=corner(k,cnt[k]++);dot(m[0],m[1],px,py)})};
-    if(cc&&cc.equip==='double'&&!done){
+    // Pastilles accrochées à la forme : rounder = en haut à gauche / en haut à droite du rond ;
+    // barre = sur ses deux coins du haut ; double barre = coins du haut de la barre 1, coins du bas de la barre 2
+    const W0=vert?s.h:s.w,H0=vert?s.w:s.h,G=(lx,ly)=>vert?[s.x+ly,s.y+s.h-lx]:[s.x+lx,s.y+ly],stp=r0*2+1;
+    const placeOn=(mk,q,edge)=>{if(!mk.length)return;let pts;
+      const cx=v=>Math.max(r0+.6,Math.min(W0-r0-.6,v)),cy=v=>Math.max(r0+.6,Math.min(H0-r0-.6,v)); // jamais sur la cellule voisine
+      if(q.t==='c'){const d=q.r*.8;pts=[[q.cx-d,q.cy-d],[q.cx+d,q.cy-d],[q.cx-d,q.cy+d],[q.cx+d,q.cy+d]].map(([x,y])=>[cx(x),cy(y)])}
+      else{const y=cy(edge==='bas'?q.y+q.h:q.y),a=cx(q.x),b=cx(q.x+q.w);pts=[[a,y],[b,y],[a+stp,y],[b-stp,y]]}
+      mk.forEach((m,j)=>{const[lx,ly]=pts[j%4];const[px,py]=G(lx,ly);dot(m[0],m[1],px,py)})};
+    if(cc&&cc.equip==='double'&&!done){const gap=3,bh=(H0-gap*3)/2;
       for(const i of[0,1]){const its=r.items.filter(x=>x.bar===i||(x.bar==null&&i===0));
         const mk=[its.some(x=>x.src==='prep')&&['P',PCOL.P],its.some(x=>x.src==='bin')&&['B',PCOL.B],rotLeft(i)&&['R',PCOL.R],i===0&&note&&['!',PCOL.M]].filter(Boolean);
-        place(mk,vert?(i?['TR','BR']:['TL','BL']):(i?['BL','BR']:['TL','TR']))}}
+        placeOn(mk,{t:'r',x:3,y:gap+i*(bh+gap),w:W0-6,h:bh},i?'bas':'haut')}}
     else{const marks=done?[['✓','#16a34a']]:[r.prep&&['P',PCOL.P],r.bin&&['B',PCOL.B]].filter(Boolean);
       if(rot&&!done&&!(r.rotation===true&&rd[pidOf(s.id)]&&rd[pidOf(s.id)].v==='oui'))marks.push(['R',PCOL.R]);
       if(note)marks.push(['!',PCOL.M]);
-      place(marks,['TL','TR','BL','BR'])}
+      placeOn(marks,sh,'haut')}
   }
 }
 
