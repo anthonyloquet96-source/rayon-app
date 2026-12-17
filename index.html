@@ -751,6 +751,10 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 @keyframes bacFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.25)}}
 .mbBtn{display:inline-flex;align-items:center;gap:10px;background:#FA5400;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:15px;padding:0 20px 0 8px;min-height:50px;cursor:pointer;box-shadow:0 8px 22px rgba(250,84,0,.35)}
 .mbBtn span{width:36px;height:36px;border-radius:50%;background:#111;display:grid;place-items:center}.mbBtn .ic{width:19px;height:19px}
+.rotBtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;border:2px solid #d7f5e3;background:#fff;border-radius:8px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.rotBtn .grow{display:flex;flex-direction:column;gap:2px}.rotBtn b{font-size:16px}.rotBtn small{font-size:12px;color:#666}
+.rotR{flex:none;width:38px;height:38px;border-radius:50%;background:#00c853;color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff,0 0 0 5px #00c853}
+.rotBtn.on{border-color:#00c853;background:#effdf4}.rotBtn:active{transform:scale(.99)}
 .item.usedOk{box-shadow:inset 0 0 0 2.5px #16a34a;background:#f0fdf4}
 .item.usedOk small{color:#15803d}
 .okMark{flex:none;width:24px;height:24px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center}.okMark .ic{width:14px;height:14px}
@@ -1154,7 +1158,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v7.6</div>
+<div id="appVer">v7.7</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1882,7 +1886,7 @@ const emptyPlan=d=>({date:d,prep:[],racks:{}});
 const getPlan=d=>state.plans[d]||null;
 const findItem=(src,iid,d)=>src==='bin'?state.bins.items.find(x=>x.id===iid):((getPlan(d||(mode==='pa-refill'?paRefillDate:paCreateDate))||{prep:[]}).prep.find(x=>x.id===iid));
 function paRack(d,sid){const p=getPlan(d);return p?p.racks[pidOf(sid)]||null:null}
-function paRackCount(d){const p=getPlan(d);if(!p)return 0;const live=new Set(Object.values(state.content).map(c=>c.pid));return Object.keys(p.racks).filter(k=>live.has(k)&&(p.racks[k].prep||p.racks[k].bin)).length}
+function paRackCount(d){const p=getPlan(d);if(!p)return 0;const live=new Set(Object.values(state.content).map(c=>c.pid));return Object.keys(p.racks).filter(k=>live.has(k)&&(p.racks[k].prep||p.racks[k].bin||p.racks[k].rotation)).length}
 function racksUsing(src,iid,d){const p=getPlan(d);if(!p)return 0;let n=0;for(const k in p.racks){const r=p.racks[k];if(r.items&&r.items.some(x=>x.src===src&&x.id===iid))n++}return n}
 // Correspondance article ↔ portant (public, catégorie, silhouette)
 function matchA(it,a){if(!it||!a)return false;if(it.pub&&a.pub&&it.pub!==a.pub)return false;{const c1=catsOf(it),c2=catsOf(a);if(c1.length&&c2.length&&!c1.some(x=>c2.includes(x)))return false}
@@ -1898,7 +1902,7 @@ function paCommitPlan(d,mut,label,force){
 function paRackMut(sid,fn,label){const d=paCreateDate,pid=pidOf(sid);
   paCommitPlan(d,p=>{const r=p.racks[pid]||{prep:false,bin:false,items:[],note:''};fn(r);
     r.prep=r.items.some(x=>x.src==='prep');r.bin=r.items.some(x=>x.src==='bin');
-    if(!r.prep&&!r.bin&&!(r.note||'').trim())delete p.racks[pid];else p.racks[pid]=r},label)}
+    if(!r.prep&&!r.bin&&!r.rotation&&!(r.note||'').trim())delete p.racks[pid];else p.racks[pid]=r},label)}
 // Affecte précisément un article (prep ou bin) à une cellule. Cellule vide : on la remplit dans le plan de masse.
 async function paAssign(sid,src,iid,bar){
   {const pl=getPlan(paCreateDate);if(pl&&pl.final){toast('Plan d\'action terminé : annulez « terminé » pour modifier');return}}
@@ -1975,7 +1979,7 @@ async function paToggleDone(sid){
   commit(`Refill ${sid} : fait${doneInfo.leftover?' · reste biné':''}`,'refill',ch);
   if(doneInfo.leftover)toast('Refill fait · reste ajouté aux bins');
 }
-function paRefillSlots(d){const p=getPlan(d);if(!p||(mode==='pa-refill'&&!p.final))return[];return state.layout.slots.filter(s=>{const r=p.racks[pidOf(s.id)];return r&&(r.prep||r.bin||(r.note||'').trim())})}
+function paRefillSlots(d){const p=getPlan(d);if(!p||(mode==='pa-refill'&&!p.final))return[];return state.layout.slots.filter(s=>{const r=p.racks[pidOf(s.id)];return r&&(r.prep||r.bin||r.rotation||(r.note||'').trim())})}
 // Unités de complétion du refill : chaque article prep, chaque article bin utilisé, et chaque portant sans article.
 // Une unité est traitée quand elle est refill (tous ses portants faits) ou rebinée.
 function paUnits(d){
@@ -2151,12 +2155,12 @@ function drawPALayer(root){
   const g=E('g',{id:'paLayer'},root);const d=mode==='pa-create'?paCreateDate:paRefillDate;let p=getPlan(d);if(mode==='pa-refill'&&p&&!p.final)p=null;
   const prep=p?p.prep:[];
   for(const s of state.layout.slots){
-    const r=p?p.racks[pidOf(s.id)]:null,has=r&&(r.prep||r.bin),note=r&&(r.note||'').trim();
-    if(!has&&!note){
+    const r=p?p.racks[pidOf(s.id)]:null,has=r&&(r.prep||r.bin),note=r&&(r.note||'').trim(),rot=r&&r.rotation;
+    if(!has&&!note&&!rot){
       if(mode==='pa-refill')E('rect',{x:s.x,y:s.y,width:s.w,height:s.h,rx:4,fill:'#f8fafc',opacity:.7,'pointer-events':'none'},g);
       continue}
     const done=mode==='pa-refill'&&paRackDone(d,s.id);
-    const cols=done?['#16a34a']:[r.prep&&PCOL.P,r.bin&&PCOL.B].filter(Boolean);
+    const cols=done?['#16a34a']:[r.prep&&PCOL.P,r.bin&&PCOL.B].filter(Boolean);if(!done&&!cols.length&&rot)cols.push('#00c853');
     const sh=slotShape(s);
     // Surbrillance lisse qui suit la forme du portant (rond ou rectangle), dessinée dans le repère de la cellule
     if(cols.length){const vert=s.h>s.w*1.3;
@@ -2175,6 +2179,7 @@ function drawPALayer(root){
     const small=Math.min(s.w,s.h)<20,r0=small?5:7.5;const vert=s.h>s.w*1.3;
     let x,y;if(!vert&&sh.t==='c'){x=s.x+sh.cx-sh.r*.72;y=s.y+sh.cy-sh.r*.72}else if(!vert){x=s.x+sh.x+(small?1:4);y=s.y+sh.y-(small?1:2)}else{x=s.x+(small?3:9);y=s.y+(small?3:9)}
     const marks=done?[['✓','#16a34a']]:[r.prep&&['P',PCOL.P],r.bin&&['B',PCOL.B]].filter(Boolean);
+    if(rot&&!done)marks.push(['R','#00c853']);
     if(note)marks.push(['!',PCOL.M]);
     for(const[t,c]of marks){E('circle',{cx:x,cy:y,r:r0,fill:c,stroke:'#fff','stroke-width':1.4},g);T(g,x,y+.3,t,{'font-size':small?6.5:9.5,'font-weight':800,fill:t==='P'?'#422006':'#fff'});x+=r0*2+1}
   }
@@ -2212,6 +2217,7 @@ function paCreatePanel(grab){
       :'<p class="empty">Aucun refill sur ce portant.</p>'}
     <button class="plink" data-act="paddopen" ${dis}>${paAddOpen?'− Fermer la liste':'+ Ajouter un article ici'}</button>
     ${paAddOpen?(all.length?`<div class="items">${all.map(([src,it])=>`<div class="item pickable" data-act="paddhere" data-src="${src}" data-iid="${it.id}"><span class="tag ${src==='bin'?'B':'P'}">${src==='bin'?'B':'P'}</span><span class="grow"><b>${esc(itemLabel(it))}</b>${itemSub(it)?`<small>${esc(itemSub(it))}</small>`:''}</span></div>`).join('')}</div>`:'<p class="empty">Ajoutez d\'abord des articles en prep ou en bin.</p>'):''}
+    <button type="button" class="rotBtn${r.rotation?' on':''}" data-act="protation" ${dis}><span class="rotR">R</span><span class="grow"><b>Rotation de produit</b><small>${r.rotation?'Prévue sur ce portant · touche pour l\'annuler':'Touche pour demander une rotation sur ce portant'}</small></span>${r.rotation?`<span class="okMark" style="background:#00c853"">${ic('check')}</span>`:''}</button>
     <div class="mlabel" style="margin-top:14px">Message</div><textarea class="msg" id="pNote" placeholder="ex. bien faire le size cube" ${dis}>${esc(r.note||'')}</textarea>
     <div class="qrow" style="justify-content:flex-end"><span class="grow" style="align-self:center;font-size:12.5px;color:#166534">${r.note?'✓ Message validé':''}</span><button class="btn primary" data-act="pnote-ok" ${dis}>Valider le message</button></div>`;
   if(paForm){h+=`<div class="sec"><h3>Portant (plan de masse)</h3></div>`;
@@ -2255,7 +2261,8 @@ function paRefillPanel(grab){
   const lines=r.items.map(x=>{const it=x.snap||(x.src==='bin'?state.bins.items.find(i=>i.id===x.id):p.prep.find(i=>i.id===x.id));
     return`<div class="item"><span class="tag ${x.src==='bin'?'B':'P'}">${x.src==='bin'?'Bin':'Prep'}</span>${barTag(x)}${promoMini(it)}<span class="grow"><b>${esc(itemLabel(it))}</b>${it&&itemSub(it)?`<small>${esc(itemSub(it))}</small>`:''}</span></div>`});
   panel.innerHTML=`${grab}${phead(s)}${recapHTML(s,c)}
-    <div class="sec"><h3>À refill</h3><div class="items">${lines.join('')||'<p class="empty">Aucun article précisé.</p>'}</div>
+    ${r.rotation?`<div class="rotBtn on" style="cursor:default;margin-top:12px"><span class="rotR">R</span><span class="grow"><b>Rotation de produit</b><small>À faire sur ce portant</small></span></div>`:''}
+    <div class="sec"><h3>À refill</h3><div class="items">${lines.join('')||(r.rotation?'<p class="empty">Pas d\'article : rotation seulement.</p>':'<p class="empty">Aucun article précisé.</p>')}</div>
     ${(r.note||'').trim()?`<div class="mlabel">Message</div><div class="msgbox" style="margin-top:0">${esc(r.note)}</div>`:''}
     <button class="bigdone${r.done?' on':''}" data-act="rdone" ${dis}>${r.done?`✓ Refill fait · ${esc(r.done.by)} ${fmtT(Date.parse(r.done.at))}`:'Marquer le refill fait'}</button>
     ${r.done&&r.done.leftover?`<div class="mdate" style="margin-top:8px"><b>Reste biné</b><span>${r.done.leftover.map(x=>esc(x.label)).join(' · ')}</span></div>`:''}</div>`;
@@ -3943,6 +3950,7 @@ panel.addEventListener('click',e=>{
     const nx=el.slice(i+1).concat(el.slice(0,i)).find(x=>mScore(mGet(x.id)).st!=='done');if(nx)select(nx.id);else toast('Tout est terminé');return}
   const s=slotById(sel);if(!s)return;
   if(act==='mchk'){merchToggle(s.id,b.dataset.k);return}
+  if(act==='protation'){const on=!(paRack(paCreateDate,s.id)||{}).rotation;paRackMut(s.id,r=>{if(on)r.rotation=true;else delete r.rotation},`Plan d'action ${s.id} : rotation de produit ${on?'demandée':'annulée'}`);toast(on?'Rotation de produit demandée':'Rotation annulée');return}
   if(act==='pnote-ok'){const v=(panel.querySelector('#pNote')||{}).value||'';paSetNote(s.id,v);toast('Message validé');return}
   if(act==='punassign'){paUnassign(s.id,b.dataset.src,b.dataset.iid,b.dataset.bar!=null?+b.dataset.bar:null);return}
   if(act==='paddhere'){paAssign(s.id,b.dataset.src,b.dataset.iid);paAddOpen=false;renderPanel();return}
