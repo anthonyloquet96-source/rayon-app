@@ -209,7 +209,14 @@ body.mode-bins #btnSwap,body.mode-pa-create #btnSwap,body.mode-pa-refill #btnSwa
 .item .grip{flex:none;width:34px;height:40px;margin:-4px 0 -4px -6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#94a3b8;cursor:grab;touch-action:none;border-radius:8px}
 .item .grip:hover{background:var(--soft);color:#334155}
 .item.pickable{cursor:pointer}
-.item.dragrow{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.item.dragrow{margin-right:52px;padding:5px 6px 5px 4px;gap:6px;min-height:0}
+.item.dragrow .grow{min-width:0}
+.item.dragrow b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.dragrow small{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.dragrow .grip{width:24px;height:34px;margin:-2px 0 -2px -2px;font-size:17px}
+.item.dragrow .ib{width:28px;height:28px;min-width:28px;min-height:28px;font-size:13px}
+.item.dragrow .okMark{width:20px;height:20px}
+.item.dragrow{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#panel::-webkit-scrollbar{width:12px}#panel::-webkit-scrollbar-thumb{background:#c7c7c7;border-radius:6px;border:3px solid #fafafa}#panel::-webkit-scrollbar-track{background:transparent}
 .item.picked{box-shadow:inset 0 0 0 2px #0f172a}
 .dg{position:fixed;left:0;top:0;z-index:200;pointer-events:none;padding:8px 12px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 10px 24px rgba(15,23,42,.3);white-space:nowrap}
 .dg.P{background:#fef08a;color:#422006;border:2px solid #eab308}.dg.B{background:#ede9fe;color:#4c1d95;border:2px solid #7c3aed}
@@ -761,7 +768,7 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .tag.barT{background:#111;color:#fff}
 .barPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bpk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:110px;border:2px solid #e5e5e5;border-left:8px solid var(--bc);background:#fff;border-radius:6px;padding:14px;font:inherit;text-align:left;cursor:pointer}
-.bpk:active{transform:scale(.98)}.bpk b{font-family:var(--disp);text-transform:uppercase;font-size:28px;line-height:1}.bpk span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}.bpk em{font-style:normal;font-size:14px;font-weight:700;margin-top:auto}
+.bpk:active{transform:scale(.98)}.bpk.sug{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.08)}.bpk b{font-family:var(--disp);text-transform:uppercase;font-size:28px;line-height:1}.bpk span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}.bpk em{font-style:normal;font-size:14px;font-weight:700;margin-top:auto}
 .promoTgl{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid #e5e5e5;background:#fff;border-radius:6px;padding:10px 12px;font:inherit;text-align:left;cursor:pointer}
 .promoTgl .grow{display:flex;flex-direction:column;gap:2px}.promoTgl b{font-size:14px}.promoTgl small{font-size:12px;color:#777}
 .ptPct{flex:none;background:#e0182d;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:5px 10px}
@@ -1158,7 +1165,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v7.7</div>
+<div id="appVer">v7.9</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1910,7 +1917,7 @@ async function paAssign(sid,src,iid,bar){
   const emptyCell=(s.kind==='cell'&&!c.equip)||(s.kind==='wall'&&isEmptyA(c.a[0]));
   if(emptyCell){paFillFrom(sid,src,iid);return}
   const dbl=c.equip==='double';
-  if(dbl&&bar==null){bar=await pickBar(s,c,it);if(bar==null)return}
+  if(dbl){bar=await pickBar(s,c,it,bar);if(bar==null)return}
   if(!dbl)bar=undefined;
   if(dbl&&isEmptyA(c.a[bar])){paFillFrom(sid,src,iid,bar);return}
   const r=paRack(paCreateDate,sid);if(r&&r.items.some(x=>x.src===src&&x.id===iid&&(x.bar==null||bar==null||x.bar===bar))){toast(dbl?`Déjà prévu sur la barre ${bar+1}`:'Déjà prévu sur ce portant');return}
@@ -1918,9 +1925,9 @@ async function paAssign(sid,src,iid,bar){
   toast(`${itemLabel(it)} → ${s.name}${bar!=null?` · barre ${bar+1}`:''}`);
 }
 /* Double barre : choisir la barre (haut ou bas) */
-async function pickBar(s,c,it){const lab=i=>{if(isEmptyA(c.a[i]))return'vide';const q=partsOf(c.a[i]);return q?[q.l1,q.l2].filter(Boolean).join(' · '):''};
+async function pickBar(s,c,it,sug){const lab=i=>{if(isEmptyA(c.a[i]))return'vide';const q=partsOf(c.a[i]);return q?[q.l1,q.l2].filter(Boolean).join(' · '):''};
   const{value}=await dialog({title:'Sur quelle barre ?',body:`<p style="margin:0 0 10px">${esc(itemLabel(it))} → ${esc(s.name)}</p>
-    <div class="barPick">${[0,1].map(i=>`<button type="button" class="bpk" data-bp="${i}" style="--bc:${pubColor(c.a[i])||'#94a3b8'}"><b>Barre ${i+1}</b><span>${i?'bas':'haut'}</span><em>${esc(lab(i))}</em></button>`).join('')}</div>`,
+    <div class="barPick">${[0,1].map(i=>`<button type="button" class="bpk${sug===i?' sug':''}" data-bp="${i}" style="--bc:${pubColor(c.a[i])||'#94a3b8'}"><b>Barre ${i+1}</b><span>${i?'bas':'haut'}</span><em>${esc(lab(i))}</em></button>`).join('')}</div>`,
     buttons:[{label:'Annuler',value:null},{label:'Barre 1',value:0},{label:'Barre 2',value:1}],
     onOpen:d=>d.querySelector('.barPick').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(b)d.close(String(+b.dataset.bp+1))})});
   return value}
@@ -2091,12 +2098,14 @@ let idrag=null;
 $('#panel').addEventListener('pointerdown',e=>{
   const h=e.target.closest('[data-drag]');if(!h||mode!=='pa-create'||!canEdit(true)||e.target.closest('.ib'))return;
   {const pl=getPlan(paCreateDate);if(pl&&pl.final)return}
-  e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}
-  idrag={src:h.dataset.src,iid:h.dataset.iid,sx:e.clientX,sy:e.clientY,on:false,ghost:null,target:null,el:h};
+  const grip=!!e.target.closest('.grip');
+  if(grip){e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}}
+  idrag={src:h.dataset.src,iid:h.dataset.iid,sx:e.clientX,sy:e.clientY,on:false,ghost:null,target:null,el:h,grip,pid:e.pointerId};
 });
 function idragMove(e){
   if(!idrag)return;
-  if(!idrag.on){if(Math.hypot(e.clientX-idrag.sx,e.clientY-idrag.sy)<6)return;
+  if(!idrag.on){const dx=e.clientX-idrag.sx,dy=e.clientY-idrag.sy;if(Math.hypot(dx,dy)<8)return;
+    if(!idrag.grip){if(Math.abs(dy)>Math.abs(dx)){idrag=null;return}try{idrag.el.setPointerCapture(idrag.pid)}catch(_){}} // vertical = on fait défiler la liste
     idrag.on=true;const it=findItem(idrag.src,idrag.iid);const g=document.createElement('div');g.id='dragGhost';
     g.className='dg '+(idrag.src==='bin'?'B':'P');g.textContent=itemLabel(it);document.body.appendChild(g);idrag.ghost=g;
     if(window.innerWidth<=900)panel.classList.add('closed');}
@@ -2109,7 +2118,7 @@ function idragMove(e){
 function idragEnd(cancel){
   if(!idrag)return;const d=idrag;idrag=null;if(d.ghost)d.ghost.remove();
   svg.querySelectorAll('.slot.drop').forEach(n=>n.classList.remove('drop'));
-  if(!d.on){setPaPick(paPick&&paPick.src===d.src&&paPick.iid===d.iid?null:{src:d.src,iid:d.iid});return} // simple toucher = mode « touchez la cellule »
+  if(!d.on){if(cancel)return;setPaPick(paPick&&paPick.src===d.src&&paPick.iid===d.iid?null:{src:d.src,iid:d.iid});return} // simple toucher = mode « touchez la cellule »
   if(!cancel&&d.target){paAssign(d.target,d.src,d.iid,d.bar);if(window.innerWidth<=900)panel.classList.remove('closed')}
 }
 $('#panel').addEventListener('pointermove',idragMove);
