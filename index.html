@@ -751,6 +751,13 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 @keyframes bacFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.25)}}
 .mbBtn{display:inline-flex;align-items:center;gap:10px;background:#FA5400;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:15px;padding:0 20px 0 8px;min-height:50px;cursor:pointer;box-shadow:0 8px 22px rgba(250,84,0,.35)}
 .mbBtn span{width:36px;height:36px;border-radius:50%;background:#111;display:grid;place-items:center}.mbBtn .ic{width:19px;height:19px}
+.item.usedOk{box-shadow:inset 0 0 0 2.5px #16a34a;background:#f0fdf4}
+.item.usedOk small{color:#15803d}
+.okMark{flex:none;width:24px;height:24px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center}.okMark .ic{width:14px;height:14px}
+.tag.barT{background:#111;color:#fff}
+.barPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bpk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:110px;border:2px solid #e5e5e5;border-left:8px solid var(--bc);background:#fff;border-radius:6px;padding:14px;font:inherit;text-align:left;cursor:pointer}
+.bpk:active{transform:scale(.98)}.bpk b{font-family:var(--disp);text-transform:uppercase;font-size:28px;line-height:1}.bpk span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}.bpk em{font-style:normal;font-size:14px;font-weight:700;margin-top:auto}
 .promoTgl{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid #e5e5e5;background:#fff;border-radius:6px;padding:10px 12px;font:inherit;text-align:left;cursor:pointer}
 .promoTgl .grow{display:flex;flex-direction:column;gap:2px}.promoTgl b{font-size:14px}.promoTgl small{font-size:12px;color:#777}
 .ptPct{flex:none;background:#e0182d;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:5px 10px}
@@ -1147,7 +1154,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v7.4</div>
+<div id="appVer">v7.5</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1607,7 +1614,7 @@ function endPointer(e,cancel){
   if(pinch){if(pointers.size<2)pinch=null;ptr=null;return}
   if(!ptr)return;const p=ptr;ptr=null;
   if(p.mode==='drag'){if(cancel)cancelDrag();else endDrag(e.clientX,e.clientY);return}
-  if(!p.moved&&!cancel){if(p.id)onSlotTap(p.id);else if(!swapFrom)select(null)}
+  if(!p.moved&&!cancel){if(p.id)onSlotTap(p.id,p.bar);else if(!swapFrom)select(null)}
 }
 svg.addEventListener('pointerup',e=>endPointer(e,false));
 svg.addEventListener('pointercancel',e=>endPointer(e,true));
@@ -1652,7 +1659,7 @@ function doMoveBar(a,ia,b,ib){
 }
 function cancelDrag(){if(!drag)return;drag.ghost.remove();drag=null;render()}
 
-function onSlotTap(id){
+function onSlotTap(id,bar){
   if(mode==='merch'&&prioEdit){togglePrioSlot(id);return}
   if(mode==='merch'){const s=slotById(id);if(s&&!merchEligible(s)){toast('Emplacement vide : rien à ranger');return}select(id);return}
   if(mode==='pa-refill'&&paMove){select(id);return}
@@ -1662,7 +1669,7 @@ function onSlotTap(id){
     const row=panel.querySelector('.item.flash');if(row)row.scrollIntoView({block:'nearest',behavior:'smooth'});
     if(window.innerWidth<=900)panel.classList.remove('closed');
     clearTimeout(paFlashT);paFlashT=setTimeout(()=>{paFlashKeys=[];panel.querySelectorAll('.item.flash').forEach(n=>n.classList.remove('flash'))},2500);return}
-  if(mode==='pa-create'){if(paPick){const k=paPick;setPaPick(null);paAssign(id,k.src,k.iid);return}paForm=false;paAddOpen=false;select(id);return}
+  if(mode==='pa-create'){if(paPick){const k=paPick;setPaPick(null);paAssign(id,k.src,k.iid,bar);return}paForm=false;paAddOpen=false;select(id);return}
   if(swapFrom){if(id===swapFrom){setSwap(null);return}const a=swapFrom;setSwap(null);doSwap(a,id);return}
   select(id);
 }
@@ -1893,16 +1900,27 @@ function paRackMut(sid,fn,label){const d=paCreateDate,pid=pidOf(sid);
     r.prep=r.items.some(x=>x.src==='prep');r.bin=r.items.some(x=>x.src==='bin');
     if(!r.prep&&!r.bin&&!(r.note||'').trim())delete p.racks[pid];else p.racks[pid]=r},label)}
 // Affecte précisément un article (prep ou bin) à une cellule. Cellule vide : on la remplit dans le plan de masse.
-function paAssign(sid,src,iid){
+async function paAssign(sid,src,iid,bar){
   {const pl=getPlan(paCreateDate);if(pl&&pl.final){toast('Plan d\'action terminé : annulez « terminé » pour modifier');return}}
   const s=slotById(sid),c=state.content[sid],it=findItem(src,iid);if(!s||!it)return;
   const emptyCell=(s.kind==='cell'&&!c.equip)||(s.kind==='wall'&&isEmptyA(c.a[0]));
   if(emptyCell){paFillFrom(sid,src,iid);return}
-  const r=paRack(paCreateDate,sid);if(r&&r.items.some(x=>x.src===src&&x.id===iid)){toast('Déjà prévu sur ce portant');return}
-  paRackMut(sid,r=>{r.items.push({src,id:iid,snap:clone(it)})},`Plan d'action ${sid} : + ${itemLabel(it)} (${src==='bin'?'bin':'prep'})`);
-  toast(`${itemLabel(it)} → ${s.name}`);
+  const dbl=c.equip==='double';
+  if(dbl&&bar==null){bar=await pickBar(s,c,it);if(bar==null)return}
+  if(!dbl)bar=undefined;
+  if(dbl&&isEmptyA(c.a[bar])){paFillFrom(sid,src,iid,bar);return}
+  const r=paRack(paCreateDate,sid);if(r&&r.items.some(x=>x.src===src&&x.id===iid&&(x.bar==null||bar==null||x.bar===bar))){toast(dbl?`Déjà prévu sur la barre ${bar+1}`:'Déjà prévu sur ce portant');return}
+  paRackMut(sid,r=>{const x={src,id:iid,snap:clone(it)};if(bar!=null)x.bar=bar;r.items.push(x)},`Plan d'action ${sid}${bar!=null?' · barre '+(bar+1):''} : + ${itemLabel(it)} (${src==='bin'?'bin':'prep'})`);
+  toast(`${itemLabel(it)} → ${s.name}${bar!=null?` · barre ${bar+1}`:''}`);
 }
-function paUnassign(sid,src,iid){paRackMut(sid,r=>{r.items=r.items.filter(x=>!(x.src===src&&x.id===iid))},`Plan d'action ${sid} : article retiré`)}
+/* Double barre : choisir la barre (haut ou bas) */
+async function pickBar(s,c,it){const lab=i=>{if(isEmptyA(c.a[i]))return'vide';const q=partsOf(c.a[i]);return q?[q.l1,q.l2].filter(Boolean).join(' · '):''};
+  const{value}=await dialog({title:'Sur quelle barre ?',body:`<p style="margin:0 0 10px">${esc(itemLabel(it))} → ${esc(s.name)}</p>
+    <div class="barPick">${[0,1].map(i=>`<button type="button" class="bpk" data-bp="${i}" style="--bc:${pubColor(c.a[i])||'#94a3b8'}"><b>Barre ${i+1}</b><span>${i?'bas':'haut'}</span><em>${esc(lab(i))}</em></button>`).join('')}</div>`,
+    buttons:[{label:'Annuler',value:null},{label:'Barre 1',value:0},{label:'Barre 2',value:1}],
+    onOpen:d=>d.querySelector('.barPick').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(b)d.close(String(+b.dataset.bp+1))})});
+  return value}
+function paUnassign(sid,src,iid,bar){paRackMut(sid,r=>{r.items=r.items.filter(x=>!(x.src===src&&x.id===iid&&(bar==null||x.bar==null||x.bar===bar)))},`Plan d'action ${sid} : article retiré`)}
 async function paReopen(){
   const d=paCreateDate,p=getPlan(d);if(!p||!p.final||!canEdit())return;
   const started=Object.values(p.racks).some(r=>r.done)||Object.keys(p.binned||{}).length||Object.keys(p.irefill||{}).length;
@@ -1924,17 +1942,17 @@ async function askSave(title){
 }
 function paSetNote(sid,v){if(!sid)return;paRackMut(sid,r=>{r.note=v.trim()},`Plan d'action ${sid} : message`)}
 // Remplir un portant (vide ou non) avec un article : met à jour le plan de masse puis prévoit le refill.
-function paFillFrom(sid,src,iid){
+function paFillFrom(sid,src,iid,bar){bar=bar||0;
   if(!canEdit())return;const it=findItem(src,iid);if(!it)return;const s=slotById(sid);
   const before=clone(state.content[sid]),after=clone(before);
   if(s.kind==='cell'&&!after.equip)after.equip='barre';
-  after.a[0]={pub:it.pub||null,cat:clone(it.cat)||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.st==='BW'?(it.remise!=null?it.remise:state.settings.remiseBW):null,promo:it.promo||null};
+  after.a[bar]={pub:it.pub||null,cat:clone(it.cat)||null,sils:clone(it.sils||[]),st:it.st||null,remise:it.st==='BW'?(it.remise!=null?it.remise:state.settings.remiseBW):null,promo:it.promo||null};
   const d=paCreateDate,pb=clone(getPlan(d)),pa=clone(pb)||emptyPlan(d);const pid=after.pid;
   const r=pa.racks[pid]||{prep:false,bin:false,items:[],note:''};r[src]=true;
   if(!before.a.some(Boolean)&&!(pb&&pb.racks[pid]))r.fresh=true; // portant vide rempli : nouveau portant
-  if(!r.items.some(x=>x.src===src&&x.id===iid))r.items.push({src,id:iid,snap:clone(it)});pa.racks[pid]=r;
+  if(!r.items.some(x=>x.src===src&&x.id===iid&&(x.bar==null||x.bar===bar))){const x={src,id:iid,snap:clone(it)};if(after.equip==='double')x.bar=bar;r.items.push(x)}pa.racks[pid]=r;
   pa.updatedAt=new Date().toISOString();pa.updatedBy=user||'(inconnu)';
-  if(commit(`Plan d'action ${sid} : rempli avec ${itemLabel(it)}`,'plan-action',[{id:sid,before,after},{id:'pa|'+d,before:pb,after:pa}]))toast('Portant rempli · plan de masse mis à jour');
+  if(commit(`Plan d'action ${sid}${after.equip==='double'?' · barre '+(bar+1):''} : rempli avec ${itemLabel(it)}`,'plan-action',[{id:sid,before,after},{id:'pa|'+d,before:pb,after:pa}]))toast('Portant rempli · plan de masse mis à jour');
 }
 const sameProduct=(x,y)=>x.pub===y.pub&&catKey(x)===catKey(y)&&x.st===y.st&&(x.promo||null)===(y.promo||null)&&JSON.stringify(x.sils||[])===JSON.stringify(y.sils||[])&&(x.note||'')===(y.note||'');
 async function paToggleDone(sid){
@@ -2056,11 +2074,12 @@ async function deleteItem(src,iid){
     commit(`Bins : retiré ${itemLabel(it)}`,'bins',[{id:'bins',before,after}])}
   else paCommitPlan(paCreateDate,p=>{p.prep=p.prep.filter(x=>x.id!==iid);for(const k in p.racks){const r=p.racks[k];r.items=r.items.filter(x=>!(x.src==='prep'&&x.id===iid))}},`Prep : retiré ${itemLabel(it)}`);
 }
+const barTag=x=>x&&x.bar!=null?`<span class="tag barT">Barre ${x.bar+1}</span>`:'';
 function itemRow(src,it,opts){opts=opts||{};const col=pubColor(it)||'#94a3b8';const used=opts.used!=null?opts.used:0;
   const pk=paPick&&paPick.src===src&&paPick.iid===it.id;
-  return`<div class="item${opts.drag?' pickable dragrow':''}${pk?' picked':''}" ${opts.drag?`data-drag data-act="noop" data-src="${src}" data-iid="${it.id}" title="Glisser vers une cellule"`:''}>
+  return`<div class="item${opts.drag?' pickable dragrow':''}${pk?' picked':''}${used?' usedOk':''}" ${opts.drag?`data-drag data-act="noop" data-src="${src}" data-iid="${it.id}" title="Glisser vers une cellule"`:''}>
     ${opts.drag?`<span class="grip">⠿</span><span class="tag ${src==='bin'?'B':'P'}">${src==='bin'?'B':'P'}</span>`:`<span class="dot" style="background:${col}"></span>`}${promoMini(it)}<span class="grow"><b>${esc(itemLabel(it))}</b>
-    <small>${[itemSub(it),used?`${used} portant${used>1?'s':''}`:''].filter(Boolean).map(esc).join(' · ')}</small></span>
+    <small>${[itemSub(it),used?`posé sur ${used} portant${used>1?'s':''}`:''].filter(Boolean).map(esc).join(' · ')}</small></span>${used?`<span class="okMark" title="Déjà posé">${ic('check')}</span>`:''}
     ${opts.edit?`<button class="ib" data-act="pitem-edit" data-src="${src}" data-iid="${it.id}" title="Modifier">✎</button><button class="ib" data-act="pitem-del" data-src="${src}" data-iid="${it.id}" title="Retirer">✕</button>`:''}</div>`}
 
 /* Glisser-déposer d'un article (poignée ⠿) vers une cellule du plan */
@@ -2080,13 +2099,14 @@ function idragMove(e){
   idrag.ghost.style.transform=`translate(${e.clientX+12}px,${e.clientY-22}px)`;
   idrag.ghost.style.visibility='hidden';const hit=document.elementFromPoint(e.clientX,e.clientY);idrag.ghost.style.visibility='';
   const g=hit&&hit.closest&&hit.closest('#plan .slot');const t=g?g.dataset.id:null;
+  {const tc=t&&state.content[t];const nb=tc&&tc.equip==='double'?barHalf(t,e.clientX,e.clientY):null;if(nb!==idrag.bar||t!==idrag.target){idrag.bar=nb;const it=findItem(idrag.src,idrag.iid);idrag.ghost.textContent=itemLabel(it)+(nb!=null?`  →  Barre ${nb+1} (${nb?'bas':'haut'})`:'')}}
   if(t!==idrag.target){svg.querySelectorAll('.slot.drop').forEach(n=>n.classList.remove('drop'));idrag.target=t;if(t){const n=svg.querySelector(`.slot[data-id="${t}"]`);if(n)n.classList.add('drop')}}
 }
 function idragEnd(cancel){
   if(!idrag)return;const d=idrag;idrag=null;if(d.ghost)d.ghost.remove();
   svg.querySelectorAll('.slot.drop').forEach(n=>n.classList.remove('drop'));
   if(!d.on){setPaPick(paPick&&paPick.src===d.src&&paPick.iid===d.iid?null:{src:d.src,iid:d.iid});return} // simple toucher = mode « touchez la cellule »
-  if(!cancel&&d.target){paAssign(d.target,d.src,d.iid);if(window.innerWidth<=900)panel.classList.remove('closed')}
+  if(!cancel&&d.target){paAssign(d.target,d.src,d.iid,d.bar);if(window.innerWidth<=900)panel.classList.remove('closed')}
 }
 $('#panel').addEventListener('pointermove',idragMove);
 $('#panel').addEventListener('pointerup',()=>idragEnd(false));
@@ -2180,9 +2200,9 @@ function paCreatePanel(grab){
   const all=p.prep.map(it=>['prep',it]).concat(state.bins.items.map(it=>['bin',it]));
   let h=`${grab}${phead(s)}${lockNote}${emptyCell?'<div class="note">Portant vide : glissez un article dessus pour le remplir.</div>':recapHTML(s,c)}
     <div class="inl"><h3>Refill prévu</h3><button class="plink" data-act="paform">${paForm?'Masquer le portant':'Modifier le portant'}</button></div>
-    ${r.items.length?`<div class="items">${r.items.map(x=>{const it=findItem(x.src,x.id);return`<div class="item"><span class="tag ${x.src==='bin'?'B':'P'}">${x.src==='bin'?'Bin':'Prep'}</span>${promoMini(it)}
+    ${r.items.length?`<div class="items">${r.items.slice().sort((a,b)=>(a.bar||0)-(b.bar||0)).map(x=>{const it=findItem(x.src,x.id);return`<div class="item"><span class="tag ${x.src==='bin'?'B':'P'}">${x.src==='bin'?'Bin':'Prep'}</span>${barTag(x)}${promoMini(it)}
       <span class="grow"><b>${esc(itemLabel(it))}</b>${it&&itemSub(it)?`<small>${esc(itemSub(it))}</small>`:''}</span>
-      <button class="ib" data-act="punassign" data-src="${x.src}" data-iid="${x.id}" title="Retirer" ${dis}>✕</button></div>`}).join('')}</div>`
+      <button class="ib" data-act="punassign" data-src="${x.src}" data-iid="${x.id}" ${x.bar!=null?`data-bar="${x.bar}"`:''} title="Retirer" ${dis}>✕</button></div>`}).join('')}</div>`
       :'<p class="empty">Aucun refill sur ce portant.</p>'}
     <button class="plink" data-act="paddopen" ${dis}>${paAddOpen?'− Fermer la liste':'+ Ajouter un article ici'}</button>
     ${paAddOpen?(all.length?`<div class="items">${all.map(([src,it])=>`<div class="item pickable" data-act="paddhere" data-src="${src}" data-iid="${it.id}"><span class="tag ${src==='bin'?'B':'P'}">${src==='bin'?'B':'P'}</span><span class="grow"><b>${esc(itemLabel(it))}</b>${itemSub(it)?`<small>${esc(itemSub(it))}</small>`:''}</span></div>`).join('')}</div>`:'<p class="empty">Ajoutez d\'abord des articles en prep ou en bin.</p>'):''}
@@ -2227,7 +2247,7 @@ function paRefillPanel(grab){
   const c=state.content[s.id],r=paRack(d,s.id);
   if(!r||!p){panel.innerHTML=`${grab}${phead(s)}${recapHTML(s,c)}<p class="empty" style="margin-top:12px">Pas de refill prévu sur ce portant.</p>`;return}
   const lines=r.items.map(x=>{const it=x.snap||(x.src==='bin'?state.bins.items.find(i=>i.id===x.id):p.prep.find(i=>i.id===x.id));
-    return`<div class="item"><span class="tag ${x.src==='bin'?'B':'P'}">${x.src==='bin'?'Bin':'Prep'}</span>${promoMini(it)}<span class="grow"><b>${esc(itemLabel(it))}</b>${it&&itemSub(it)?`<small>${esc(itemSub(it))}</small>`:''}</span></div>`});
+    return`<div class="item"><span class="tag ${x.src==='bin'?'B':'P'}">${x.src==='bin'?'Bin':'Prep'}</span>${barTag(x)}${promoMini(it)}<span class="grow"><b>${esc(itemLabel(it))}</b>${it&&itemSub(it)?`<small>${esc(itemSub(it))}</small>`:''}</span></div>`});
   panel.innerHTML=`${grab}${phead(s)}${recapHTML(s,c)}
     <div class="sec"><h3>À refill</h3><div class="items">${lines.join('')||'<p class="empty">Aucun article précisé.</p>'}</div>
     ${(r.note||'').trim()?`<div class="mlabel">Message</div><div class="msgbox" style="margin-top:0">${esc(r.note)}</div>`:''}
@@ -3918,7 +3938,7 @@ panel.addEventListener('click',e=>{
   const s=slotById(sel);if(!s)return;
   if(act==='mchk'){merchToggle(s.id,b.dataset.k);return}
   if(act==='pnote-ok'){const v=(panel.querySelector('#pNote')||{}).value||'';paSetNote(s.id,v);toast('Message validé');return}
-  if(act==='punassign'){paUnassign(s.id,b.dataset.src,b.dataset.iid);return}
+  if(act==='punassign'){paUnassign(s.id,b.dataset.src,b.dataset.iid,b.dataset.bar!=null?+b.dataset.bar:null);return}
   if(act==='paddhere'){paAssign(s.id,b.dataset.src,b.dataset.iid);paAddOpen=false;renderPanel();return}
   if(act==='paddopen'){paAddOpen=!paAddOpen;renderPanel();return}
   if(act==='rdone'){paToggleDone(s.id);return}
