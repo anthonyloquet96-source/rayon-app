@@ -1166,7 +1166,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v8.6</div>
+<div id="appVer">v8.7</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1866,16 +1866,16 @@ const fmtEUR=n=>n==null||isNaN(n)?'':(+n).toFixed(2).replace('.',',')+' €';
 const promoById=id=>id&&state.promos?state.promos.articles.find(a=>a.id===id):null;
 const promoTag=a=>!a?'':a.type==='PSP'?fmtEUR(a.prix):a.pct?`-${a.pct} %`:'';
 function promoMini(x){const a=x&&promoById(x.promo);if(!a)return'';
-  return`<span class="pMini" title="${esc(a.nom||a.type)}">${a.photo?`<img src="${a.photo}" alt="">`:`<i>${esc(a.type)}</i>`}</span>`}
+  return`<span class="pMini" title="${esc(promoName(a)||a.type)}">${a.photo?`<img src="${a.photo}" alt="">`:`<i>${esc(a.type)}</i>`}</span>`}
 function promoCard(x){const a=x&&promoById(x.promo);if(!a)return'';
-  return`<div class="pCard"><span class="pCardPh">${a.photo?`<img src="${a.photo}" alt="">`:ic('cam')}</span><span class="grow"><small>${esc(a.type)}</small><b>${esc(a.nom||itemLabel(a))}</b>${promoTag(a)?`<em>${esc(promoTag(a))}</em>`:''}</span></div>`}
+  return`<div class="pCard"><span class="pCardPh">${a.photo?`<img src="${a.photo}" alt="">`:ic('cam')}</span><span class="grow"><small>${esc(a.type)}</small><b>${esc(promoName(a))}</b>${promoTag(a)?`<em>${esc(promoTag(a))}</em>`:''}</span></div>`}
 // Choisir un article PSP / BW existant (onglet Promotions). Renvoie l'id, '' pour « aucun », ou undefined si annulé.
 async function pickPromo(type,cur){
   const L=state.promos.articles.filter(a=>a.type===type).sort(binSort);
   if(!L.length){toast(`Aucun article ${type} dans Promotions : ajoutez-les pour pouvoir les choisir`);return undefined}
   let chosen;
   const r=await dialog({title:`Quel article ${type} ?`,wide:true,body:`<p class="note" style="margin:0 0 10px">Choisissez l'article de l'onglet Promotions.</p>
-    <div class="prmGrid pick">${L.map(a=>`<button type="button" class="prmTile${a.id===cur?' on':''}" data-pick="${a.id}"><span class="prmPh">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}</span>`}</span>${promoTag(a)?`<span class="prmPct">${esc(promoTag(a))}</span>`:''}<span class="prmLab"><b>${esc(a.nom||itemLabel(a))}</b></span></button>`).join('')}</div>`,
+    <div class="prmGrid pick">${L.map(a=>`<button type="button" class="prmTile${a.id===cur?' on':''}" data-pick="${a.id}"><span class="prmPh">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}</span>`}</span>${promoTag(a)?`<span class="prmPct">${esc(promoTag(a))}</span>`:''}<span class="prmLab"><b>${esc(promoName(a))}</b></span></button>`).join('')}</div>`,
     buttons:[{label:'Annuler',value:'cancel'},{label:'Aucun article précis',value:'none'},{label:'ok',value:'pick',cls:'hidden'}],
     onOpen:d=>{d.querySelector('.dbody').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;e.preventDefault();chosen=b.dataset.pick;d.close('2')})}});
   if(r.value==='pick')return chosen;if(r.value==='none')return'';return undefined}
@@ -1885,7 +1885,7 @@ function applyPromoTo(a,id){a.promo=id||null;const p=promoById(id);if(!p)return;
   if(p.type==='BW'&&p.pct)a.remise=-p.pct}
 async function choosePromoForSlot(sid,i){const a0=state.content[sid]&&state.content[sid].a[i];if(!a0||!(a0.st==='PSP'||a0.st==='BW'))return;
   const id=await pickPromo(a0.st,a0.promo);if(id===undefined)return;
-  editContent(sid,c=>{const a=c.a[i];if(a)applyPromoTo(a,id)},()=>`${sid}${i?' (barre 2)':''} : article ${a0.st} → ${id?(promoById(id).nom||'choisi'):'aucun'}`)}
+  editContent(sid,c=>{const a=c.a[i];if(a)applyPromoTo(a,id)},()=>`${sid}${i?' (barre 2)':''} : article ${a0.st} → ${id?(promoName(promoById(id))||'choisi'):'aucun'}`)}
 function itemLabel(it){if(!it)return'Article retiré';let p=[silsShort(it),catShort(it),it.pub&&PUB[it.pub].l].filter(Boolean).join(' ');
   {const pr=it.promo&&promoById(it.promo);if(pr&&pr.nom)p=pr.nom+(p?' · '+p:'')}
   return [it.st==='BW'?'BW':it.st==='PSP'?'PSP':'',p].filter(Boolean).join(' · ')||it.note||'Article'}
@@ -2069,7 +2069,7 @@ async function editItem(src,iid){
   const ch=(f,opts,v)=>chips(0,f,opts,v,'').replace(/<button /g,'<button type="button" ');
   const body=()=>`<div class="lbl">Public</div>${ch('pub',PUBLICS,it.pub)}<div class="lbl">Catégorie</div>${ch('cat',CATS,catsOf(it))}<div class="hint" style="font-size:12px;color:var(--muted);margin-top:4px">Plusieurs catégories possibles</div>
     <div class="lbl">Silhouette(s)</div>${ch('sil',silFor(it.pub),it.sils)}<div class="lbl">Statut</div>${ch('st',STATUTS,it.st)}
-    ${it.st==='PSP'||it.st==='BW'?(()=>{const L=state.promos.articles.filter(a=>a.type===it.st).sort(binSort);return`<div class="lbl">Article ${esc(it.st)} (onglet Promotions)</div>${L.length?`<div class="prmGrid pick small">${L.map(a=>`<button type="button" class="prmTile${a.id===it.promo?' on':''}" data-f="promo" data-v="${a.id}"><span class="prmPh">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}</span>`}</span>${promoTag(a)?`<span class="prmPct">${esc(promoTag(a))}</span>`:''}<span class="prmLab"><b>${esc(a.nom||itemLabel(a))}</b></span></button>`).join('')}</div>`:`<p class="empty">Aucun article ${esc(it.st)} dans Promotions.</p>`}`})():''}
+    ${it.st==='PSP'||it.st==='BW'?(()=>{const L=state.promos.articles.filter(a=>a.type===it.st).sort(binSort);return`<div class="lbl">Article ${esc(it.st)} (onglet Promotions)</div>${L.length?`<div class="prmGrid pick small">${L.map(a=>`<button type="button" class="prmTile${a.id===it.promo?' on':''}" data-f="promo" data-v="${a.id}"><span class="prmPh">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}</span>`}</span>${promoTag(a)?`<span class="prmPct">${esc(promoTag(a))}</span>`:''}<span class="prmLab"><b>${esc(promoName(a))}</b></span></button>`).join('')}</div>`:`<p class="empty">Aucun article ${esc(it.st)} dans Promotions.</p>`}`})():''}
     <div class="lbl">Quantité (facultatif)</div><input type="number" inputmode="numeric" min="0" id="itQty" value="${it.qty!=null?it.qty:''}">
     <div class="lbl">Précision (facultatif)</div><input type="text" id="itNote" maxlength="80" value="${esc(it.note||'')}" placeholder="ex. couleur, modèle…">`;
   const{value,dlg}=await dialog({title:(cur?'Modifier':'Ajouter')+(isBin?' · bin':' · prep'),body:body(),wide:true,
@@ -3661,7 +3661,7 @@ function renderPromos(){
   const rule=r=>`<div class="prmRule"><span class="dot" style="background:${r.pub&&PUB[r.pub]?PUB[r.pub].c:'#111'}"></span><span class="grow"><b>${esc(promoScope(r))}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</span>
     <button class="ibtn" data-pact="redit" data-id="${r.id}" ${dis} title="Modifier">${ic('edit')}</button><button class="ibtn" data-pact="rdel" data-id="${r.id}" ${dis} title="Retirer">${ic('trash')}</button></div>`;
   const tile=a=>`<button class="prmTile" data-pact="aview" data-id="${a.id}"><span class="prmPh">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}</span>`}</span>
-    ${promoTag(a)?`<span class="prmPct">${esc(promoTag(a))}</span>`:''}<span class="prmLab"><b>${esc(a.nom||itemLabel(a))}</b><small>${esc(a.nom?[silsShort(a),catShort(a),a.pub&&PUB[a.pub]?PUB[a.pub].l:''].filter(Boolean).join(' '):'')}</small></span></button>`;
+    ${promoTag(a)?`<span class="prmPct">${esc(promoTag(a))}</span>`:''}<span class="prmLab"><b>${esc(promoName(a))}</b><small>${esc(a.nom?[silsShort(a),catShort(a),a.pub&&PUB[a.pub]?PUB[a.pub].l:''].filter(Boolean).join(' '):'')}</small></span></button>`;
   const sec=(code,def)=>{const L=P.articles.filter(a=>a.type===code).sort(promoSort);const lb=stLabel(code);
     return`<section class="prmSec"><div class="prmHead"><h2>${esc(code)}${lb?` <small>${esc(lb)}</small>`:''}</h2><span class="prmHint">${code==='PSP'?'prix fixe non remisé · 4,99 / 9,99 / 14,99 €':`généralement -${def} %`} · articles uniques avec photo</span><span class="grow"></span>
       <button class="btn primary" data-pact="aadd" data-type="${code}" ${dis}>+ Article</button></div>
@@ -3680,7 +3680,7 @@ $('#promosIn').addEventListener('click',e=>{const b=e.target.closest('[data-pact
 function promoCommit(label,fn){const before=clone(state.promos),after=clone(before);fn(after);after.updatedAt=new Date().toISOString();after.updatedBy=user||'(inconnu)';
   return commit(label,'promos',[{id:'promos',before,after}])}
 async function delPromo(list,id){if(!canEdit())return;const x=state.promos[list].find(r=>r.id===id);if(!x)return;
-  const lab=list==='remises'?`-${x.pct} % · ${promoScope(x)}`:(x.nom||itemLabel(x));
+  const lab=list==='remises'?`-${x.pct} % · ${promoScope(x)}`:promoName(x);
   if(!await confirmDlg('Retirer ?',`<p><b>${esc(lab)}</b> sera retiré des promotions. Vous pourrez annuler.</p>`,'Retirer','danger'))return;
   promoCommit(`Promotions : retiré ${lab}`,p=>{p[list]=p[list].filter(r=>r.id!==id)})}
 const pctChips=(cur,withNone)=>`<div class="chips">${withNone?`<button type="button" class="chip${!cur?' on':''}" data-f="pct" data-v="">Aucune</button>`:''}${PROMO_LEVELS.map(p=>`<button type="button" class="chip${cur===p?' on':''}" data-f="pct" data-v="${p}">-${p} %</button>`).join('')}</div>
@@ -3735,6 +3735,9 @@ function cutoutCanvas(src,tol){
   let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=a[y*W+x];d[(y*W+x)*4+3]=Math.round(v*255);if(v>.5){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   ctx.putImageData(id,0,0);const m=6;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W-1,x1+m);y1=Math.min(H-1,y1+m);
   const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(src,x0,y0,out.width,out.height,0,0,out.width,out.height);return out}
+const PROMO_TAILLES=['XS','S','M','L','XL','XXL','3XL'];
+/* Intitulé d'un article promo : désignation (ou genre/catégorie/silhouette) + tailles si précisées (sinon toutes tailles) */
+const promoName=a=>{if(!a)return'';const t=(a.tailles||[]).length?' · '+a.tailles.join(' / '):'';return(a.nom||itemLabel(a))+t};
 async function editPromoArticle(id,type){
   if(!canEdit())return;const cur=id?clone(state.promos.articles.find(r=>r.id===id)):null;
   const a=cur||{id:'A-'+uuid().slice(0,8),type,nom:'',pub:null,cat:null,sils:[],pct:type==='BW'?(Math.abs(state.settings.remiseBW||50)):null,prix:null,note:'',photo:null,addedAt:new Date().toISOString()};
@@ -3749,7 +3752,8 @@ async function editPromoArticle(id,type){
       <div class="inl" style="margin-top:8px;gap:8px"><span style="font-size:13px;color:var(--muted)">Autre prix :</span><input type="text" inputmode="decimal" id="pmPrix" value="${a.prix!=null&&!PSP_PRICES.includes(a.prix)?String(a.prix).replace('.',','):''}" style="width:100px" placeholder="€"></div><input type="hidden" id="pmPct" value="">`
       :`<div class="lbl">Remise</div>${pctChips(a.pct,true)}`}
     <div class="lbl">Genre</div>${ch('pub',PUBLICS,a.pub)}<div class="lbl">Catégorie</div>${ch('cat',CATS,catsOf(a))}<div class="lbl">Silhouette(s)</div>${ch('sil',silFor(a.pub),a.sils)}
-    <div class="lbl">Précision (facultatif)</div><input type="text" id="pmNote" maxlength="80" value="${esc(a.note||'')}" placeholder="ex. taille M seulement, emplacement…">`;
+    <div class="lbl">Taille(s) <small style="font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0">· aucune = toutes tailles</small></div><div class="chips">${PROMO_TAILLES.map(t=>`<button type="button" class="chip${(a.tailles||[]).includes(t)?' on':''}" data-f="tl" data-v="${t}">${t}</button>`).join('')}</div>
+    <div class="lbl">Précision (facultatif)</div><input type="text" id="pmNote" maxlength="80" value="${esc(a.note||'')}" placeholder="ex. emplacement, couleur…">`;
   const keep=d=>({nom:d.querySelector('#pmNom').value,p:d.querySelector('#pmPct').value,n:d.querySelector('#pmNote').value,x:(d.querySelector('#pmPrix')||{}).value});
   const put=(d,k)=>{d.querySelector('#pmNom').value=k.nom;d.querySelector('#pmPct').value=k.p;d.querySelector('#pmNote').value=k.n;const px=d.querySelector('#pmPrix');if(px&&k.x!=null)px.value=k.x};
   const process=()=>{const c=imgCanvas(srcImg,620);if(keepBg){a.photo=c.toDataURL('image/jpeg',.82);return}
@@ -3758,7 +3762,7 @@ async function editPromoArticle(id,type){
     buttons:[{label:'Annuler',value:null},{label:cur?'Enregistrer':'Ajouter',value:'ok',cls:'primary'}],
     onOpen:d=>{const box=d.querySelector('.dbody');const rer=()=>{const k=keep(d);box.innerHTML=body();put(d,k)};
       box.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();const k=keep(d);
-        const f=b.dataset.f,v=b.dataset.v;if(f==='phdel'){a.photo=null;srcImg=null}else if(f==='prix'){a.prix=+v;k.x=''}else if(f==='pct'){a.pct=v?+v:null;k.p=''}else if(f==='sil')a.sils=a.sils.includes(v)?a.sils.filter(x=>x!==v):sortSils(a.sils.concat(v));else if(f==='cat')a.cat=catToggle(a.cat,v);else a[f]=a[f]===v?null:v;
+        const f=b.dataset.f,v=b.dataset.v;if(f==='phdel'){a.photo=null;srcImg=null}else if(f==='prix'){a.prix=+v;k.x=''}else if(f==='pct'){a.pct=v?+v:null;k.p=''}else if(f==='tl'){const T=a.tailles||[];a.tailles=(T.includes(v)?T.filter(x=>x!==v):T.concat(v)).sort((x,y)=>PROMO_TAILLES.indexOf(x)-PROMO_TAILLES.indexOf(y));if(!a.tailles.length)delete a.tailles}else if(f==='sil')a.sils=a.sils.includes(v)?a.sils.filter(x=>x!==v):sortSils(a.sils.concat(v));else if(f==='cat')a.cat=catToggle(a.cat,v);else a[f]=a[f]===v?null:v;
         box.innerHTML=body();put(d,k)});
       box.addEventListener('change',async e=>{if(e.target.matches('[data-ph]')&&e.target.files[0]){try{srcImg=await loadImageFile(e.target.files[0]);process();rer()}catch(err){toast(err.message)}}
         else if(e.target.id==='pmKeep'){keepBg=e.target.checked;process();rer()}
@@ -3769,11 +3773,11 @@ async function editPromoArticle(id,type){
   if(a.type==='PSP')a.pct=null;
   a.nom=dlg.querySelector('#pmNom').value.trim();a.note=dlg.querySelector('#pmNote').value.trim();
   if(!a.photo&&!a.nom&&!a.pub&&!a.cat&&!a.sils.length){toast('Article vide : rien enregistré');return}
-  promoCommit(`${type} : ${cur?'modifié':'ajouté'} ${a.nom||itemLabel(a)}`,p=>{const i=p.articles.findIndex(x=>x.id===a.id);if(i>=0)p.articles[i]=a;else p.articles.push(a)});
+  promoCommit(`${type} : ${cur?'modifié':'ajouté'} ${promoName(a)}`,p=>{const i=p.articles.findIndex(x=>x.id===a.id);if(i>=0)p.articles[i]=a;else p.articles.push(a)});
 }
 async function viewPromoArticle(id){const a=state.promos.articles.find(r=>r.id===id);if(!a)return;
   const det=[a.pub&&PUB[a.pub]?PUB[a.pub].l:'',catLong(a),silsLong(a)].filter(Boolean).join(' · ');
-  const r=await dialog({title:a.nom||itemLabel(a),wide:true,body:`<div class="prmBig">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}<small>Pas de photo</small></span>`}${promoTag(a)?`<span class="prmPct big">${esc(promoTag(a))}</span>`:''}</div>
+  const r=await dialog({title:promoName(a),wide:true,body:`<div class="prmBig">${a.photo?`<img src="${a.photo}" alt="">`:`<span class="prmNo">${ic('cam')}<small>Pas de photo</small></span>`}${promoTag(a)?`<span class="prmPct big">${esc(promoTag(a))}</span>`:''}</div>
     <div class="prmInfo"><span class="tag">${esc(a.type)}</span>${det?`<b>${esc(det)}</b>`:''}${a.note?`<span>${esc(a.note)}</span>`:''}<small>Ajouté le ${esc(fmtD(a.addedAt))}</small></div>`,
     buttons:[{label:'Fermer',value:null},...(canEdit(true)?[{label:'Retirer',value:'del',cls:'danger'},{label:'Modifier',value:'edit',cls:'primary'}]:[])]});
   if(r.value==='edit')editPromoArticle(id);else if(r.value==='del')delPromo('articles',id)}
