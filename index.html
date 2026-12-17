@@ -758,6 +758,7 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 @keyframes bacFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.25)}}
 .mbBtn{display:inline-flex;align-items:center;gap:10px;background:#FA5400;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:15px;padding:0 20px 0 8px;min-height:50px;cursor:pointer;box-shadow:0 8px 22px rgba(250,84,0,.35)}
 .mbBtn span{width:36px;height:36px;border-radius:50%;background:#111;display:grid;place-items:center}.mbBtn .ic{width:19px;height:19px}
+.rotRow.oui{box-shadow:inset 3px 0 0 #00c853}.rotRow .ust3 button.v.on{background:#00c853;color:#fff;border-color:#00c853}.rotRow.non{box-shadow:inset 3px 0 0 #d93a35}
 .rotBtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;border:2px solid #d7f5e3;background:#fff;border-radius:8px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer;min-height:64px}
 .rotBtn .grow{display:flex;flex-direction:column;gap:2px}.rotBtn b{font-size:16px}.rotBtn small{font-size:12px;color:#666}
 .rotR{flex:none;width:38px;height:38px;border-radius:50%;background:#00c853;color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff,0 0 0 5px #00c853}
@@ -1165,7 +1166,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v8.2</div>
+<div id="appVer">v8.3</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -2005,7 +2006,9 @@ function paUnits(d){
 }
 // Un portant est « fait » quand il est marqué fait, ou quand tous ses articles sont traités (✓ ou biné).
 function paRackDone(d,sid){const p=getPlan(d),r=paRack(d,sid);if(!r)return false;if(r.done)return true;
-  const bn=(p&&p.binned)||{},ir=(p&&p.irefill)||{};return r.items.length>0&&r.items.every(x=>bn[x.src+':'+x.id]||ir[x.src+':'+x.id])}
+  const bn=(p&&p.binned)||{},ir=(p&&p.irefill)||{};
+  if(!r.items.length&&r.rotation){const R=rotEntries(d).filter(x=>x.sid===sid);return R.length>0&&R.every(x=>x.st&&x.st.v==='oui')}
+  return r.items.length>0&&r.items.every(x=>bn[x.src+':'+x.id]||ir[x.src+':'+x.id])}
 function paRefillSummary(d){const pl=getPlan(d);const el=pl&&pl.final?paRefillSlots(d):[];const u=paUnits(d);const done=u.filter(x=>x.st!=='todo').length;
   return{tot:u.length,done,pct:u.length?Math.round(done/u.length*100):0,el,units:u,rdone:el.filter(sl=>paRackDone(d,sl.id)).length}}
 // Ajoute un produit aux bins (sans quantité) s'il n'y est pas déjà.
@@ -2195,10 +2198,17 @@ function drawPALayer(root){
     // Pastilles P / B / !
     const small=Math.min(s.w,s.h)<20,r0=small?5:7.5;const vert=s.h>s.w*1.3;
     let x,y;if(!vert&&sh.t==='c'){x=s.x+sh.cx-sh.r*.72;y=s.y+sh.cy-sh.r*.72}else if(!vert){x=s.x+sh.x+(small?1:4);y=s.y+sh.y-(small?1:2)}else{x=s.x+(small?3:9);y=s.y+(small?3:9)}
-    const marks=done?[['✓','#16a34a']]:[r.prep&&['P',PCOL.P],r.bin&&['B',PCOL.B]].filter(Boolean);
-    if(rot&&!done)marks.push(['R',PCOL.R]);
-    if(note)marks.push(['!',PCOL.M]);
-    for(const[t,c]of marks){E('circle',{cx:x,cy:y,r:r0,fill:c,stroke:'#fff','stroke-width':1.4},g);T(g,x,y+.3,t,{'font-size':small?6.5:9.5,'font-weight':800,fill:t==='P'?'#422006':'#fff'});x+=r0*2+1}
+    const dot=(t,c,px,py)=>{E('circle',{cx:px,cy:py,r:r0,fill:c,stroke:'#fff','stroke-width':1.4},g);T(g,px,py+.3,t,{'font-size':small?6.5:9.5,'font-weight':800,fill:t==='P'?'#422006':'#fff'})};
+    const cc=state.content[s.id],rd=(p&&p.rotDone)||{},rotLeft=i=>rotBars(r).includes(i)&&!(rd[pidOf(s.id)+':'+i]&&rd[pidOf(s.id)+':'+i].v==='oui');
+    if(cc&&cc.equip==='double'&&!done){ // pastilles posées sur la barre concernée
+      const W=vert?s.h:s.w,H=vert?s.w:s.h,gap=3,bh=(H-gap*3)/2,G=(lx,ly)=>vert?[s.x+ly,s.y+s.h-lx]:[s.x+lx,s.y+ly];
+      for(const i of[0,1]){const its=r.items.filter(x=>x.bar===i||(x.bar==null&&i===0));
+        const mk=[its.some(x=>x.src==='prep')&&['P',PCOL.P],its.some(x=>x.src==='bin')&&['B',PCOL.B],rotLeft(i)&&['R',PCOL.R],i===0&&note&&['!',PCOL.M]].filter(Boolean);
+        let lx=3+r0*.9;const ly=gap+i*(bh+gap)+Math.min(r0*.9,bh/2);for(const[t,c]of mk){const[px,py]=G(lx,ly);dot(t,c,px,py);lx+=r0*2+1}}}
+    else{const marks=done?[['✓','#16a34a']]:[r.prep&&['P',PCOL.P],r.bin&&['B',PCOL.B]].filter(Boolean);
+      if(rot&&!done&&!(r.rotation===true&&rd[pidOf(s.id)]&&rd[pidOf(s.id)].v==='oui'))marks.push(['R',PCOL.R]);
+      if(note)marks.push(['!',PCOL.M]);
+      for(const[t,c]of marks){dot(t,c,x,y);x+=r0*2+1}}
   }
 }
 
@@ -2251,6 +2261,11 @@ function unitRows(units,dis){
       <span class="ust3">${b('refill','✓','v')}${b('todo','X','x')}${b('binned','Biner','bn')}</span></div>`}).join('');
 }
 /* Panneau : refill du matin */
+function rotEntries(d){const p=getPlan(d);if(!p)return[];const out=[],rd=p.rotDone||{};
+  for(const s of state.layout.slots){const pid=pidOf(s.id),r=p.racks[pid];if(!r||!r.rotation)continue;const c=state.content[s.id],dbl=c&&c.equip==='double';
+    const bars=dbl?rotBars(r):[null];for(const b of bars){const key=pid+(b!=null&&dbl?':'+b:'');const a=c&&c.a[b||0];
+      out.push({key,sid:s.id,bar:dbl?b:null,name:(a&&!isEmptyA(a)?itemLabel(a):rackName(c)||s.name),place:s.name,st:rd[key]||null})}}
+  return out}
 function paRefillPanel(grab){
   const d=paRefillDate,p0=getPlan(d),p=p0&&p0.final?p0:null,dis=canEdit(true)?'':'disabled';const s=sel&&slotById(sel);
   const ds=finalDates();
@@ -2267,6 +2282,10 @@ function paRefillPanel(grab){
       ${pu.length?`<div class="lbl"><span class="tag P">P</span>Prep</div><div class="items">${unitRows(pu,dis)}</div>`:''}
       ${bu.length?`<div class="lbl" style="margin-top:12px"><span class="tag B">B</span>Bin</div><div class="items">${unitRows(bu,dis)}</div>`:''}
       ${!pu.length&&!bu.length?'<p class="empty">Aucun article.</p>':''}
+      ${(()=>{const R=rotEntries(d);if(!R.length)return'';const ok=R.filter(x=>x.st&&x.st.v==='oui').length;
+        return`<h3 style="margin:18px 0 4px;display:flex;align-items:center;gap:8px"><span class="rotR" style="width:24px;height:24px;font-size:13px;box-shadow:none">R</span>Rotations <small style="font-weight:600;color:var(--muted);font-size:13px">${ok}/${R.length} faites</small></h3>
+          <div class="items">${R.map(x=>`<div class="item rotRow${x.st?' '+x.st.v:''}"><span class="grow pickable" data-act="rotsee" data-sid="${x.sid}"><b>${esc(x.name)}</b><small>${esc(x.place)}${x.bar!=null?` · barre ${x.bar+1}`:''}${x.st?` · ${esc(x.st.by)} ${fmtT(Date.parse(x.st.at))}`:''}</small></span>
+            <span class="ust3"><button class="v${x.st&&x.st.v==='oui'?' on':''}" data-act="rotst" data-key="${x.key}" data-v="oui" ${dis}>Oui</button><button class="x${x.st&&x.st.v==='non'?' on':''}" data-act="rotst" data-key="${x.key}" data-v="non" ${dis}>Non</button></span></div>`).join('')}</div>`})()}
       <h3 style="margin:18px 0 0">Quantité totale refill</h3>
       ${p.refillTotal?`<div class="mdate ok" style="margin-top:8px"><b>${p.refillTotal.qty} pièce${p.refillTotal.qty>1?'s':''}</b><span>Validé par ${esc(p.refillTotal.by)} · ${fmtT(Date.parse(p.refillTotal.at))}</span></div>`:''}
       <div class="qrow"><input type="number" inputmode="numeric" min="0" id="rTotal" placeholder="Nombre de pièces" value="${p.refillTotal?p.refillTotal.qty:''}" ${dis}><button class="btn primary" data-act="rtotal" ${dis}>Valider</button></div>`}
@@ -3967,6 +3986,9 @@ panel.addEventListener('click',e=>{
   if(act==='gobins'){setMode('bins');return}
   if(act==='rnext'){paNextRefill();return}
   if(act==='ust'){paSetUnit(b.dataset.key,b.dataset.st);return}
+  if(act==='rotst'){if(!canEdit())return;const k=b.dataset.key,v=b.dataset.v,d=paRefillDate;const cur=((getPlan(d)||{}).rotDone||{})[k];
+    paCommitPlanAt(d,p=>{p.rotDone=p.rotDone||{};if(cur&&cur.v===v)delete p.rotDone[k];else p.rotDone[k]={v,by:user||'(inconnu)',at:new Date().toISOString()}},`Refill : rotation ${v==='oui'?'faite':'pas faite'}`);return}
+  if(act==='rotsee'){flashRack(b.dataset.sid);return}
   if(act==='usee'){const u=paUnits(paRefillDate).find(x=>x.key===b.dataset.key);if(u&&u.racks.length)u.racks.forEach(r=>flashRack(r.id));else toast('Cet article n\'est sur aucun portant');return}
   if(act==='rtotal'){const v=(panel.querySelector('#rTotal')||{}).value;paSetTotal(v);return}
   if(act==='rmove'){paMove=!paMove;updateBanner();renderPanel();return}
