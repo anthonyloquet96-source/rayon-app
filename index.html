@@ -777,6 +777,7 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .barPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bpk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:110px;border:2px solid #e5e5e5;border-left:8px solid var(--bc);background:#fff;border-radius:6px;padding:14px;font:inherit;text-align:left;cursor:pointer}
 .bpk:active{transform:scale(.98)}.bpk.sug{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.08)}.bpk b{font-family:var(--disp);text-transform:uppercase;font-size:28px;line-height:1}.bpk span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}.bpk em{font-style:normal;font-size:14px;font-weight:700;margin-top:auto}
+.chips.babySub{margin-top:6px;padding:8px;border-radius:8px;background:#ecfeff;border:1px dashed #67e8f9;animation:fadeUp .25s both}
 .promoTgl{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid #e5e5e5;background:#fff;border-radius:6px;padding:10px 12px;font:inherit;text-align:left;cursor:pointer}
 .promoTgl .grow{display:flex;flex-direction:column;gap:2px}.promoTgl b{font-size:14px}.promoTgl small{font-size:12px;color:#777}
 .ptPct{flex:none;background:#e0182d;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:5px 10px}
@@ -1173,7 +1174,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v9.2</div>
+<div id="appVer">v9.3</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1188,15 +1189,19 @@ window.onerror=function(m,src,l){var e=document.getElementById('nojsErr');if(e&&
 /* =========================================================
    Référentiels
    ========================================================= */
-const PUBLICS=[{v:'H',l:'Homme',s:'H',c:'#2563eb'},{v:'F',l:'Femme',s:'F',c:'#db2777'},{v:'B',l:'Boys',s:'Boys',c:'#0d9488'},{v:'G',l:'Girls',s:'Girls',c:'#9333ea'}];
+const PUBLICS=[{v:'H',l:'Homme',s:'H',c:'#2563eb'},{v:'F',l:'Femme',s:'F',c:'#db2777'},{v:'B',l:'Boys',s:'Boys',c:'#0d9488'},{v:'G',l:'Girls',s:'Girls',c:'#9333ea'},{v:'Y',l:'Baby',s:'Baby',c:'#0891b2'}];
+/* Baby : un seul bouton de genre, qui ouvre juste en dessous Baby boys / Baby girls (facultatif) */
+const BABY_SUB=[{v:'Y',l:'Baby (tous)',s:'Baby',c:'#0891b2'},{v:'YB',l:'Baby boys',s:'Baby B',c:'#0891b2'},{v:'YG',l:'Baby girls',s:'Baby G',c:'#0891b2'}];
+const isBaby=p=>typeof p==='string'&&p[0]==='Y';
+const pubMatch=(f,p)=>f===p||(f==='Y'&&isBaby(p));
 const CATS=[];
 const SILS=[['ML','Manches longues','ML'],['PANT','Pant','Pant'],['SHORT','Short','Short'],['TEE','Tee','Tee'],['DEB','Débardeur','Déb.'],
-  ['WU','Warm-up','WU',['B','G']],['BB','Baby','Baby',['B','G']],['BRA','Brassière','Bra'],['JKT','Jacket','Jkt'],['DOUD','Doudoune','Doud.']].map(([v,l,s,pubs])=>pubs?{v,l,s,pubs}:{v,l,s});
+  ['WU','Warm-up','WU',['B','G','Y','YB','YG']],['BRA','Brassière','Bra'],['JKT','Jacket','Jkt'],['DOUD','Doudoune','Doud.']].map(([v,l,s,pubs])=>pubs?{v,l,s,pubs}:{v,l,s});
 /* Silhouettes proposées selon le genre choisi (certaines sont réservées aux enfants) */
 const silFor=pub=>SILS.filter(o=>!o.pubs||!pub||o.pubs.includes(pub));
 const STATUTS=[{v:'PSP',l:'Statut 1'},{v:'BW',l:'Statut 2'}];
 const EQUIPS=[{v:'rounder',l:'Rounder'},{v:'barre',l:'Barre simple'},{v:'double',l:'Double barre'}];
-const PUB=Object.fromEntries(PUBLICS.map(p=>[p.v,p])),CAT={},SIL=Object.fromEntries(SILS.map(p=>[p.v,p]));
+const PUB=Object.fromEntries(PUBLICS.concat(BABY_SUB.slice(1)).map(p=>[p.v,p])),CAT={},SIL=Object.fromEntries(SILS.map(p=>[p.v,p]));
 const EQ=Object.fromEntries(EQUIPS.map(p=>[p.v,p]));
 const FIELD_LABEL={pub:'Public',cat:'Catégorie',sil:'Silhouette',st:'Statut'};
 
@@ -1336,6 +1341,9 @@ function normalize(st){
   // Migration v1 → v2 : la barre horizontale près des caisses est divisée en deux (son contenu passe sur la 1re).
 
   widenWalls(st.layout);
+  {const seen=new Set(),walk=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
+    if(Array.isArray(o.sils)&&o.sils.includes('BB')){o.sils=o.sils.filter(x=>x!=='BB');o.pub=o.pub==='B'?'YB':o.pub==='G'?'YG':'Y'}
+    for(const k in o)if(k!=='layout'&&k!=='photo')walk(o[k])};walk(st)}
   st.schema=SCHEMA;
   for(const s of st.layout.slots)if(!st.content[s.id])st.content[s.id]=s.kind==='wall'?{pid:newPid(),equip:'mural',a:[null,null]}:{pid:newPid(),equip:null,a:[null,null]};
   return st;
@@ -1527,7 +1535,7 @@ function drawInner(g,w,h,s,c){
 }
 /* Remise affichée sur le plan : la plus forte qui s'applique (jamais cumulée) */
 function remiseOf(a){if(isEmptyA(a))return 0;let best=0;const ac=catsOf(a),as=a.sils||[];
-  for(const r of state.promos.remises){if(!r.pct)continue;if(r.pub&&r.pub!==a.pub)continue;const rc=catsOf(r);if(rc.length&&!rc.some(x=>ac.includes(x)))continue;
+  for(const r of state.promos.remises){if(!r.pct)continue;if(r.pub&&!pubMatch(r.pub,a.pub))continue;const rc=catsOf(r);if(rc.length&&!rc.some(x=>ac.includes(x)))continue;
     if((r.sils||[]).length&&!r.sils.some(x=>as.includes(x)))continue;if(r.pct>best)best=r.pct}
   if(a.promo){const art=state.promos.articles.find(x=>x.id===a.promo);if(art&&art.type==='BW'&&+art.pct>best)best=+art.pct}
   return best}
@@ -3313,7 +3321,7 @@ $('#bohIn').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');
 function renderBacs(){
   const B=state.bacs,q=normName(bacQuery),nb=bacFilled(),tot=B.cols*B.rows;
   const fOn=bacF.pub.length||bacF.cat.length||bacF.sil.length||bacF.dort;
-  const lineOk=l=>(!bacF.pub.length||bacF.pub.includes(l.pub))&&(!bacF.cat.length||catsOf(l).some(c=>bacF.cat.includes(c)))&&(!bacF.sil.length||(l.sils||[]).some(x=>bacF.sil.includes(x)))&&(!q||normName(bacLineTxt(l)+' '+(l.note||'')).includes(q));
+  const lineOk=l=>(!bacF.pub.length||bacF.pub.some(f=>pubMatch(f,l.pub)))&&(!bacF.cat.length||catsOf(l).some(c=>bacF.cat.includes(c)))&&(!bacF.sil.length||(l.sils||[]).some(x=>bacF.sil.includes(x)))&&(!q||normName(bacLineTxt(l)+' '+(l.note||'')).includes(q));
   const match=code=>{if(!q&&!fOn)return null;if(q&&!fOn&&normName(code)===q)return true;const b=bacGet(code);if(bacF.dort&&!(bacAge(code)>=bacDorm()))return false;
     if(bacF.dort&&!bacF.pub.length&&!bacF.cat.length&&!bacF.sil.length&&!q)return!!b;return!!(b&&b.lignes&&b.lignes.some(lineOk))};
   const nDort=bacCodes().filter(c=>bacFull(c)&&bacAge(c)>=bacDorm()).length;
@@ -3894,9 +3902,10 @@ function eqIcon(v){
   return'<svg viewBox="0 0 34 18"><rect x="2" y="1" width="30" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2" y="10" width="30" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 }
 function chips(i,field,opts,cur,dis){
-  return`<div class="chips f-${field}">${opts.map(o=>{const on=Array.isArray(cur)?cur.includes(o.v):cur===o.v;
+  const babyRow=field==='pub'&&opts!==BABY_SUB&&isBaby(cur)&&opts.some(o=>o.v==='Y')?chips(i,'pub',BABY_SUB,cur,dis).replace('class="chips f-pub"','class="chips f-pub babySub"'):'';
+  return`<div class="chips f-${field}">${opts.map(o=>{const on=Array.isArray(cur)?cur.includes(o.v):(cur===o.v||(field==='pub'&&o.v==='Y'&&opts!==BABY_SUB&&isBaby(cur)));
     const pub=field==='pub';const st=field==='st';
-    return`<button class="chip${pub?' pub':''}${st?' st-'+o.v:''}${on?' on':''}" ${pub?`style="--pc:${o.c}"`:''} data-act="set" data-i="${i}" data-f="${field}" data-v="${o.v}" ${dis}>${pub?`<span class="dot" style="background:${o.c}"></span>`:''}${esc(o.l)}</button>`}).join('')}</div>`;
+    return`<button class="chip${pub?' pub':''}${st?' st-'+o.v:''}${on?' on':''}" ${pub?`style="--pc:${o.c}"`:''} data-act="set" data-i="${i}" data-f="${field}" data-v="${o.v}" ${dis}>${pub?`<span class="dot" style="background:${o.c}"></span>`:''}${esc(o.l)}</button>`}).join('')}</div>${babyRow}`;
 }
 const multiSil=new Set();
 const multiOn=(i,a)=>multiSil.has(sel+':'+i)||(a&&a.sils||[]).length>1;
