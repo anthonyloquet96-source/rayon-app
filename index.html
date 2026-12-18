@@ -742,6 +742,7 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .bacBand b{font-family:var(--disp);font-weight:700;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;word-break:break-word}
 .bacBand em{font-style:normal;font-size:11.5px;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bac.full .bacCode{position:absolute;right:6px;top:6px;z-index:2;font-size:21px;line-height:1;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;padding:5px 8px 4px;font-family:var(--disp)}
+.rotOpts{display:flex;flex-wrap:wrap;gap:6px}
 .rotFilter{display:inline-flex;align-items:center;gap:10px;border:1.5px solid #e5e5e5;background:#fff;border-radius:6px;padding:0 8px 0 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .rotFilter span{min-width:26px;height:26px;border-radius:13px;background:#f1f1f1;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 6px}
 .rotFilter.on{background:#111;color:#fff;border-color:#111}.rotFilter.on span{background:#d93a35;color:#fff}
@@ -762,7 +763,7 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .bacResI{border:0;background:#111;color:#fff;border-radius:4px;min-width:52px;min-height:40px;padding:4px 10px;font-family:var(--disp);font-weight:700;font-size:22px;line-height:1;cursor:pointer;box-shadow:inset 0 -4px 0 var(--bc,#FA5400)}
 .bacResI:active{transform:scale(.96)}
 .bacResN{color:#999;font-size:14px;padding-top:6px}
-.bacFl{width:96px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}
+.bacFl{width:96px;line-height:1.2;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#888}
 .bacFrow .chips{flex:1;margin:0;gap:6px}.bacF .chip{min-height:38px;padding:6px 14px;flex:0 0 auto;min-width:64px}.bacFrow .bacSearch{flex:1;background:#f4f4f4;min-height:42px}
 .bac.flash{animation:bacFlash 1.4s ease}
 @keyframes bacFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #FA5400,0 0 0 10px rgba(250,84,0,.25)}}
@@ -1177,7 +1178,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v9.4</div>
+<div id="appVer">v9.5</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3325,9 +3326,10 @@ function renderBacs(){
   const B=state.bacs,q=normName(bacQuery),nb=bacFilled(),tot=B.cols*B.rows;
   const fOn=bacF.pub.length||bacF.cat.length||bacF.sil.length||bacF.dort;
   const lineOk=l=>(!bacF.pub.length||bacF.pub.some(f=>pubMatch(f,l.pub)))&&(!bacF.cat.length||catsOf(l).some(c=>bacF.cat.includes(c)))&&(!bacF.sil.length||(l.sils||[]).some(x=>bacF.sil.includes(x)))&&(!q||normName(bacLineTxt(l)+' '+(l.note||'')).includes(q));
-  const match=code=>{if(!q&&!fOn)return null;if(q&&!fOn&&normName(code)===q)return true;const b=bacGet(code);if(bacF.dort&&!(bacAge(code)>=bacDorm()))return false;
+  const match=code=>{if(!q&&!fOn)return null;if(q&&!fOn&&normName(code)===q)return true;const b=bacGet(code);if(bacF.dort&&!(bacAge(code)>=bacF.dort))return false;
     if(bacF.dort&&!bacF.pub.length&&!bacF.cat.length&&!bacF.sil.length&&!q)return!!b;return!!(b&&b.lignes&&b.lignes.some(lineOk))};
-  const nDort=bacCodes().filter(c=>bacFull(c)&&bacAge(c)>=bacDorm()).length;
+  const nAge=j=>bacCodes().filter(c=>bacFull(c)&&bacAge(c)>=j).length;
+  const dOpts=[...new Set([15,30,60,90,bacDorm(),bacF.dort||0].filter(Boolean))].sort((a,b)=>a-b);
   const fch=(f,opts)=>`<div class="chips bacF">${opts.map(o=>`<button type="button" class="chip${f==='pub'?' pub':''}${bacF[f].includes(o.v)?' on':''}" ${f==='pub'?`style="--pc:${o.c}"`:''} data-bf="${f}" data-v="${o.v}">${f==='pub'?`<span class="dot" style="background:${o.c}"></span>`:''}${esc(f==='pub'?o.l:(o.s||o.l))}</button>`).join('')}</div>`;
   let hits=0;const cols=[],hitList=[];
   for(let c=0;c<B.cols;c++){let h=`<div class="bacCol"><div class="bacColH">${bacColL(c)}</div>`;
@@ -3347,7 +3349,7 @@ function renderBacs(){
       <div class="bacFrow"><span class="bacFl">Catégorie</span>${fch('cat',CATS)}</div>
       <div class="bacFrow"><span class="bacFl">Silhouette</span>${fch('sil',SILS)}</div>
       <div class="bacFrow"><span class="bacFl">Commentaire</span><label class="bacSearch">${ic('search')}<input type="search" id="bacQ" placeholder="Mot du commentaire ou code (A3)…" value="${esc(bacQuery)}" autocomplete="off"></label></div>
-      <div class="bacFrow"><span class="bacFl">Rotation</span><button type="button" class="rotFilter${bacF.dort?' on':''}" data-bk="dort"><b>Sans rotation depuis ${bacDorm()} jours et plus</b><span>${nDort}</span></button></div>
+      <div class="bacFrow"><span class="bacFl">Sans rotation depuis</span><div class="rotOpts">${dOpts.map(j=>`<button type="button" class="rotFilter${bacF.dort===j?' on':''}" data-bk="dort" data-j="${j}"><b>${j} j et +</b><span>${nAge(j)}</span></button>`).join('')}<button type="button" class="rotFilter" data-bk="dortx"><b>Autre…</b></button></div></div>
       ${fOn||q?`<div class="bacFrow bacRes"><span class="bacFl">Emplacements</span>${hitList.length?`<div class="bacResL">${hitList.sort(bacCmp).map(c=>{const ls=(bacGet(c)||{}).lignes||[];const l0=ls.find(lineOk)||ls[0]||{};
         return`<button type="button" class="bacResI" data-bgo="${c}" style="--bc:${bacCol(l0)}" title="${esc(ls.filter(lineOk).map(bacBig).join(' / ')||bacBig(l0))}">${c}</button>`}).join('')}</div>`:'<span class="bacResN">Aucun bac ne correspond.</span>'}</div>`:''}</div>
     <div class="bacWall">${cols.join('')}</div>`;
@@ -3359,8 +3361,10 @@ $('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]')
   if(k&&k.dataset.bk==='au-start')return auditStart();if(k&&k.dataset.bk==='au-go')return auditRun();
   if(k&&k.dataset.bk==='au-stop'){(async()=>{const A=state.bacs.audit;const m=bacCodes().filter(c=>!A.res[c]).length;
     if(!await confirmDlg('Clôturer l\'audit ?',`<p>${m?`<b>${m} bac${m>1?'s':''}</b> n\'${m>1?'ont':'a'} pas été contrôlé${m>1?'s':''}. Ils seront notés comme non contrôlés.`:'Tous les bacs sont contrôlés.'}</p>`,'Clôturer','primary'))return;auditFinish(true)})();return}
-  if(k&&k.dataset.bk==='dort'){bacF.dort=!bacF.dort;renderBacs();return}
-  if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacF.dort=false;bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
+  if(k&&k.dataset.bk==='dort'){const j=+k.dataset.j;bacF.dort=bacF.dort===j?0:j;renderBacs();return}
+  if(k&&k.dataset.bk==='dortx'){(async()=>{const{value,dlg}=await dialog({title:'Sans rotation depuis…',body:`<div class="lbl">Nombre de jours</div><input type="number" inputmode="numeric" id="bdJ" min="1" max="999" value="${bacF.dort||bacDorm()}">`,buttons:[{label:'Annuler',value:null},{label:'Afficher',value:'ok',cls:'primary'}]});
+    if(value!=='ok')return;const j=Math.max(1,Math.min(999,Math.round(+dlg.querySelector('#bdJ').value)||0));if(j){bacF.dort=j;renderBacs()}})();return}
+  if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacF.dort=0;bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
 /* Mise en back : scanner le QR du bac (texte « A1 » ou lien #bac=A1), ou choisir le bac à la main */
 function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,3}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,3})\s*-?\s*(\d{1,2})$/i.exec(t);
   if(!m)return null;return(m[2]?m[1]+m[2]:m[1]).toUpperCase()}
