@@ -551,6 +551,11 @@ dialog[open]{animation:fadeUp .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes wipeTxt{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #wipe b::after{content:".";color:var(--volt)}
 #btnBack .ic{font-weight:700}
+.btn.navBig{min-height:52px;padding:0 22px 0 16px;border-radius:999px;font-size:17px;font-weight:800;gap:10px;letter-spacing:.01em;border:2px solid #111;background:#fff;color:#111}
+.btn.navBig .ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.navBig.home{background:#111;color:#fff;border-color:#111}.btn.navBig.home .ic{stroke:#FA5400}
+.btn.navBig:active{transform:scale(.97)}
+#btnGear,#btnHome.navBig{padding:0 22px 0 16px}
 
 /* Priorités merch */
 @keyframes prioPulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
@@ -713,7 +718,7 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .bohCard .hcIcon{width:52px;height:52px;border-radius:50%;background:#111;color:#FA5400;display:grid;place-items:center}
 .bohCard h2{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:40px;line-height:1;margin:6px 0 0}
 .bohCard p{margin:0;color:#666;font-size:14px}
-.bohCard .bohBig{position:absolute;right:20px;bottom:6px;font-family:var(--disp);font-weight:700;font-size:96px;line-height:1;color:#f1f1f1;pointer-events:none}
+.bohCard>*{position:relative;z-index:1}.bohCard .bohBig{z-index:0;position:absolute;right:20px;bottom:6px;font-family:var(--disp);font-weight:700;font-size:96px;line-height:1;color:#f1f1f1;pointer-events:none}
 #bohPage.enter .bohCard{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}#bohPage.enter .bohCard:nth-child(2){animation-delay:.08s}
 .bacTools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
 .bacSearch{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:4px;padding:0 14px;min-height:46px}
@@ -737,6 +742,8 @@ body.mode-boh #btnSwap,body.mode-boh #btnUndo,body.mode-boh #btnRedo,body.mode-b
 .bacBand b{font-family:var(--disp);font-weight:700;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;word-break:break-word}
 .bacBand em{font-style:normal;font-size:11.5px;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bac.full .bacCode{position:absolute;right:6px;top:6px;z-index:2;font-size:21px;line-height:1;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;padding:5px 8px 4px;font-family:var(--disp)}
+.bacAge{position:absolute;left:6px;top:6px;z-index:2;font-size:11px;font-weight:800;border-radius:3px;padding:3px 6px;background:rgba(0,0,0,.55);color:#fff;letter-spacing:.02em}
+.bacAge.mid{background:#f59e0b;color:#111}.bacAge.old{background:#d93a35;color:#fff;box-shadow:0 0 0 2px #fff}
 .bacMore{position:absolute;right:6px;bottom:6px;z-index:2;font-size:11px;font-weight:800;background:#fff;color:#111;border-radius:2px;padding:2px 6px}
 .bacVide{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#aaa;font-weight:800;margin-top:auto}
 
@@ -1059,8 +1066,8 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </head>
 <body class="locked">
 <header class="top">
-  <button class="btn" id="btnBack" title="Retour en arrière"><span class="ic">←</span><span class="lbl-hide">Retour</span></button>
-  <button class="btn" id="btnHome" title="Retour à l'accueil"><span class="ic">⌂</span><span class="lbl-hide">Accueil</span></button>
+  <button class="btn navBig" id="btnBack" title="Retour en arrière"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span></button>
+  <button class="btn navBig home" id="btnHome" title="Retour à l'accueil"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Accueil</span></button>
   <div class="brand"><span id="brandTitle">Rayon APP</span><small id="brandSub"></small></div>
   <button class="btn" id="btnUndo" title="Annuler (Ctrl+Z)"><span class="ic">↶</span><span class="lbl-hide">Annuler</span></button>
   <button class="btn" id="btnRedo" title="Rétablir (Ctrl+Y)"><span class="ic">↷</span><span class="lbl-hide">Rétablir</span></button>
@@ -1166,7 +1173,7 @@ html.touch .homeIn{padding-top:clamp(36px,8vh,80px)}
 </main>
 <div id="trainBar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Mode formation — rien n'est enregistré <button class="btn" id="btnTrainOff">Quitter</button></div>
 <div id="wipe"><i class="w1"></i><i class="w2"><b></b></i></div>
-<div id="appVer">v9.0</div>
+<div id="appVer">v9.2</div>
 <dialog id="dlg"></dialog>
 <div id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -3285,6 +3292,10 @@ const bacCodes=()=>{const o=[];for(let c=0;c<state.bacs.cols;c++)for(let r=1;r<=
 const bacGet=code=>state.bacs.items[code]||null;
 const bacFull=code=>{const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.length)};
 const bacFilled=()=>bacCodes().filter(bacFull).length;
+/* Ancienneté d'un bac : jours depuis qu'il a été rempli ; « dort » au-delà du seuil (Configurer) */
+const bacAge=code=>{const b=bacGet(code);return b&&b.updatedAt?Math.floor((Date.now()-Date.parse(b.updatedAt))/864e5):null};
+const bacDorm=()=>state.bacs.dormJours||30;
+const bacAgeCls=d=>d==null?'':d>=bacDorm()?'old':d>=Math.round(bacDorm()/2)?'mid':'new';
 const bacNew=l=>!!(l.pub||(l.sils&&l.sils.length)||(Array.isArray(l.cat)?l.cat.length:l.cat&&!l.type&&!l.genre&&CAT[l.cat]));
 const bacParts=l=>bacNew(l)?[silsShort(l),catShort(l),l.pub&&PUB[l.pub]?PUB[l.pub].l:'']:[l.type,typeof l.cat==='string'?l.cat:'',(BAC_GENRES.find(g=>g.v===l.genre)||{}).l];
 const bacLineTxt=l=>bacParts(l).filter(Boolean).join(' · ');
@@ -3301,9 +3312,11 @@ function renderBoh(){
 $('#bohIn').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)go(b.dataset.go2)});
 function renderBacs(){
   const B=state.bacs,q=normName(bacQuery),nb=bacFilled(),tot=B.cols*B.rows;
-  const fOn=bacF.pub.length||bacF.cat.length||bacF.sil.length;
+  const fOn=bacF.pub.length||bacF.cat.length||bacF.sil.length||bacF.dort;
   const lineOk=l=>(!bacF.pub.length||bacF.pub.includes(l.pub))&&(!bacF.cat.length||catsOf(l).some(c=>bacF.cat.includes(c)))&&(!bacF.sil.length||(l.sils||[]).some(x=>bacF.sil.includes(x)))&&(!q||normName(bacLineTxt(l)+' '+(l.note||'')).includes(q));
-  const match=code=>{if(!q&&!fOn)return null;if(q&&!fOn&&normName(code)===q)return true;const b=bacGet(code);return!!(b&&b.lignes&&b.lignes.some(lineOk))};
+  const match=code=>{if(!q&&!fOn)return null;if(q&&!fOn&&normName(code)===q)return true;const b=bacGet(code);if(bacF.dort&&!(bacAge(code)>=bacDorm()))return false;
+    if(bacF.dort&&!bacF.pub.length&&!bacF.cat.length&&!bacF.sil.length&&!q)return!!b;return!!(b&&b.lignes&&b.lignes.some(lineOk))};
+  const nDort=bacCodes().filter(c=>bacFull(c)&&bacAge(c)>=bacDorm()).length;
   const fch=(f,opts)=>`<div class="chips bacF">${opts.map(o=>`<button type="button" class="chip${f==='pub'?' pub':''}${bacF[f].includes(o.v)?' on':''}" ${f==='pub'?`style="--pc:${o.c}"`:''} data-bf="${f}" data-v="${o.v}">${f==='pub'?`<span class="dot" style="background:${o.c}"></span>`:''}${esc(f==='pub'?o.l:(o.s||o.l))}</button>`).join('')}</div>`;
   let hits=0;const cols=[],hitList=[];
   for(let c=0;c<B.cols;c++){let h=`<div class="bacCol"><div class="bacColH">${bacColL(c)}</div>`;
@@ -3312,12 +3325,14 @@ function renderBacs(){
       const au=B.audit?B.audit.res[code]:null;
       h+=`<button class="bac ${full?'full':'empty'}${m===true?' hit':m===false?' miss':''}${B.audit?(au?' au-'+au.s:' au-todo'):''}" data-bac="${code}">${B.audit&&au?`<span class="auTick ${au.s}">${ic(au.s==='valide'?'check':'edit')}</span>`:''}
         ${full?`<span class="bacBands">${sh.map(l=>{const t=bacBig(l),fs=t.length<=7?30:t.length<=12?24:t.length<=18?19:15;return`<span class="bacBand" style="background:${bacCol(l)}"><b style="font-size:${sh.length>1?Math.round(fs*.78):fs}px">${esc(t)}</b>${l.note&&sh.length===1&&bacParts(l).some(Boolean)?`<em>${esc(l.note)}</em>`:''}</span>`}).join('')}</span>
-          <span class="bacCode">${code}</span>${b.lignes.length>3?`<span class="bacMore">+${b.lignes.length-3}</span>`:''}`
+          <span class="bacCode">${code}</span>${b.lignes.length>3?`<span class="bacMore">+${b.lignes.length-3}</span>`:''}
+          ${b.updatedAt?(()=>{const d=bacAge(code);return`<span class="bacAge ${bacAgeCls(d)}" title="Rempli le ${fmtD(b.updatedAt)}">${fmtD(b.updatedAt).replace(/\/\d{4}$/,'')} · ${d===0?'auj.':d+' j'}</span>`})():''}`
         :`<span class="bacCode">${code}</span><span class="bacVide">Vide</span>`}</button>`}
     cols.push(h+'</div>')}
   $('#bacsIn').innerHTML=`<div class="bhead"><h1>Bacs</h1><span class="grow"></span><button class="mbBtn" data-bk="mb"><span>${ic('cam')}</span>Mise en back</button>${isAdmin()?`<button class="btn" data-bk="cfg">${ic('gear')} Configurer</button>`:''}</div>
     ${auditBanner()}
     <div class="bacFind"><div class="bacFindH">${ic('search')}<b>Rechercher</b><span class="grow"></span>${fOn||q?`<span class="bacHits"><b>${hits}</b> bac${hits>1?'s':''} trouvé${hits>1?'s':''}</span><button class="btn" data-bk="clr">Effacer</button>`:`<span class="bacStats"><span><b>${nb}</b>remplis</span><span><b>${tot-nb}</b>vides</span></span>`}</div>
+      <div class="bacFrow"><span class="bacFl">Ancienneté</span><div class="chips bacF"><button type="button" class="chip${bacF.dort?' on':''}" data-bk="dort" style="white-space:nowrap;padding:6px 18px;flex:0 0 auto;width:auto">Dorment depuis ${bacDorm()} j et plus · ${nDort}</button></div></div>
       <div class="bacFrow"><span class="bacFl">Public</span>${fch('pub',PUBLICS)}</div>
       <div class="bacFrow"><span class="bacFl">Catégorie</span>${fch('cat',CATS)}</div>
       <div class="bacFrow"><span class="bacFl">Silhouette</span>${fch('sil',SILS)}</div>
@@ -3333,7 +3348,8 @@ $('#bacsIn').addEventListener('click',e=>{const b=e.target.closest('[data-bac]')
   if(k&&k.dataset.bk==='au-start')return auditStart();if(k&&k.dataset.bk==='au-go')return auditRun();
   if(k&&k.dataset.bk==='au-stop'){(async()=>{const A=state.bacs.audit;const m=bacCodes().filter(c=>!A.res[c]).length;
     if(!await confirmDlg('Clôturer l\'audit ?',`<p>${m?`<b>${m} bac${m>1?'s':''}</b> n\'${m>1?'ont':'a'} pas été contrôlé${m>1?'s':''}. Ils seront notés comme non contrôlés.`:'Tous les bacs sont contrôlés.'}</p>`,'Clôturer','primary'))return;auditFinish(true)})();return}
-  if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
+  if(k&&k.dataset.bk==='dort'){bacF.dort=!bacF.dort;renderBacs();return}
+  if(k&&k.dataset.bk==='clr'){bacF.pub=[];bacF.cat=[];bacF.sil=[];bacF.dort=false;bacQuery='';renderBacs();return}if(k&&k.dataset.bk==='cfg')bacConfig();if(k&&k.dataset.bk==='mb')miseEnBack()});
 /* Mise en back : scanner le QR du bac (texte « A1 » ou lien #bac=A1), ou choisir le bac à la main */
 function bacFromScan(txt){const t=String(txt||'').trim();const m=/#bac=([A-Za-z]{1,3}\d{1,2})\b/.exec(t)||/^(?:bac[\s:-]*)?([A-Za-z]{1,3})\s*-?\s*(\d{1,2})$/i.exec(t);
   if(!m)return null;return(m[2]?m[1]+m[2]:m[1]).toUpperCase()}
@@ -3451,6 +3467,8 @@ async function editBac(code){
   if(value==='ok')add(dlg);
   const now=new Date().toISOString(),by=user||'';
   if(value==='empty'||!L.length){if(!bacGet(code))return null;bacCommit(`Bac ${code} vidé`,b=>{delete b.items[code]});if(!bacQuiet)toast(`Bac ${code} vidé`);return'vide'}
+  const old=bacGet(code),same=old&&JSON.stringify(old.lignes)===JSON.stringify(L);
+  if(same)return'ok'; // rien n'a changé : la date de remplissage reste celle d'origine
   bacCommit(`Bac ${code} : ${L.map(bacLineTxt).filter(Boolean).join(', ')||'rempli'}`,b=>{b.items[code]={lignes:L,updatedAt:now,by}});if(!bacQuiet)toast(`Bac ${code} enregistré`);return'ok';
 }
 async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
@@ -3459,6 +3477,7 @@ async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
     <p class="note" style="margin:4px 0 0">A à Z, puis AA, AB… AZ, BA… (comme Excel). Actuellement : A → ${bacColL(B.cols-1)}.</p>
     <div class="lbl">Bacs par colonne</div><input type="number" inputmode="numeric" id="bcR" min="1" max="12" value="${B.rows}">
     <div class="lbl">Audit : tous les … jours</div><input type="number" inputmode="numeric" id="bcA" min="1" max="90" value="${B.auditJours}">
+    <div class="lbl">Un bac « dort » après … jours sans changement</div><input type="number" inputmode="numeric" id="bcD" min="3" max="365" value="${bacDorm()}">
     <div class="lbl">Pour les tests</div><p class="note" style="margin:0 0 6px">Remplit tous les bacs au hasard : une silhouette par bac, avec un public et une catégorie. Les bacs déjà remplis sont remplacés. Annulable.</p>`,
     buttons:[{label:'Annuler',value:null},{label:'Remplir au hasard',value:'rand'},{label:'Vider tous les bacs',value:'clear',cls:'danger'},{label:'Enregistrer',value:'ok',cls:'primary'}]});
   if(value==='rand'){const pick=a=>a[Math.floor(Math.random()*a.length)],now=new Date().toISOString();
@@ -3469,8 +3488,8 @@ async function bacConfig(){if(!isAdmin())return;const B=state.bacs;
   if(value!=='ok')return;const c=Math.max(1,Math.min(104,Math.round(+dlg.querySelector('#bcC').value)||B.cols)),rr=Math.max(1,Math.min(12,Math.round(+dlg.querySelector('#bcR').value)||B.rows));
   const lost=Object.keys(B.items).filter(k=>{const x=bacSplit(k);return!x||x.c>=c||x.r>rr}).sort(bacCmp);
   if(lost.length&&!await confirmDlg('Réduire la configuration ?',`<p>Ces bacs remplis sortent de la grille et seront retirés : <b>${lost.join(', ')}</b>. Vous pourrez annuler.</p>`,'Réduire','danger'))return;
-  const aj=Math.max(1,Math.min(90,Math.round(+dlg.querySelector('#bcA').value)||B.auditJours));
-  bacCommit(`Bacs : ${c} colonnes × ${rr} · audit tous les ${aj} jours`,b=>{b.cols=c;b.rows=rr;b.auditJours=aj;lost.forEach(k=>delete b.items[k])})}
+  const aj=Math.max(1,Math.min(90,Math.round(+dlg.querySelector('#bcA').value)||B.auditJours)),dj=Math.max(3,Math.min(365,Math.round(+dlg.querySelector('#bcD').value)||bacDorm()));
+  bacCommit(`Bacs : ${c} colonnes × ${rr} · audit tous les ${aj} jours`,b=>{b.cols=c;b.rows=rr;b.auditJours=aj;b.dormJours=dj;lost.forEach(k=>delete b.items[k])})}
 /* ===================== CERTIFICATION (grilles importées, évaluations dans le fichier du rayon) ===================== */
 const CERT_LV=[{l:'Non acquis',c:'#d93a35'},{l:'En cours d\'acquisition',s:'En cours',c:'#f0a020'},{l:'Acquis',c:'#2f9e5b'}],CERT_K=[0,.5,1];
 let certView='list',certDos=null,certSec=null,certHist=[];const certQOpen=new Set();
